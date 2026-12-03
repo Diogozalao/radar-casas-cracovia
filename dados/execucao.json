@@ -1,6 +1,8 @@
 {
- "erro": "OLX devolveu só 0 quartos (código 403) – possível bloqueio",
+ "candidatos": 253,
  "local": false,
- "ok": false,
- "quando": "2026-12-03T14:27"
+ "novos_avisados": 0,
+ "ok": true,
+ "quando": "2026-12-03T14:51",
+ "quartos": 772
 }
