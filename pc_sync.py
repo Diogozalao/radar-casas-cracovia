@@ -38,12 +38,14 @@ BACKUPS = os.path.join(PASTA, "backups_excel")
 VERBOSE = "--verbose" in sys.argv
 
 PALETA = {  # as tuas cores → significado (ordem = preferência)
-    "99FF33": "Adorei",
-    "8DB4E2": "Interessante (quase verde)",
-    "D9D9D9": "Não é má – manter em vista",
-    "808080": "Fora dos meus critérios",
-    "C00000": "Fora de questão",
+    "99FF33": "Verde – excelente",
+    "8DB4E2": "Azul – muito interessante (quase verde)",
+    "D9D9D9": "Cinzento claro – não é má, há melhor",
+    "808080": "Cinzento escuro – fora dos critérios",
+    "C00000": "Vermelho – fora de questão",
 }
+PARA_ORCAMENTO = ("99FF33", "8DB4E2")     # estas cores passam sozinhas para o teu Orçamento
+ORDEM_COR = {c: i for i, c in enumerate(PALETA)}
 ESCURAS = {"808080", "C00000"}
 ALIAS = {  # cores parecidas da paleta do Excel que também aceito
     "92D050": "99FF33", "00FF00": "99FF33", "00B050": "99FF33", "C6EFCE": "99FF33", "A9D08E": "99FF33",
@@ -137,6 +139,12 @@ def obter_dados():
         try:
             r = subprocess.run(["git", "pull", "--ff-only", "--quiet"], cwd=PASTA, capture_output=True, text=True,
                                timeout=90, creationflags=0x08000000 if os.name == "nt" else 0)
+            if r.returncode != 0:
+                # os ficheiros da nuvem (dados/ e README.md) nunca são editados no PC: repõe-nos e tenta outra vez
+                subprocess.run(["git", "checkout", "--", "dados", "README.md"], cwd=PASTA, capture_output=True,
+                               timeout=60, creationflags=0x08000000 if os.name == "nt" else 0)
+                r = subprocess.run(["git", "pull", "--ff-only", "--quiet"], cwd=PASTA, capture_output=True, text=True,
+                                   timeout=90, creationflags=0x08000000 if os.name == "nt" else 0)
             if r.returncode != 0:
                 log("git pull falhou: " + (r.stderr or r.stdout)[-300:])
         except Exception as e:
@@ -234,7 +242,7 @@ def paleta_mais_proxima(hexcor):
 
 
 def ler_decisoes(dec):
-    """Lê as cores e notas que puseste no Excel do radar."""
+    """Lê o Excel do radar: se uma linha tem uma cor diferente da que o radar pôs, essa cor é a TUA (manda)."""
     if not os.path.exists(RADAR_XLSX):
         return
     from openpyxl import load_workbook
@@ -244,197 +252,56 @@ def ler_decisoes(dec):
         log(f"Não consegui ler o Excel do radar: {e}")
         return
     tema = cores_tema(wb)
-    for nome in ("Quartos", "Apartamentos para grupo", FOLHA_FB):
-        if nome not in wb.sheetnames:
-            continue
-        ws = wb[nome]
-        cab = {str(ws.cell(3, c).value or ""): c for c in range(1, ws.max_column + 1)}
+    if "Quartos" in wb.sheetnames:            # formato antigo (primeira versão do radar)
+        folhas = [(wb[n], 3) for n in ("Quartos", "Apartamentos para grupo", FOLHA_FB) if n in wb.sheetnames]
+    else:
+        folhas = [(wb["Alojamentos"], 5)] if "Alojamentos" in wb.sheetnames else []
+    for ws, lcab in folhas:
+        cab = {str(ws.cell(lcab, c).value or "").strip(): c for c in range(1, ws.max_column + 1)}
         ci, cn = cab.get("ID"), cab.get("A tua nota")
         if not ci:
             continue
-        for r in range(4, ws.max_row + 1):
+        for r in range(lcab + 1, ws.max_row + 1):
             idv = ws.cell(r, ci).value
             if not idv:
                 continue
             idv = str(idv)
             votos = {}
-            for c in range(1, ws.max_column + 1):
+            for c in (2, 3, 4, 7):
                 p = paleta_mais_proxima(cor_celula(ws.cell(r, c), tema))
                 if p:
                     votos[p] = votos.get(p, 0) + 1
-            cor = max(votos, key=votos.get) if votos else None
+            lida = max(votos, key=votos.get) if votos else None
             d = dec.setdefault(idv, {})
-            if d.get("cor") != cor:
-                d["cor"], d["mudou_em"] = cor, AGORA.strftime("%Y-%m-%d %H:%M")
-                log(f"Decisão {idv}: {PALETA.get(cor, 'sem cor')}")
+            escrita = d.get("escrita")
+            if lcab == 3:                      # formato antigo: qualquer cor é decisão tua
+                if lida and lida != d.get("manual"):
+                    d["manual"] = lida
+            elif lida != escrita:
+                if lida is None:
+                    if d.get("manual"):
+                        log(f"{idv}: tiraste a cor – volta à cor do radar.")
+                    d["manual"] = None
+                elif lida != d.get("manual"):
+                    d["manual"] = lida
+                    log(f"{idv}: escolheste {PALETA[lida]} (manda sobre a cor do radar).")
             nota = ws.cell(r, cn).value if cn else None
             if nota or d.get("nota"):
                 d["nota"] = nota
 
 
-# ------------------------------------------------------------------ 3. Excel do radar
-COLS = [("A tua decisão", 17), ("Pontos", 7), ("Estado", 10), ("Título do anúncio", 42), ("Rua / bairro", 22),
-        ("Total €/mês", 9), ("Total zł/mês", 9), ("Como calculei o total", 20), ("Renda zł", 8), ("Caução zł", 8),
-        ("A pé até à PK (min)", 9), ("A pé até ao Rynek (min)", 9), ("Elétrico mais perto (m)", 10),
-        ("Supermercado mais perto", 18), ("Cama", 11), ("Quarto m²", 7), ("Cozinha", 10), ("Aquecimento", 11),
-        ("Pessoas/quartos na casa", 9), ("Contrato / aceita poucos meses?", 24), ("Pontos fortes", 36),
-        ("Alertas", 40), ("Particular / empresa", 10), ("Conta desde", 10), ("Publicado", 10),
-        ("Visto 1.ª vez", 10), ("Anúncio", 9), ("Mapa", 8), ("A tua nota", 28), ("ID", 11)]
+def cor_final(a, dec):
+    d = dec.get(str(a["id"])) or {}
+    return d.get("manual") or a.get("cor") or "D9D9D9"
 
 
-def linha_valores(a, estado, dec):
-    cor = (dec.get(str(a["id"])) or {}).get("cor")
-    contrato = []
-    if a.get("curto"):
-        contrato.append(f"sim: “{a['curto']}”")
-    if a.get("marco"):
-        contrato.append("fala em fevereiro/março")
-    if a.get("longo"):
-        contrato.append(f"⚠ longo: “{a['longo'][:30]}”")
-    pessoas = a.get("pessoas") or a.get("quartos_casa") or (a.get("n_quartos") if a.get("categoria") == 15 else None)
-    loja = f"{a.get('loja_nome') or 'loja'} – {a['loja_m']} m" if a.get("loja_m") is not None else ""
-    rua = ", ".join(x for x in (a.get("rua"), a.get("distrito")) if x)
-    mapa = (f"https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
-            f"&destination={quote_plus(DEST_PK)}&travelmode=walking") if a.get("coord") else ""
-    return [PALETA.get(cor, ""), a.get("pontos"), estado, a.get("titulo"), rua,
-            round(a["total"] / 4.40) if a.get("total") else None, a.get("total"), a.get("total_base"), a.get("preco"),
-            a.get("kaucja"), a.get("min_pk"), a.get("min_rynek"), a.get("tram_m"), loja, a.get("cama"),
-            a.get("quarto_m2"), a.get("cozinha"), a.get("aquecimento"), pessoas, "; ".join(contrato) or "não diz",
-            "; ".join(a.get("fortes") or []), "; ".join(a.get("alertas") or []),
-            "empresa" if a.get("empresa") else "particular", a.get("conta_desde"), a.get("criado"),
-            (a.get("primeira_vez") or "")[:10], a.get("url"), mapa, (dec.get(str(a["id"])) or {}).get("nota"),
-            str(a["id"])]
+# ------------------------------------------------------------------ 3. Excel do radar (igual ao Orçamento)
+EXTRA = [("Cor do radar", 20), ("Pontos", 7), ("A pé até à PK (min)", 9), ("A pé até ao Rynek (min)", 9),
+         ("Elétrico mais perto (m)", 9), ("Supermercado mais perto", 18), ("Cama", 11), ("Quarto m²", 7),
+         ("Cozinha", 10), ("Aquecimento", 11), ("Pontos fortes", 34), ("Alertas", 40), ("Estado", 11),
+         ("Particular / empresa", 10), ("Conta desde", 10), ("Visto 1.ª vez", 10), ("A tua nota", 26), ("ID", 11)]
 
 
-def escrever_radar(radar, ofertas, dec, cache):
-    from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
-    from openpyxl.utils import get_column_letter as CL
-
-    wb = Workbook()
-    A10 = Font(name="Arial", size=10)
-    cand = radar.get("candidatos", [])
-    ids_cand = {str(a["id"]) for a in cand}
-    ativos = {v["id"] for v in (ofertas.get("ofertas") or {}).values()}
-    # casas decididas que já não são candidatas
-    extra = []
-    for idv, d in dec.items():
-        if d.get("cor") and idv not in ids_cand and idv in cache and not cache[idv].get("fonte"):
-            extra.append(cache[idv])
-
-    def estado_de(a):
-        if a.get("fonte"):
-            return f"enviado {(a.get('primeira_vez') or '')[8:10]}/{(a.get('primeira_vez') or '')[5:7]}"
-        if str(a["id"]) not in ids_cand:
-            return "removido" if a["id"] not in ativos else "fora dos critérios agora"
-        try:
-            novo = (AGORA - dt.datetime.fromisoformat(a["primeira_vez"])).total_seconds() < 48 * 3600 and not a.get("base")
-        except Exception:
-            novo = False
-        return "NOVO" if novo else ("reservado" if a.get("reservado") else "ativo")
-
-    # Folha de ajuda
-    h = wb.active
-    h.title = "Como usar"
-    h["A1"] = "Radar de casas em Cracóvia"; h["A1"].font = Font(name="Arial", size=16, bold=True)
-    h["A2"] = f"Atualizado a {AGORA:%d/%m/%Y %H:%M} (pesquisa na nuvem a {radar.get('gerado_em', '?')})."
-    h["A4"] = "Pinta a linha (ou só a célula do título) com uma destas cores. Na próxima sincronização "\
-              "(de 2 em 2 horas, ou já com o sincronizar_agora.bat) a casa passa para o teu Excel com a mesma cor."
-    h["A4"].alignment = Alignment(wrap_text=True)
-    h.merge_cells("A4:D4"); h.row_dimensions[4].height = 45
-    for i, (cor, sig) in enumerate(PALETA.items(), 6):
-        h.cell(i, 1, f"#{cor}").fill = PatternFill("solid", fgColor="FF" + cor)
-        h.cell(i, 1).font = Font(name="Arial", bold=True, color="FFFFFF" if cor in ESCURAS else "000000")
-        h.cell(i, 2, sig).font = A10
-    h["A12"] = "Critérios usados"; h["A12"].font = Font(name="Arial", bold=True)
-    crit = radar.get("criterios", {})
-    linhas = [
-        f"Máximo {crit.get('max_eur', 350)} €/mês com despesas; ideal {crit.get('ideal_eur', [275, 325])[0]}–{crit.get('ideal_eur', [275, 325])[1]} €.",
-        f"Ideal: até {crit.get('min_a_pe_ideal', 25)} min a pé da PK e do Rynek; até {crit.get('min_a_pe_aceitavel', 35)} min ou com elétrico perto também entra.",
-        "Valoriza: elétrico perto, supermercado a menos de 500 m, cama larga, quarto ≥ 12 m², cozinha equipada, "
-        "aquecimento central/prédio isolado, quarto com chave, máquina de lavar, internet, aceitar poucos meses.",
-        "Penaliza/alerta: sofá-cama, cama estreita, quarto < 9 m², cozinha fraca, aquecimento elétrico/a gás pago à parte, "
-        "quarto de passagem (excluído), mais de 5 pessoas, contrato de 12 meses, proibição de festas, taxa de agência.",
-        "Fachadas (⚠): fotos iguais às de outra conta, mesmo texto noutra conta, conta com menos de 90 dias, poucas fotos, "
-        "pedidos de pagamento/contacto fora do OLX.",
-        "Estado NOVO = apareceu nas últimas 48 h. 'fora dos critérios agora' = mudou o preço/texto. 'removido' = saiu do OLX.",
-        "Os totais com 'despesas estimadas' precisam de confirmação. A pé = caminho real a pé (OpenStreetMap).",
-    ]
-    for i, t in enumerate(linhas, 13):
-        c = h.cell(i, 1, "• " + t); c.font = A10; c.alignment = Alignment(wrap_text=True, vertical="top")
-        h.merge_cells(start_row=i, start_column=1, end_row=i, end_column=4); h.row_dimensions[i].height = 42
-    h.column_dimensions["A"].width = 30; h.column_dimensions["B"].width = 40
-    h.column_dimensions["C"].width = 30; h.column_dimensions["D"].width = 30
-
-    fino = Side(style="thin", color="BFBFBF")
-
-    def folha(nome, lista, titulo):
-        ws = wb.create_sheet(nome)
-        ws["A1"] = titulo; ws["A1"].font = Font(name="Arial", size=13, bold=True)
-        ws["A2"] = "Ordenado por pontos. Pinta as linhas com as tuas cores (ver 'Como usar'). " \
-                   "As colunas 'A tua decisão' e 'A tua nota' são tuas."
-        ws["A2"].font = Font(name="Arial", size=9, italic=True)
-        for j, (n, w) in enumerate(COLS, 1):
-            c = ws.cell(3, j, n)
-            c.font = Font(name="Arial", size=10, bold=True, color="FFFFFF")
-            c.fill = PatternFill("solid", fgColor="1F3864")
-            c.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
-            ws.column_dimensions[CL(j)].width = w
-        ws.row_dimensions[3].height = 42
-        ordem = {"NOVO": 0, "ativo": 1, "reservado": 2, "fora dos critérios agora": 3, "removido": 4}
-        lista = sorted(lista, key=lambda a: (ordem.get(estado_de(a), 5) >= 3, -(a.get("pontos") or 0)))
-        for i, a in enumerate(lista, 4):
-            vals = linha_valores(a, estado_de(a), dec)
-            cor = (dec.get(str(a["id"])) or {}).get("cor")
-            for j, v in enumerate(vals, 1):
-                c = ws.cell(i, j, v)
-                c.font = Font(name="Arial", size=10, color="FFFFFF" if cor in ESCURAS else "000000",
-                              bold=(j == 4))
-                c.alignment = Alignment(wrap_text=j in (4, 5, 8, 14, 20, 21, 22, 29), vertical="top")
-                c.border = Border(bottom=fino)
-                if cor:
-                    c.fill = PatternFill("solid", fgColor="FF" + cor)
-            for j, txt in ((27, "Abrir"), (28, "Mapa")):
-                c = ws.cell(i, j)
-                if c.value:
-                    c.hyperlink = c.value
-                    c.value = txt
-                    c.font = Font(name="Arial", size=10, underline="single",
-                                  color="FFFFFF" if cor in ESCURAS else "0563C1")
-            if any("⚠" in x for x in (a.get("alertas") or [])):
-                ws.cell(i, 22).font = Font(name="Arial", size=10, bold=True,
-                                           color="FFFFFF" if cor in ESCURAS else "C00000")
-            ws.row_dimensions[i].height = 48
-        fim = max(4, 3 + len(lista))
-        ws.freeze_panes = "E4"
-        ws.auto_filter.ref = f"A3:{CL(len(COLS))}{fim}"
-        return ws
-
-    quartos = [a for a in cand if a.get("categoria") != 15] + [a for a in extra if a.get("categoria") != 15]
-    grupo = [a for a in cand if a.get("categoria") == 15] + [a for a in extra if a.get("categoria") == 15]
-    folha("Quartos", quartos, f"Quartos em Cracóvia dentro dos teus critérios ({len(quartos)})")
-    folha("Apartamentos para grupo", grupo,
-          f"Apartamentos inteiros (3+ quartos) para dividir com amigos – preço por pessoa ({len(grupo)})")
-    fb = radar.get("manuais", [])
-    folha(FOLHA_FB, fb, f"Posts do Facebook (e outros) que mandaste ao bot do Telegram ({len(fb)}) – "
-                        "copia o texto do post + link e envia ao bot; a análise chega em até 2 h")
-    ps = wb.create_sheet("Residências – promoções")
-    ps["A1"] = "Promoções e ofertas de grupo encontradas nos sites das residências"
-    ps["A1"].font = Font(name="Arial", size=13, bold=True)
-    for j, n in enumerate(("Residência", "O que diz o site", "Visto a", "Site"), 1):
-        c = ps.cell(3, j, n); c.font = Font(name="Arial", bold=True, color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor="1F3864")
-    for i, p in enumerate(radar.get("promocoes", []), 4):
-        for j, v in enumerate((p["residencia"], p["texto"], p["visto"][:10], p["url"]), 1):
-            c = ps.cell(i, j, v); c.font = A10; c.alignment = Alignment(wrap_text=True, vertical="top")
-        ps.cell(i, 4).hyperlink = p["url"]
-    for col, w in zip("ABCD", (16, 90, 11, 30)):
-        ps.column_dimensions[col].width = w
-    wb.active = 1
-    return wb
-
-
-# ------------------------------------------------------------------ 4. Excel principal
 def mapa_colunas(ws):
     cab = {}
     for c in range(1, ws.max_column + 1):
@@ -444,14 +311,235 @@ def mapa_colunas(ws):
 
     def col(prefixo, padrao):
         return next((c for k, c in cab.items() if k.startswith(prefixo.lower())), padrao)
-    return {"nome": col("Nome", 2), "tipo": col("Tipo", 3), "morada": col("Morada", 4), "dist": col("Distância", 5),
-            "tempo": col("Tempo", 6), "desc": col("Descrição", 7), "link": col("Anúncio", 8), "maps": col("Ver trajeto", 9),
-            "ver": col("Verificado", 10), "passe": col("Precisa de passe", 17), "desp": col("Despesas", 18),
-            "contr": col("Contrato", 19), "meses": col("Meses", 20), "imin": col("Preço mín. (zł)", 38),
-            "imax": col("Preço máx. (zł)", 39), "ienc": col("Encargos fixos (zł", 40), "icau": col("Caução (zł)", 41),
-            "itax": col("Taxa inicial (zł)", 42)}
+    return {"n": 1, "nome": col("Nome", 2), "tipo": col("Tipo", 3), "morada": col("Morada", 4),
+            "dist": col("Distância", 5), "tempo": col("Tempo", 6), "desc": col("Descrição", 7), "link": col("Anúncio", 8),
+            "maps": col("Ver trajeto", 9), "ver": col("Verificado", 10), "passe": col("Precisa de passe", 17),
+            "desp": col("Despesas", 18), "contr": col("Contrato", 19), "meses": col("Meses", 20),
+            "imin": col("Preço mín. (zł)", 38), "imax": col("Preço máx. (zł)", 39), "ienc": col("Encargos fixos (zł", 40),
+            "icau": col("Caução (zł)", 41), "itax": col("Taxa inicial (zł)", 42)}
 
 
+def linha_modelo(ws, C):
+    """Linha vazia '(adiciona aqui uma casa)' do Orçamento: dá os estilos e as fórmulas."""
+    for r in range(6, ws.max_row + 1):
+        if str(ws.cell(r, C["nome"]).value or "").startswith("(adiciona"):
+            return r
+    return ws.max_row
+
+
+def formulas_modelo(ws, r0, ncol):
+    f = {}
+    for c in range(1, ncol + 1):
+        v = ws.cell(r0, c).value
+        if isinstance(v, str) and v.startswith("="):
+            f[c] = v
+    return f
+
+
+def renumerar(formula, de, para):
+    return re.sub(rf"(?<![A-Za-z0-9_])([A-Z]{{1,3}}){de}(?!\d)", lambda m: f"{m.group(1)}{para}", formula)
+
+
+def estado_de(a, ids_cand, ativos):
+    if a.get("fonte"):
+        pv = a.get("primeira_vez") or ""
+        return f"enviado {pv[8:10]}/{pv[5:7]}"
+    if str(a["id"]) not in ids_cand:
+        return "removido" if a["id"] not in ativos else "fora dos critérios agora"
+    try:
+        novo = (AGORA - dt.datetime.fromisoformat(a["primeira_vez"])).total_seconds() < 48 * 3600 and not a.get("base")
+    except Exception:
+        novo = False
+    return "NOVO" if novo else ("reservado" if a.get("reservado") else "ativo")
+
+
+def valores_casa(a, estado=None, cor=None):
+    """Valores das colunas de entrada do Orçamento para uma casa do radar."""
+    media = (a["total"] - a["preco"]) if a.get("total") and a.get("preco") and a.get("categoria") != 15 else 0
+    v = {"nome": (a.get("rua") or a.get("distrito") or ("Facebook" if a.get("fonte") else "OLX")) + " – " + a["titulo"][:55],
+         "tipo": "Apartamento inteiro (grupo)" if a.get("categoria") == 15 else
+                 ("Cama em quarto duplo" if a.get("tipo_quarto") == "two" else "Quarto em apartamento"),
+         "morada": ", ".join(x for x in (a.get("rua"), a.get("distrito")) if x),
+         "dist": round((a.get("m_pk") or 0) / 1000, 1) or None,
+         "tempo": (f"~{a['min_pk']} min a pé (Rynek {a['min_rynek']} min)" if a.get("min_pk") is not None else ""),
+         "desc": resumo_pt(a),
+         "ver": f"Radar: {PALETA.get(cor, '')} · {a.get('pontos')} pts · {estado or 'ativo'} ({HOJE})",
+         "passe": "Não" if (a.get("min_pk") or 99) <= 20 else "Sim", "desp": 0,
+         "contr": ((f"Aceita: “{a['curto']}”" if a.get("curto") else "") +
+                   (f" ⚠ {a['longo']}" if a.get("longo") else "")) or "Não indica – pedir 1/03 a 30/06",
+         "meses": 12 if a.get("longo") and "12" in a["longo"] else None,
+         "imax": None, "itax": 0}
+    if a.get("categoria") == 15:
+        v.update(imin=a.get("total"), ienc=0)
+    else:
+        v.update(imin=a.get("preco") if a.get("total") else None, ienc=max(0, media))
+    if a.get("kaucja"):
+        v["icau"] = a["kaucja"]
+    return v
+
+
+def escrever_links(ws, r, C, a):
+    from openpyxl.styles import Font
+    if a.get("url"):
+        lk = ws.cell(r, C["link"]); lk.value = "Abrir anúncio"; lk.hyperlink = a["url"]
+        lk.font = Font(name="Arial", color="0563C1", underline="single")
+    if a.get("coord"):
+        mp = ws.cell(r, C["maps"]); mp.value = "Ver trajeto"
+        mp.hyperlink = (f"https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
+                        f"&destination={quote_plus(DEST_PK)}&travelmode=walking")
+        mp.font = Font(name="Arial", color="0563C1", underline="single")
+
+
+def pintar_linha(ws, r, ncol, cor):
+    from openpyxl.styles import PatternFill, Font
+    import copy
+    for c in range(1, ncol + 1):
+        cell = ws.cell(r, c)
+        cell.fill = PatternFill("solid", fgColor="FF" + cor)
+        if cor in ESCURAS:
+            f = copy.copy(cell.font)
+            cell.font = Font(name=f.name or "Arial", size=f.size, bold=f.bold, italic=f.italic,
+                             underline=f.underline, color="FFFFFF")
+
+
+def alargar_intervalos(ws, fim):
+    from openpyxl.formatting.formatting import ConditionalFormattingList
+    antigo = ws.conditional_formatting
+    ws.conditional_formatting = ConditionalFormattingList()
+    for cf in antigo:
+        rng = " ".join(re.sub(r"\d+$", str(fim), p) for p in str(cf.sqref).split())
+        for regra in cf.rules:
+            ws.conditional_formatting.add(rng, regra)
+    for dv in ws.data_validations.dataValidation:
+        dv.sqref = type(dv.sqref)(" ".join(re.sub(r"\d+$", str(fim), p) for p in str(dv.sqref).split()))
+
+
+def escrever_radar(radar, ofertas, dec, cache, principal):
+    """Copia o teu Orçamento (mesmas colunas, fórmulas, bolsa e parâmetros) e enche-o com as casas do radar."""
+    import copy
+    from openpyxl import load_workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter as CL
+    wb = load_workbook(principal)
+    ws = wb["Alojamentos"] if "Alojamentos" in wb.sheetnames else wb.worksheets[0]
+    C = mapa_colunas(ws)
+    ncol = ws.max_column
+    r0 = linha_modelo(ws, C)
+    estilos = [copy.copy(ws.cell(r0, c)._style) for c in range(1, ncol + 1)]
+    forms = formulas_modelo(ws, r0, ncol)
+    altura = 41.4
+
+    cand = radar.get("candidatos", []) + radar.get("manuais", [])
+    ids_cand = {str(a["id"]) for a in radar.get("candidatos", [])}
+    ativos = {v["id"] for v in (ofertas.get("ofertas") or {}).values()}
+    vistos = {str(a["id"]) for a in cand}
+    for idv, d in dec.items():           # casas com decisão tua que já não são candidatas
+        if d.get("manual") and idv not in vistos and idv in cache:
+            cand.append(cache[idv])
+    lista = sorted(cand, key=lambda a: (ORDEM_COR.get(cor_final(a, dec), 9), -(a.get("pontos") or 0)))
+
+    # limpar a tabela antiga
+    for r in range(6, ws.max_row + 1):
+        for c in range(1, ncol + len(EXTRA) + 1):
+            cell = ws.cell(r, c)
+            cell.value = None
+            cell.hyperlink = None
+            if c <= ncol:
+                cell._style = copy.copy(estilos[c - 1])
+    # cabeçalhos extra do radar
+    ws.cell(4, ncol + 1, "RADAR – critérios, alertas e a tua decisão")
+    ws.cell(4, ncol + 1).font = Font(name="Arial", bold=True, color="FFFFFF")
+    ws.cell(4, ncol + 1).fill = PatternFill("solid", fgColor="1F3864")
+    ws.merge_cells(start_row=4, start_column=ncol + 1, end_row=4, end_column=ncol + len(EXTRA))
+    for j, (n, w) in enumerate(EXTRA, ncol + 1):
+        c = ws.cell(5, j, n)
+        c._style = copy.copy(ws.cell(5, C["nome"])._style)
+        ws.column_dimensions[CL(j)].width = w
+    ws["A1"] = f"Radar de casas em Cracóvia – {len(lista)} alojamentos encontrados (atualizado a {AGORA:%d/%m/%Y %H:%M})"
+    ws["A2"] = ("Mesma estrutura do teu Orçamento (preços em zł e €, renda, caução, bolsa). Cores postas pelo radar: "
+                "verde = excelente, azul = muito interessante, cinzento claro = há melhor, cinzento escuro = fora dos "
+                "critérios, vermelho = fora de questão. Se pintares uma linha com outra destas cores, a TUA cor manda. "
+                "Verdes e azuis passam sozinhos para o teu Orçamento. Os parâmetros (bolsa, câmbio…) vêm do Orçamento.")
+    ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
+
+    for i, a in enumerate(lista):
+        r = 6 + i
+        for c in range(1, ncol + 1):
+            ws.cell(r, c)._style = copy.copy(estilos[c - 1])
+        for c, f in forms.items():
+            ws.cell(r, c).value = renumerar(f, r0, r)
+        ws.cell(r, 1).value = i + 1
+        cor = cor_final(a, dec)
+        estado = estado_de(a, ids_cand, ativos)
+        for k, v in valores_casa(a, estado, cor).items():
+            ws.cell(r, C[k]).value = v
+        escrever_links(ws, r, C, a)
+        loja = f"{a.get('loja_nome') or 'loja'} – {a['loja_m']} m" if a.get("loja_m") is not None else ""
+        d = dec.get(str(a["id"])) or {}
+        extra = [PALETA.get(cor, "") + (" (tua)" if d.get("manual") else ""), a.get("pontos"), a.get("min_pk"),
+                 a.get("min_rynek"), a.get("tram_m"), loja, a.get("cama"), a.get("quarto_m2"), a.get("cozinha"),
+                 a.get("aquecimento"), "; ".join(a.get("fortes") or []), "; ".join(a.get("alertas") or []), estado,
+                 "empresa" if a.get("empresa") else "particular", a.get("conta_desde"),
+                 (a.get("primeira_vez") or "")[:10], d.get("nota"), str(a["id"])]
+        for j, v in enumerate(extra, ncol + 1):
+            c = ws.cell(r, j, v)
+            c.font = Font(name="Arial", size=10, bold=(j == ncol + 1), color="FFFFFF" if cor in ESCURAS else "000000")
+            c.alignment = Alignment(wrap_text=j in (ncol + 11, ncol + 12), vertical="top")
+        pintar_linha(ws, r, ncol + len(EXTRA), cor)
+        ws.row_dimensions[r].height = altura
+        dec.setdefault(str(a["id"]), {})["escrita"] = cor
+        cache[str(a["id"])] = a
+    fim = 6 + len(lista) + 7
+    for r in range(6 + len(lista), fim + 1):            # linhas vazias para acrescentares casas
+        for c in range(1, ncol + 1):
+            ws.cell(r, c)._style = copy.copy(estilos[c - 1])
+        for c, f in forms.items():
+            ws.cell(r, c).value = renumerar(f, r0, r)
+        ws.cell(r, 1).value = r - 5
+        ws.cell(r, C["nome"]).value = "(adiciona aqui uma casa)"
+    alargar_intervalos(ws, fim)
+    ws.auto_filter.ref = f"A5:{CL(ncol + len(EXTRA))}{fim}"
+    ws.freeze_panes = "C6"
+
+    # folhas extra: promoções e ajuda
+    ps = wb.create_sheet("Residências – promoções")
+    ps["A1"] = "Promoções e ofertas de grupo nos sites das residências (também chegam ao Telegram)"
+    ps["A1"].font = Font(name="Arial", size=13, bold=True)
+    for j, n in enumerate(("Residência", "O que diz o site", "Visto a", "Link"), 1):
+        c = ps.cell(3, j, n); c.font = Font(name="Arial", bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor="1F3864")
+    for i, p in enumerate(radar.get("promocoes", []), 4):
+        for j, v in enumerate((p["residencia"], p["texto"], p["visto"][:10], "Abrir"), 1):
+            c = ps.cell(i, j, v); c.font = Font(name="Arial", size=10); c.alignment = Alignment(wrap_text=True, vertical="top")
+        ps.cell(i, 4).hyperlink = p["url"]
+    for col, w in zip("ABCD", (24, 90, 11, 10)):
+        ps.column_dimensions[col].width = w
+    h = wb.create_sheet("Cores do radar")
+    h["A1"] = "Como o radar escolhe as cores"; h["A1"].font = Font(name="Arial", size=14, bold=True)
+    regras = {
+        "99FF33": "≥ 85 pontos, morada exata, até 25 min a pé da PK e do Rynek, até 325 €/mês com despesas, "
+                  "quarto só teu, sem alertas de fachada e sem contrato longo.",
+        "8DB4E2": "≥ 75 pontos, sem alertas de fachada (ou apartamento para grupo / post do Facebook bom).",
+        "D9D9D9": "55–74 pontos, ou cama em quarto partilhado, ou conta nova / poucas fotos.",
+        "808080": "Acima de 350 €, mais de 35 min a pé, contrato de 12 meses ou menos de 55 pontos.",
+        "C00000": "Sinais de fachada (fotos ou texto copiados de outra conta, pagamento fora do OLX), reservado "
+                  "ou quarto de passagem.",
+    }
+    for i, (cor, txt) in enumerate(regras.items(), 3):
+        c = h.cell(i, 1, PALETA[cor]); c.fill = PatternFill("solid", fgColor="FF" + cor)
+        c.font = Font(name="Arial", bold=True, color="FFFFFF" if cor in ESCURAS else "000000")
+        c2 = h.cell(i, 2, txt); c2.font = Font(name="Arial", size=10); c2.alignment = Alignment(wrap_text=True, vertical="top")
+        h.row_dimensions[i].height = 36
+    h["A9"] = "A tua cor manda: pinta a linha (pelo menos o Nome) com outra destas cores e o radar respeita-a. " \
+              "Verdes e azuis vão para o teu Orçamento; se mudares uma casa do Orçamento para outra cor aqui, " \
+              "a linha de lá também muda de cor (não é apagada)."
+    h["A9"].alignment = Alignment(wrap_text=True); h.merge_cells("A9:B9"); h.row_dimensions[9].height = 48
+    h.column_dimensions["A"].width = 42; h.column_dimensions["B"].width = 100
+    wb.active = 0
+    return wb
+
+
+# ------------------------------------------------------------------ 4. Excel principal (Orçamento)
 def linhas_olx(ws):
     res = {}
     for r in range(6, ws.max_row + 1):
@@ -478,22 +566,13 @@ def nova_linha(ws, C):
         dst._style = copy.copy(src._style)
         v = src.value
         if isinstance(v, str) and v.startswith("="):
-            dst.value = re.sub(rf"(?<![A-Za-z0-9_])([A-Z]{{1,3}}){ult}(?!\d)", lambda m: f"{m.group(1)}{novo}", v)
+            dst.value = renumerar(v, ult, novo)
         elif c == 1 and isinstance(v, (int, float)):
             dst.value = v + 1
     ws.row_dimensions[novo].height = ws.row_dimensions[ult].height
-    # alargar formatação condicional, validações e filtro
-    from openpyxl.formatting.formatting import ConditionalFormattingList
-    antigo = ws.conditional_formatting
-    ws.conditional_formatting = ConditionalFormattingList()
-    for cf in antigo:
-        rng = " ".join(re.sub(rf"{ult}$", str(novo), p) for p in str(cf.sqref).split())
-        for regra in cf.rules:
-            ws.conditional_formatting.add(rng, regra)
-    for dv in ws.data_validations.dataValidation:
-        dv.sqref = type(dv.sqref)(" ".join(re.sub(rf"{ult}$", str(novo), p) for p in str(dv.sqref).split()))
+    alargar_intervalos(ws, novo)
     if ws.auto_filter.ref:
-        ws.auto_filter.ref = re.sub(rf"{ult}$", str(novo), ws.auto_filter.ref)
+        ws.auto_filter.ref = re.sub(r"\d+$", str(novo), ws.auto_filter.ref)
     return novo
 
 
@@ -516,80 +595,49 @@ def resumo_pt(a):
 
 def atualizar_principal(caminho, dec, cache, ofertas, tab):
     from openpyxl import load_workbook
-    from openpyxl.styles import Font, PatternFill
     wb = load_workbook(caminho)
     ws = wb["Alojamentos"] if "Alojamentos" in wb.sheetnames else wb.worksheets[0]
     C = mapa_colunas(ws)
     ncol = ws.max_column
-    mudou = False
-    avisos = []
+    mudou, avisos, novas = False, [], 0
 
-    # migrar a folha antiga "Radar OLX" (versão anterior do radar)
-    if "Radar OLX" in wb.sheetnames:
-        old = wb["Radar OLX"]
-        hdr = [c.value for c in old[3]]
-        if "ID" in hdr and "A tua nota" in hdr:
-            for r in range(4, old.max_row + 1):
-                i, n = old.cell(r, hdr.index("ID") + 1).value, old.cell(r, hdr.index("A tua nota") + 1).value
-                if i and n:
-                    dec.setdefault(str(i), {}).setdefault("nota", n)
+    if "Radar OLX" in wb.sheetnames:                     # folha da primeira versão do radar
         del wb["Radar OLX"]
         mudou = True
 
     existentes = linhas_olx(ws)
-    # a) casas que pintaste no radar
-    for idv, d in dec.items():
-        cor = d.get("cor")
-        if not cor or d.get("aplicada") == cor:
-            continue
-        a = cache.get(idv)
-        if not a:
-            continue
+    ordem = sorted(cache.items(), key=lambda kv: (ORDEM_COR.get(cor_final(kv[1], dec), 9), -(kv[1].get("pontos") or 0)))
+    for idv, a in ordem:
+        d = dec.setdefault(idv, {})
+        cor = cor_final(a, dec)
         sl = slug(a.get("url"))
         r = existentes.get(sl) if sl else d.get("linha_principal")
         if r is not None and not sl and str(ws.cell(r, C["nome"]).value or "").startswith("(adiciona"):
             r = None
         if r is None:
+            if cor not in PARA_ORCAMENTO:
+                continue
             r = nova_linha(ws, C)
-            nome = (a.get("rua") or a.get("distrito") or ("Facebook" if a.get("fonte") else "OLX")) + " – " + a["titulo"][:55]
-            vals = {"nome": nome, "tipo": "Apartamento inteiro (grupo)" if a.get("categoria") == 15 else
-                    ("Cama em quarto duplo" if a.get("tipo_quarto") == "two" else "Quarto em apartamento"),
-                    "morada": ", ".join(x for x in (a.get("rua"), a.get("distrito")) if x),
-                    "dist": round((a.get("m_pk") or 0) / 1000, 1) or None,
-                    "tempo": (f"~{a['min_pk']} min a pé (Rynek {a['min_rynek']} min)" if a.get("min_pk") is not None else ""),
-                    "desc": resumo_pt(a), "ver": (f"{a['fonte']} a {HOJE}" if a.get("fonte") else f"Radar: ativo a {HOJE}"),
-                    "passe": "Não" if (a.get("min_pk") or 99) <= 20 else "Sim", "desp": 0,
-                    "contr": (f"Aceita: “{a['curto']}”" if a.get("curto") else "") +
-                             (f" ⚠ {a['longo']}" if a.get("longo") else "") or "Não indica – pedir 1/03 a 30/06",
-                    "meses": 12 if a.get("longo") and "12" in a["longo"] else None}
-            if a.get("categoria") == 15:
-                vals.update(imin=a["total"], ienc=0)
-            else:
-                media = a["total"] - a["preco"] if a.get("total") and a.get("preco") else 0
-                vals.update(imin=a.get("preco"), ienc=max(0, media))
-            vals.update(imax=None, itax=0)
-            if a.get("kaucja"):
-                vals["icau"] = a["kaucja"]
-            for k, v in vals.items():
+            for k, v in valores_casa(a, None, cor).items():
                 ws.cell(r, C[k]).value = v
-            if a.get("url"):
-                lk = ws.cell(r, C["link"]); lk.value = "Abrir anúncio"; lk.hyperlink = a["url"]
-                lk.font = Font(name="Arial", color="0563C1", underline="single")
-            if a.get("coord"):
-                mp = ws.cell(r, C["maps"]); mp.value = "Ver trajeto"
-                mp.hyperlink = (f"https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
-                                f"&destination={quote_plus(DEST_PK)}&travelmode=transit")
-                mp.font = Font(name="Arial", color="0563C1", underline="single")
+            escrever_links(ws, r, C, a)
             if sl:
                 existentes[sl] = r
-            d["linha_principal"] = r
-            log(f"Nova casa no teu Excel (linha {r}): {nome[:50]}")
-        for c in range(1, ncol + 1):
-            ws.cell(r, c).fill = PatternFill("solid", fgColor="FF" + cor)
+            d["linha_principal"], d["criada_pelo_radar"] = r, True
+            pintar_linha(ws, r, ncol, cor)
+            d["aplicada"] = cor
+            novas += 1
+            mudou = True
+            log(f"Nova casa no teu Orçamento (linha {r}, {PALETA[cor]}): {a['titulo'][:50]}")
+            continue
+        # já está no Orçamento: só mudo a cor se a linha foi criada pelo radar ou se escolheste tu a cor
+        if d.get("aplicada") != cor and (d.get("criada_pelo_radar") or d.get("manual")):
+            if d.get("aplicada") is not None or d.get("manual"):
+                pintar_linha(ws, r, ncol, cor)
+                mudou = True
         d["aplicada"] = cor
-        mudou = True
 
-    # b) estado das casas do OLX que estão na tabela
+    # estado das casas do OLX que estão no Orçamento
     of = ofertas.get("ofertas") or {}
     if ofertas.get("varredura_ok"):
         for sl, r in existentes.items():
@@ -597,20 +645,21 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab):
                 continue
             o = of.get(sl)
             t = tab.setdefault(sl, {})
+            nome = str(ws.cell(r, C["nome"]).value)[:40]
             if o:
                 txt = f"Radar: ativo a {HOJE}"
                 if t.get("preco") and o["preco"] and o["preco"] != t["preco"]:
                     t.setdefault("mudancas", []).append(f"preço no OLX {t['preco']}→{o['preco']} zł ({AGORA:%d/%m})")
-                    avisos.append(f"{str(ws.cell(r, C['nome']).value)[:40]}: preço {t['preco']}→{o['preco']} zł")
+                    avisos.append(f"{nome}: preço {t['preco']}→{o['preco']} zł")
                 if o.get("reservado") and not t.get("reservado"):
-                    avisos.append(f"{str(ws.cell(r, C['nome']).value)[:40]}: agora diz RESERVADO")
+                    avisos.append(f"{nome}: agora diz RESERVADO")
                 t["preco"], t["reservado"], t["removido"] = o["preco"], o.get("reservado"), None
                 if o.get("reservado"):
                     txt += " · título diz RESERVADO"
             else:
                 if not t.get("removido"):
                     t["removido"] = HOJE
-                    avisos.append(f"{str(ws.cell(r, C['nome']).value)[:40]}: saiu do OLX")
+                    avisos.append(f"{nome}: saiu do OLX")
                 txt = f"Radar: ANÚNCIO REMOVIDO do OLX (desde {t['removido']})"
             if t.get("mudancas"):
                 txt += " · " + "; ".join(t["mudancas"][-2:]) + " – confirma a renda"
@@ -623,11 +672,10 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab):
                 mudou = True
     if mudou:
         backup(caminho)
-        if guardar_wb(wb, caminho):
-            log("Excel principal atualizado.")
-        else:
-            return [], False
-    return avisos, True
+        if not guardar_wb(wb, caminho):
+            return [], False, 0
+        log(f"Orçamento atualizado ({novas} casas novas).")
+    return avisos, True, novas
 
 
 # ------------------------------------------------------------------ principal
@@ -638,36 +686,49 @@ def main():
         log("Ainda não há resultados do radar (a primeira pesquisa na nuvem ainda não terminou?).")
         return
     dec = ler(F_DEC, {})
+    for d in dec.values():                       # decisões da versão anterior
+        if "cor" in d and "manual" not in d:
+            d["manual"] = d.pop("cor")
     cache = ler(F_CACHE, {})
-    tab = ler(F_TAB, {})
+    try:                                          # cor automática para dados antigos sem cor
+        import radar_core
+        for a in radar.get("candidatos", []) + radar.get("manuais", []):
+            if not a.get("cor"):
+                a["cor"] = radar_core.classificar(a)
+    except Exception as e:
+        log(f"Classificação local falhou: {e}")
     for a in radar.get("candidatos", []) + radar.get("manuais", []):
         cache[str(a["id"])] = a
-    # a cache só guarda o que é preciso: candidatos atuais + casas com decisão
     ids = {str(a["id"]) for a in radar.get("candidatos", []) + radar.get("manuais", [])} | \
-          {k for k, d in dec.items() if d.get("cor")}
+          {k for k, d in dec.items() if d.get("manual") or d.get("linha_principal")}
     cache = {k: v for k, v in cache.items() if k in ids}
 
     ler_decisoes(dec)
+    principal = excel_principal()
+    if not principal:
+        log("Não encontrei o teu Orçamento (Orcamento_Alojamento...xlsx) nesta pasta.")
+        return
+    avisos = []
+    if livre(principal):
+        avisos, ok, novas = atualizar_principal(principal, dec, cache, ofertas, tab := ler(F_TAB, {}))
+        gravar(F_TAB, tab)
+    else:
+        log("O teu Orçamento está aberto – fica para a próxima sincronização.")
     if livre(RADAR_XLSX):
-        wb = escrever_radar(radar, ofertas, dec, cache)
-        if guardar_wb(wb, RADAR_XLSX):
-            log(f"Excel do radar atualizado ({len(radar.get('candidatos', []))} candidatos, dados: {origem}).")
+        try:
+            wb = escrever_radar(radar, ofertas, dec, cache, principal)
+            if guardar_wb(wb, RADAR_XLSX):
+                log(f"Excel do radar atualizado ({len(radar.get('candidatos', []))} casas, dados: {origem}).")
+        except Exception:
+            log("Excel do radar falhou:\n" + traceback.format_exc())
     else:
         log("O Excel do radar está aberto – não o reescrevo agora (as tuas cores serão lidas da próxima vez).")
-
-    principal = excel_principal()
-    avisos = []
-    if principal and livre(principal):
-        avisos, ok = atualizar_principal(principal, dec, cache, ofertas, tab)
-    elif principal:
-        log("O teu Excel principal está aberto – fica para a próxima sincronização.")
-    else:
-        log("Não encontrei o teu Excel principal (Orcamento_Alojamento...xlsx) nesta pasta.")
-    gravar(F_DEC, dec); gravar(F_CACHE, cache); gravar(F_TAB, tab)
+    gravar(F_DEC, dec); gravar(F_CACHE, cache)
     if avisos:
         try:
             import radar_core
-            radar_core.telegram("🔔 <b>Mudanças nas casas da tua tabela</b>\n" + "\n".join("• " + radar_core.esc(x) for x in avisos))
+            radar_core.telegram("🔔 <b>Mudanças nas casas do teu Orçamento</b>\n" +
+                                "\n".join("• " + radar_core.esc(x) for x in avisos))
         except Exception as e:
             log(f"Aviso Telegram falhou: {e}")
 
