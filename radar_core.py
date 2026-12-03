@@ -52,6 +52,7 @@ DISTRITOS = {  # bairros de Cracóvia aceites (os outros ficam muito longe)
 }
 RESIDENCIAS = {  # páginas onde procurar promoções / ofertas de grupo
     "Basecamp": "https://www.basecampstudent.com/",
+    "Basecamp – oferta de grupo (4 pessoas)": "https://www.basecampstudent.com/?p=42362",
     "StudentSpace": "https://studentspace.pl/",
     "Trio Kraków": "https://triokrakow.pl/",
     "Student Depot": "https://studentdepot.pl/",
@@ -434,7 +435,7 @@ def extrair_rua(titulo, texto):
             if nome.split()[0] not in NAO_RUA and not re.match(r"\d", nome):
                 return f"{nome} {m.group(2)}"
         for m in RUA_RX.finditer(fonte):
-            nome = m.group(1).strip(" .-")
+            nome = re.split(r"\.\s", m.group(1))[0].strip(" .-")
             if nome and nome.split()[0] not in NAO_RUA:
                 return (nome + (" " + m.group(2) if m.group(2) else "")).strip()
     return None
@@ -677,6 +678,40 @@ def avaliar(a, ofertas_todas):
     return al, fortes, max(0, min(100, pts))
 
 
+CORES = {"99FF33": "💚 verde – excelente", "8DB4E2": "💙 azul – muito interessante",
+         "D9D9D9": "⚪ cinzento claro – não é má, há melhor", "808080": "⚫ cinzento escuro – fora dos critérios",
+         "C00000": "🔴 vermelho – fora de questão"}
+ALERTAS_FORTES = ("fora do OLX", "fotos iguais", "mesmo texto", "quarto de passagem")
+
+
+def classificar(a):
+    """Cor automática do radar (as tuas cores). Verdes e azuis passam para o teu Orçamento."""
+    C = CRITERIOS
+    al = a.get("alertas") or []
+    if any(any(f in x for f in ALERTAS_FORTES) for x in al) or a.get("reservado") or a.get("passagem"):
+        return "C00000"
+    eur = a["total"] / C["cambio"] if a.get("total") else None
+    mp, mr = a.get("min_pk"), a.get("min_rynek")
+    pior = max(mp, mr) if mp is not None and mr is not None else None
+    if a.get("longo") or (eur is not None and eur > C["max_eur"]) or \
+            (pior is not None and pior > C["min_a_pe_aceitavel"] and a.get("local_exato")):
+        return "808080"
+    fraco = any("⚠" in x for x in al)                     # conta nova / poucas fotos: nunca verde nem azul
+    partilhado = a.get("tipo_quarto") == "two" or "miejsce w pokoju" in (a.get("titulo") or "").lower()
+    grupo = a.get("categoria") == 15                       # precisa de juntar pessoas: no máximo azul
+    pts = a.get("pontos") or 0
+    if eur is None:                                        # post sem preço
+        return "8DB4E2" if pts >= 75 and not fraco else "D9D9D9"
+    if not (fraco or partilhado or grupo) and pts >= 85 and a.get("local_exato") and pior is not None \
+            and pior <= C["min_a_pe_ideal"] and eur <= C["ideal_eur"][1]:
+        return "99FF33"
+    if not (fraco or partilhado) and pts >= 75 and (a.get("local_exato") or pts >= 85):
+        return "8DB4E2"
+    if pts >= 55:
+        return "D9D9D9"
+    return "808080"
+
+
 def passa_filtros(a):
     C = CRITERIOS
     if not a.get("preco") or a.get("pref") == "women" or a.get("passagem"):
@@ -764,8 +799,9 @@ def foto_url(a):
 
 
 # ============================================================================ residências
-PROMO_RX = R(r"promocj|rabat|zniżk|gratis|darmow|free (?:month|rent)|month free|discount|special offer|-\s?\d{1,2}\s?%|"
-             r"\d{1,2}\s?% (?:off|taniej|zniżki|rabatu)|grup[aęy]|znajomymi|friends|group|4 os|semestr letni|summer semester")
+PROMO_RX = R(r"promocj|\bpromo\b|rabat|zniżk|gratis|darmow|voucher|free (?:month|rent)|months? (?:of )?(?:rent )?free|"
+             r"rent (?:reduced|free)|discount|% ?off|-\s?\d{1,2}\s?%|\d{1,2}\s?% (?:taniej|zniżki|rabatu)|taniej|"
+             r"special (?:student )?offer|oferta specjalna|save together|group offer|limited offer")
 
 
 def promocoes(s, est):
@@ -870,6 +906,7 @@ def processar_telegram(s, est, geo, osm, todos):
             a["alertas"].insert(0, "não percebi a rua – escreve-a na mensagem (ex.: 'ul. Długa 84')")
         if a.get("passagem"):
             a["alertas"].insert(0, "⚠ é um quarto de passagem")
+        a["cor"] = classificar(a)
         a["fotos"] = a.get("fotos", [])[:1]
         novos.append(a)
         telegram(mensagem(a, "📥 Analisei o que me enviaste"), foto_url(a))
@@ -878,7 +915,7 @@ def processar_telegram(s, est, geo, osm, todos):
                   "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "loja_m", "loja_nome", "cama",
                   "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa", "curto", "longo", "marco", "empresa",
                   "conta_nome", "conta_desde", "criado", "primeira_vez", "pontos", "alertas", "fortes", "fotos",
-                  "tipo_quarto", "fonte")
+                  "tipo_quarto", "fonte", "cor")
         est["manuais"] = ([{c: a.get(c) for c in campos} for a in novos] + manuais)[:200]
         log(f"Telegram: analisei {len(novos)} mensagem(ns) que me enviaste.")
     return novos
@@ -903,15 +940,16 @@ def escrever_readme(radar, aviso=None):
          f"ideal ≤ {C['min_a_pe_ideal']} min a pé da PK e do Rynek.", ""]
     if aviso:
         L += [f"> ⚠️ **{aviso}** A lista abaixo é a da última pesquisa que funcionou.", ""]
-    L += ["Legenda: **Pts** = pontuação (0–100) · **A pé** = minutos a pé até à PK / ao Rynek · "
-          "🚋 elétrico · 🛒 supermercado · ⚠ = possível fachada. As tuas cores ficam no Excel do PC.", ""]
+    L += ["Legenda: 💚 excelente · 💙 muito interessante · ⚪ não é má, há melhor · ⚫ fora dos critérios · "
+          "🔴 fora de questão · **Pts** = pontuação (0–100) · **A pé** = minutos até à PK / ao Rynek · "
+          "🚋 elétrico · 🛒 supermercado · ⚠ = possível fachada.", ""]
 
     def tabela(lista, titulo, grupo=False):
         if not lista:
             return
         L.append(f"## {titulo} ({len(lista)})")
-        L.append("| Pts | €/mês | A pé PK / Rynek | Anúncio | Cama · cozinha · aquec. | Alertas |")
-        L.append("|---:|---:|:---:|---|---|---|")
+        L.append("| Cor | Pts | €/mês | A pé PK / Rynek | Anúncio | Cama · cozinha · aquec. | Alertas |")
+        L.append("|:---:|---:|---:|:---:|---|---|---|")
         for a in lista:
             eur = f"**{round(a['total'] / C['cambio'])} €**<br>{a['total']} zł" if a.get("total") else "?"
             pe = f"{a['min_pk']} / {a['min_rynek']} min" if a.get("min_pk") is not None else "?"
@@ -932,7 +970,8 @@ def escrever_readme(radar, aviso=None):
             if a.get("curto"):
                 casa += f"<br>📄 aceita: “{_md(a['curto'])}”"
             al = "; ".join(_md(x) for x in (a.get("alertas") or [])[:3]) or "—"
-            L.append(f"| {a.get('pontos', '')} | {eur} | {pe} | {anuncio} | {casa} | {al} |")
+            emo = {"99FF33": "💚", "8DB4E2": "💙", "D9D9D9": "⚪", "808080": "⚫", "C00000": "🔴"}.get(a.get("cor"), "")
+            L.append(f"| {emo} | {a.get('pontos', '')} | {eur} | {pe} | {anuncio} | {casa} | {al} |")
         L.append("")
 
     cand = radar.get("candidatos", [])
@@ -944,11 +983,15 @@ def escrever_readme(radar, aviso=None):
         except Exception:
             return False
     quartos = [a for a in cand if a.get("categoria") != 15]
+    ordem = {"99FF33": 0, "8DB4E2": 1, "D9D9D9": 2, "808080": 3, "C00000": 4}
+    cand = sorted(cand, key=lambda a: (ordem.get(a.get("cor"), 5), -(a.get("pontos") or 0)))
+    quartos = [a for a in cand if a.get("categoria") != 15]
     tabela([a for a in quartos if novo(a)], "🆕 Novos nas últimas 48 horas")
-    tabela([a for a in quartos if not any("⚠" in x for x in a.get("alertas") or [])], "✅ Quartos dentro dos critérios")
+    tabela([a for a in quartos if a.get("cor") in ("99FF33", "8DB4E2")], "💚💙 Verdes e azuis (vão para o teu Orçamento)")
+    tabela([a for a in quartos if a.get("cor") in ("D9D9D9", "808080")], "⚪⚫ Os restantes dentro do preço")
     tabela([a for a in cand if a.get("categoria") == 15], "👥 Apartamentos inteiros para dividir (preço por pessoa)", grupo=True)
     tabela(radar.get("manuais", [])[:40], "📥 Posts que enviaste ao bot (Facebook, etc.)")
-    tabela([a for a in quartos if any("⚠" in x for x in a.get("alertas") or [])], "⚠️ Com sinais de fachada (cuidado)")
+    tabela([a for a in quartos if a.get("cor") == "C00000"], "🔴 Fora de questão (fachada, reservado ou de passagem)")
     if radar.get("promocoes"):
         L.append(f"## 🎁 Promoções das residências")
         for p in radar["promocoes"][:15]:
@@ -1087,6 +1130,7 @@ def executar():
         if a.get("hist_preco"):
             d, x, y = a["hist_preco"][-1]
             a["alertas"].append(f"preço mudou a {d}: {x}→{y} zł")
+        a["cor"] = classificar(a)
 
     # memória (só o necessário)
     guardar = ("preco", "primeira_vez", "base", "hashes", "hist_preco", "coord", "local_exato", "rua", "min_pk",
@@ -1105,8 +1149,13 @@ def executar():
               "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "tram_nome", "bus_m", "loja_m",
               "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
               "n_quartos", "curto", "longo", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
-              "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte")
+              "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor")
     cand.sort(key=lambda a: -a["pontos"])
+    if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
+        est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True
+        primeira_promos = True
+    else:
+        primeira_promos = False
     promos_novas = promocoes(s, est)
     est["promos"] = (promos_novas + est.get("promos", []))[:30]
     radar = {"gerado_em": AGORA_ISO[:10], "criterios": CRITERIOS,
@@ -1119,11 +1168,11 @@ def executar():
 
     # Telegram
     notif = set(est.get("notificados", []))
-    bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a["pontos"] >= CRITERIOS["pontos_alerta"]
-            and not any("⚠" in x for x in a["alertas"]) and not a.get("reservado")]
+    bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in ("99FF33", "8DB4E2")]
+    bons.sort(key=lambda a: (a["cor"] != "99FF33", -a["pontos"]))
     ja_quedas = set(est.get("quedas_avisadas", []))
     quedas = [a for a in cand if a.get("hist_preco") and a["hist_preco"][-1][2] < a["hist_preco"][-1][1]
-              and f"{a['id']}:{a['preco']}" not in ja_quedas and a["pontos"] >= CRITERIOS["pontos_alerta"] - 10]
+              and f"{a['id']}:{a['preco']}" not in ja_quedas and a.get("cor") in ("99FF33", "8DB4E2")]
     est["quedas_avisadas"] = (list(ja_quedas) + [f"{a['id']}:{a['preco']}" for a in quedas])[-1000:]
     sil = silencio()
     if primeira:
@@ -1134,16 +1183,24 @@ def executar():
                        f"PK {a.get('min_pk', '?')} min · {esc(a['titulo'][:60])}\n  {a['url']}")
         txt.append("A partir de agora aviso-te só dos novos. O Excel do radar atualiza-se quando ligares o PC.")
         telegram("\n".join(txt), silencioso=sil)
-    else:
+    if primeira and primeira_promos:
+        for p in promos_novas[:6]:
+            telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
+                     silencioso=sil)
+    if not primeira:
         for a in bons[:CRITERIOS["max_alertas_por_execucao"]]:
-            telegram(mensagem(a), foto_url(a), silencioso=sil)
+            tit = "💚 Quarto novo VERDE (excelente)" if a["cor"] == "99FF33" else "💙 Quarto novo AZUL (muito interessante)"
+            if a.get("categoria") == 15:
+                tit = "💙 Apartamento para grupo (azul)"
+            telegram(mensagem(a, tit), foto_url(a), silencioso=sil)
         if len(bons) > CRITERIOS["max_alertas_por_execucao"]:
             telegram(f"… e mais {len(bons) - CRITERIOS['max_alertas_por_execucao']} quartos novos bons. Vê o Excel do radar.",
                      silencioso=sil)
         for a in quedas[:3]:
             telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil)
-        for p in promos_novas[:3]:
-            telegram(f"🎁 <b>{esc(p['residencia'])}</b>: “{esc(p['texto'])}”\n{p['url']}", silencioso=sil)
+        for p in promos_novas[:6]:
+            telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
+                     silencioso=sil)
     est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
     est["ultima_execucao"] = AGORA_ISO
     gravar_json(F_ESTADO, est, compacto=True)
