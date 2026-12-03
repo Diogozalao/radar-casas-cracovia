@@ -507,9 +507,9 @@ def carregar_osm(s):
          f'node["railway"="tram_stop"]({",".join(map(str, BBOX))});'
          f'node["highway"="bus_stop"]({",".join(map(str, BBOX))}););out center tags;')
     for url in OVERPASS:
-        for tentativa in range(2):
+        for tentativa in range(1):
             try:
-                r = s.post(url, data={"data": q}, headers={"User-Agent": UA_OSM}, timeout=180)
+                r = s.post(url, data={"data": q}, headers={"User-Agent": UA_OSM}, timeout=100)
                 if _ok(r):
                     els = r.json()["elements"]
                     pts = []
@@ -527,7 +527,7 @@ def carregar_osm(s):
                     return osm
             except Exception as e:
                 log(f"Overpass {url} falhou: {e}")
-            time.sleep(10 * (tentativa + 1))
+            time.sleep(5)
     return osm  # usa a cache antiga se houver
 
 
@@ -883,8 +883,88 @@ def processar_telegram(s, est, geo, osm, todos):
         log(f"Telegram: analisei {len(novos)} mensagem(ns) que me enviaste.")
     return novos
 
+
+# ============================================================================ lista no GitHub (README.md)
+F_README = os.path.join(PASTA, "README.md")
+
+
+def _md(t):
+    return str(t or "").replace("|", "/").replace("\n", " ").strip()
+
+
+def escrever_readme(radar, aviso=None):
+    """Página inicial do repositório: lista completa, para ver no telemóvel (app do GitHub) sem o PC."""
+    if LOCAL:
+        return
+    C = CRITERIOS
+    L = [f"# 🏠 Radar de casas em Cracóvia",
+         f"Atualizado a **{AGORA:%d/%m/%Y %H:%M}** (Lisboa) · nova pesquisa de 2 em 2 horas · "
+         f"máx. {C['max_eur']} €/mês com despesas (ideal {C['ideal_eur'][0]}–{C['ideal_eur'][1]} €) · "
+         f"ideal ≤ {C['min_a_pe_ideal']} min a pé da PK e do Rynek.", ""]
+    if aviso:
+        L += [f"> ⚠️ **{aviso}** A lista abaixo é a da última pesquisa que funcionou.", ""]
+    L += ["Legenda: **Pts** = pontuação (0–100) · **A pé** = minutos a pé até à PK / ao Rynek · "
+          "🚋 elétrico · 🛒 supermercado · ⚠ = possível fachada. As tuas cores ficam no Excel do PC.", ""]
+
+    def tabela(lista, titulo, grupo=False):
+        if not lista:
+            return
+        L.append(f"## {titulo} ({len(lista)})")
+        L.append("| Pts | €/mês | A pé PK / Rynek | Anúncio | Cama · cozinha · aquec. | Alertas |")
+        L.append("|---:|---:|:---:|---|---|---|")
+        for a in lista:
+            eur = f"**{round(a['total'] / C['cambio'])} €**<br>{a['total']} zł" if a.get("total") else "?"
+            pe = f"{a['min_pk']} / {a['min_rynek']} min" if a.get("min_pk") is not None else "?"
+            if a.get("min_pk") is not None and not a.get("local_exato"):
+                pe += " (aprox.)"
+            extra = []
+            if a.get("tram_m") is not None:
+                extra.append(f"🚋 {a['tram_m']} m")
+            if a.get("loja_m") is not None:
+                extra.append(f"🛒 {a['loja_m']} m")
+            tit = _md(a.get("titulo"))[:70]
+            link = f"[{tit}]({a['url']})" if a.get("url") else tit
+            onde = _md(a.get("rua") or a.get("distrito"))
+            anuncio = f"{link}<br>{onde}" + (f" · {' · '.join(extra)}" if extra else "")
+            if grupo:
+                anuncio += f"<br>apartamento para {a.get('n_quartos', '?')} pessoas"
+            casa = f"{a.get('cama')} · {a.get('cozinha')} · {a.get('aquecimento')}"
+            if a.get("curto"):
+                casa += f"<br>📄 aceita: “{_md(a['curto'])}”"
+            al = "; ".join(_md(x) for x in (a.get("alertas") or [])[:3]) or "—"
+            L.append(f"| {a.get('pontos', '')} | {eur} | {pe} | {anuncio} | {casa} | {al} |")
+        L.append("")
+
+    cand = radar.get("candidatos", [])
+    agora = AGORA.replace(tzinfo=None)
+
+    def novo(a):
+        try:
+            return not a.get("base") and (agora - dt.datetime.fromisoformat(a["primeira_vez"])).total_seconds() < 48 * 3600
+        except Exception:
+            return False
+    quartos = [a for a in cand if a.get("categoria") != 15]
+    tabela([a for a in quartos if novo(a)], "🆕 Novos nas últimas 48 horas")
+    tabela([a for a in quartos if not any("⚠" in x for x in a.get("alertas") or [])], "✅ Quartos dentro dos critérios")
+    tabela([a for a in cand if a.get("categoria") == 15], "👥 Apartamentos inteiros para dividir (preço por pessoa)", grupo=True)
+    tabela(radar.get("manuais", [])[:40], "📥 Posts que enviaste ao bot (Facebook, etc.)")
+    tabela([a for a in quartos if any("⚠" in x for x in a.get("alertas") or [])], "⚠️ Com sinais de fachada (cuidado)")
+    if radar.get("promocoes"):
+        L.append(f"## 🎁 Promoções das residências")
+        for p in radar["promocoes"][:15]:
+            L.append(f"- **{_md(p['residencia'])}** ({p['visto'][:10]}): “{_md(p['texto'])}” – {p['url']}")
+        L.append("")
+    L.append("_Gerado automaticamente pelo radar. Não edites este ficheiro._")
+    with open(F_README, "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+
 # ============================================================================ principal
+INICIO = time.time()
+
+
 def executar():
+    global INICIO
+    INICIO = time.time()
     s = sessao()
     est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
     geo = ler_json(F_GEO, {})
@@ -901,6 +981,7 @@ def executar():
             est["aviso_bloqueio"] = AGORA_ISO
         gravar_json(F_EXEC, execucao)
         gravar_json(F_ESTADO, est, compacto=True)
+        escrever_readme(ler_json(F_RADAR, {}), "Na última pesquisa o OLX não respondeu à nuvem.")
         return
     est.pop("aviso_bloqueio", None)
     apts, _ = varrer(s, 15, {"filter_float_price:to": 6200, "filter_enum_rooms[0]": "three",
@@ -930,7 +1011,7 @@ def executar():
         if a.get("mapa_exato") and a.get("lat"):
             coord, a["local_exato"] = [a["lat"], a["lon"]], True
         else:
-            coord = old.get("coord") if old.get("rua") == a["rua"] else None
+            coord = old.get("coord") if old.get("rua") == a["rua"] and old.get("local_exato") else None
             a["local_exato"] = bool(coord and old.get("local_exato"))
         a["coord"] = coord
         a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
@@ -943,9 +1024,10 @@ def executar():
     # geocodificar as ruas (só as novas; cache)
     novos_geo = 0
     for a in pre:
-        if a["coord"] is None and a.get("rua"):
+        # orçamento de tempo: o resto das moradas fica para as próximas pesquisas
+        if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 14 * 60)):
+            novos_geo += a["rua"] not in geo
             c = geocodificar(s, geo, a["rua"])
-            novos_geo += a["rua"] not in geo or c is not None
             if c:
                 a["coord"], a["local_exato"] = c, True
         if a["coord"] is None and a.get("lat"):
@@ -969,6 +1051,9 @@ def executar():
     if falta:
         log(f"A comparar fotos de {len(falta)} anúncios...")
     for a in falta:
+        if time.time() - INICIO > 30 * 60:
+            log("Tempo de fotos esgotado nesta pesquisa – continuo na próxima.")
+            break
         hs = []
         for link in (a.get("fotos") or [])[:4]:
             try:
@@ -984,7 +1069,7 @@ def executar():
         for b in com_hash:
             if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
                 continue
-            if any(bin(h1 ^ h2).count("1") <= 6 for h1 in a["hashes"] for h2 in b["hashes"]):
+            if any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"]):
                 vistos_dup.add(b["id"])
                 # quem publicou primeiro (e tem conta mais antiga) é provavelmente o original
                 b_primeiro = (mem.get(str(b["id"]), {}).get("primeira_vez") or b.get("primeira_vez") or "9") 
@@ -1030,6 +1115,7 @@ def executar():
     for c in radar["candidatos"]:
         c["fotos"] = (c.get("fotos") or [])[:1]
     gravar_json(F_RADAR, radar)
+    escrever_readme(radar)
 
     # Telegram
     notif = set(est.get("notificados", []))
