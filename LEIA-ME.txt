@@ -1,0 +1,90 @@
+RADAR DE CASAS EM CRACÓVIA – versão nuvem + Telegram + Excel
+==============================================================
+
+COMO FUNCIONA
+-------------
+NUVEM (GitHub Actions, grátis, de 2 em 2 horas, mesmo com o PC desligado)
+  - Percorre todos os quartos de Cracóvia no OLX e os apartamentos inteiros de 3+ quartos
+    (para dividir com amigos – o preço é calculado por pessoa).
+  - Lê cada anúncio em polaco e aplica os teus critérios (ver abaixo).
+  - Mede o caminho A PÉ até à PK e ao Rynek (OpenStreetMap), a paragem de elétrico e o
+    supermercado mais perto.
+  - Procura fachadas: fotos iguais às de outra conta, texto copiado, conta nova, poucas fotos,
+    pedidos de pagamento/contacto fora do OLX.
+  - Vê se as residências privadas têm promoções ou ofertas de grupo.
+  - Manda-te no TELEGRAM: quartos novos bons (com foto, preço total, minutos a pé, alertas
+    e link), descidas de preço e promoções. Entre a meia-noite e as 8h chegam sem som.
+
+PC (quando está ligado: ao iniciar sessão e de 2 em 2 horas)
+  - Vai buscar os resultados da nuvem e escreve o "Radar_Casas_Cracovia.xlsx" (organizado,
+    com folhas Quartos / Apartamentos para grupo / Residências – promoções / Como usar).
+  - Lê as CORES que pintares nesse Excel e passa essas casas para o teu Excel principal
+    (folha Alojamentos), com a mesma cor e as contas já feitas:
+        #99FF33  Adorei
+        #8DB4E2  Interessante (quase verde)
+        #D9D9D9  Não é má – manter em vista
+        #808080  Fora dos meus critérios
+        #C00000  Fora de questão
+    (Também aceita as cores parecidas da paleta do Excel.)
+  - Atualiza a coluna "Verificado" das casas do OLX que já estão no teu Excel:
+    ativo / ANÚNCIO REMOVIDO / preço mudou / reservado – e avisa no Telegram.
+  - Se a nuvem estiver parada mais de 6 h (ex.: o OLX bloquear o GitHub), o PC faz a pesquisa.
+  - Se um Excel estiver aberto, não lhe mexe e tenta na próxima vez. Guarda cópias diárias em
+    backups_excel.
+
+FACEBOOK (e qualquer outro sítio)
+---------------------------------
+O Facebook não deixa programas lerem os grupos (e tentar com a tua conta pode bloqueá-la).
+Por isso, quando vires um post interessante:
+  1. No post: ⋯ → "Copiar texto" (ou seleciona e copia).
+  2. Cola no chat do teu bot do Telegram e, se puderes, junta o link do post.
+  3. Na pesquisa seguinte (até 2 h, ou já com pesquisar_agora_na_nuvem.bat) o bot responde com a
+     análise: preço total em €, minutos a pé até à PK e ao Rynek, elétrico, supermercado, cama,
+     cozinha, aquecimento, contrato e alertas.
+  4. O post aparece na folha "Facebook (enviados por ti)" do Radar_Casas_Cracovia.xlsx – pinta-o
+     com as tuas cores e ele passa para o teu Excel, como os do OLX.
+Dica: se o post não disser a rua, escreve-a tu na mensagem (ex.: "ul. Długa 84").
+Também podes mandar ao bot um link do OLX: ele analisa esse anúncio mesmo fora dos filtros.
+
+OS TEUS CRITÉRIOS (podes mudá-los no início do radar_core.py, secção CRITÉRIOS)
+--------------------------------------------------------------------------------
+  - Máximo 350 €/mês com despesas; ideal 275–325 €.
+  - Ideal: até 25 min a pé da PK e do Rynek. Até 35 min (ou até 50 com elétrico perto) entra,
+    mas mais abaixo.
+  - Valoriza: elétrico perto, supermercado a < 500 m, cama larga, quarto ≥ 12 m², cozinha
+    equipada, aquecimento central / prédio isolado, despesas fixas, quarto com chave, máquina
+    de lavar, internet, apartamento partilhado, aceitar poucos meses / março.
+  - Alerta/penaliza: sofá-cama, cama estreita/beliche, quarto < 9 m², cozinha fraca,
+    aquecimento elétrico/a gás pago à parte, prédio antigo, mais de 5 pessoas, contrato de
+    12 meses, festas proibidas, taxa de agência. Quarto de passagem fica de fora.
+
+INSTALAR (uma vez, ~10 minutos)
+-------------------------------
+1. Extrai esta pasta para onde quiseres (ex.: Documentos\Radar_Casas_Cracovia).
+   Se instalaste a versão anterior do radar, podes apagar essa pasta antiga.
+2. Move o teu Excel "Orcamento_Alojamento_Erasmus_Cracovia.xlsx" para dentro desta pasta.
+3. Duplo clique em configurar.bat e segue os passos:
+   - instala o que faltar (Python, Git, GitHub CLI);
+   - cria o teu bot do Telegram (com o @BotFather) e liga-o ao teu telemóvel;
+   - entra na tua conta GitHub (abre o browser), cria um repositório PRIVADO e põe lá o radar;
+   - cria a tarefa no PC.
+4. Em ~20 minutos recebes no Telegram "Radar ligado" com os 5 melhores quartos.
+   Depois corre sincronizar_agora.bat para criar o Radar_Casas_Cracovia.xlsx.
+
+OUTROS FICHEIROS
+----------------
+sincronizar_agora.bat        – atualiza já os Excel (depois de pintares cores, por exemplo).
+pesquisar_agora_na_nuvem.bat – faz já uma pesquisa na nuvem (resultado no Telegram).
+desinstalar.bat              – desliga a tarefa do PC e a pesquisa na nuvem.
+local\sync_log.txt           – o que o PC fez (vê aqui se algo falhar).
+Pesquisas na nuvem           – github.com/<a tua conta>/radar-casas-cracovia/actions
+
+LIMITES
+-------
+  - Facebook: não é lido automaticamente – manda os posts ao bot (ver secção FACEBOOK).
+  - "Cama", "cozinha" e "aquecimento" vêm do texto do anúncio: quando dizem "não diz",
+    pergunta ao senhorio.
+  - A localização exata depende de o anúncio dizer a rua; se não disser, usa o bairro e
+    marca "localização aproximada".
+  - O radar marca suspeitas, mas não substitui veres o quarto (ao vivo ou por videochamada).
+    Nunca pagues caução nem "rezerwacja" antes disso.

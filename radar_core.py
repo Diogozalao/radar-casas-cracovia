@@ -1,0 +1,993 @@
+# -*- coding: utf-8 -*-
+"""
+Radar de quartos em Cracóvia – núcleo (corre na nuvem com GitHub Actions; no PC só se a nuvem falhar)
+
+Em cada execução:
+  1. Percorre TODOS os quartos de Cracóvia no OLX (para saber o que continua ativo) e
+     apartamentos inteiros com 3+ quartos (para dividir com amigos).
+  2. Aplica os critérios do Diogo (ver CRITERIOS) lendo os anúncios em polaco.
+  3. Mede minutos a pé até à PK e ao Rynek (OpenStreetMap/OSRM), paragens de elétrico/
+     autocarro e supermercados perto (Overpass/OpenStreetMap).
+  4. Procura sinais de fachada (fotos repetidas noutras contas, texto copiado, conta nova...).
+  5. Procura promoções/ofertas de grupo nas residências privadas.
+  6. Guarda tudo em dados/*.json e avisa no Telegram.
+
+Uso:  python radar_core.py              (pasta dados/ – nuvem)
+      python radar_core.py --local      (pasta local/ – modo de reserva no PC)
+      python radar_core.py --teste-telegram
+"""
+import datetime as dt
+import html
+import json
+import math
+import os
+import re
+import sys
+import time
+import traceback
+
+# =============================== CRITÉRIOS ====================================
+CRITERIOS = {
+    "cambio": 4.40,               # zł por 1 €
+    "max_eur": 350,               # total/mês com despesas (máximo absoluto)
+    "ideal_eur": (275, 325),      # intervalo ideal
+    "min_a_pe_ideal": 25,         # minutos a pé até à PK e até ao Rynek
+    "min_a_pe_aceitavel": 35,     # acima disto só entra se houver elétrico perto e ≤ 50 min
+    "min_a_pe_max": 50,
+    "tram_perto_m": 450,          # paragem de elétrico "perto"
+    "bus_perto_m": 300,
+    "loja_perto_m": 500,          # supermercado / mercearia
+    "quarto_min_m2": 9,
+    "max_pessoas": 5,             # 6 aceitável se 2 casas de banho
+    "pontos_alerta": 60,          # pontuação mínima para avisar no Telegram
+    "max_alertas_por_execucao": 6,
+    "horas_silenciosas": (0, 8),  # notificações sem som entre estas horas (Lisboa)
+}
+PK = (50.07143, 19.94328)        # Politechnika Krakowska, Warszawska 24
+RYNEK = (50.06170, 19.93731)     # Rynek Główny
+BBOX = (49.98, 19.80, 50.12, 20.10)
+DISTRITOS = {  # bairros de Cracóvia aceites (os outros ficam muito longe)
+    "Stare Miasto", "Krowodrza", "Grzegórzki", "Prądnik Biały", "Prądnik Czerwony",
+    "Bronowice", "Czyżyny", "Podgórze", "Zwierzyniec", "Dębniki",
+}
+RESIDENCIAS = {  # páginas onde procurar promoções / ofertas de grupo
+    "Basecamp": "https://www.basecampstudent.com/",
+    "StudentSpace": "https://studentspace.pl/",
+    "Trio Kraków": "https://triokrakow.pl/",
+    "Student Depot": "https://studentdepot.pl/",
+    "SHED Living": "https://shedliving.pl/",
+    "myerasmus.pl": "https://www.myerasmus.pl/",
+}
+# ==============================================================================
+
+PASTA = os.path.dirname(os.path.abspath(__file__))
+LOCAL = "--local" in sys.argv
+DADOS = os.path.join(PASTA, "local" if LOCAL else "dados")
+os.makedirs(DADOS, exist_ok=True)
+F_ESTADO = os.path.join(DADOS, "estado.json")        # memória interna
+F_RADAR = os.path.join(DADOS, "radar.json")          # candidatos (lido pelo PC)
+F_OFERTAS = os.path.join(DADOS, "ofertas.json")      # todos os quartos ativos (para o estado da tua tabela)
+F_EXEC = os.path.join(DADOS, "execucao.json")        # resultado da última execução
+F_OSM = os.path.join(DADOS, "osm.json")              # supermercados e paragens (cache semanal)
+F_GEO = os.path.join(DADOS, "geocodificacao.json")   # moradas → coordenadas (cache)
+F_LOG = os.path.join(DADOS, "radar_log.txt") if LOCAL else None   # na nuvem o registo fica nos logs do GitHub Actions
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/131.0 Safari/537.36")
+UA_OSM = "radar-casas-cracovia/1.0 (estudante Erasmus; uso pessoal)"
+API = "https://www.olx.pl/api/v1/offers/"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+OSRM = "https://routing.openstreetmap.de/routed-foot/table/v1/driving/"   # servidor só com perfil a pé
+NOMINATIM = "https://nominatim.openstreetmap.org/search"
+
+try:
+    from zoneinfo import ZoneInfo
+    TZ = ZoneInfo("Europe/Lisbon")
+except Exception:  # pragma: no cover
+    TZ = None
+AGORA = dt.datetime.now(TZ) if TZ else dt.datetime.now()
+AGORA_ISO = AGORA.strftime("%Y-%m-%dT%H:%M")
+EUR = lambda zl: round(zl / CRITERIOS["cambio"])
+
+
+def log(msg):
+    linha = f"[{AGORA:%Y-%m-%d %H:%M}] {msg}"
+    print(linha, flush=True)
+    if not F_LOG:
+        return
+    try:
+        with open(F_LOG, "a", encoding="utf-8") as f:
+            f.write(linha + "\n")
+        if os.path.getsize(F_LOG) > 1_500_000:
+            with open(F_LOG, encoding="utf-8") as f:
+                resto = f.readlines()[-2000:]
+            with open(F_LOG, "w", encoding="utf-8") as f:
+                f.writelines(resto)
+    except OSError:
+        pass
+
+
+def ler_json(p, padrao):
+    try:
+        with open(p, encoding="utf-8-sig") as f:   # aceita ficheiros com BOM (PowerShell)
+            return json.load(f)
+    except Exception:
+        return padrao
+
+
+def gravar_json(p, obj, compacto=False):
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        if compacto:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        else:
+            json.dump(obj, f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(tmp, p)
+
+
+def sessao():
+    import requests
+    s = requests.Session()
+    s.headers.update({"User-Agent": UA, "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
+                      "Accept": "application/json, text/html;q=0.9, */*;q=0.8"})
+    return s
+
+
+def haversine(a, b):
+    R = 6371000
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(h))
+
+
+# ============================================================================ OLX
+def normalizar(o):
+    par = {p["key"]: (p.get("value") or {}) for p in o.get("params", [])}
+    v = lambda k, c="key": (par.get(k) or {}).get(c) if isinstance(par.get(k), dict) else None
+    loc = o.get("location") or {}
+    mp = o.get("map") or {}
+    u = o.get("user") or {}
+    return {
+        "id": o["id"], "url": o["url"], "titulo": o.get("title", ""), "descricao": o.get("description", ""),
+        "categoria": (o.get("category") or {}).get("id"),
+        "preco": v("price", "value"), "czynsz": _int(v("rent", "key")), "pref": v("preferences"),
+        "tipo_quarto": v("roomsize"), "quartos_apto": v("rooms"), "m2_apto": _int(v("m", "key")),
+        "construcao": v("builttype"), "mobilado": v("furniture"),
+        "distrito": (loc.get("district") or {}).get("name") or "",
+        "lat": mp.get("lat"), "lon": mp.get("lon"), "mapa_exato": bool(mp.get("show_detailed")),
+        "fotos": [p.get("link", "") for p in o.get("photos", [])],
+        "conta_id": u.get("id"), "conta_nome": u.get("name", ""), "conta_desde": (u.get("created") or "")[:10],
+        "empresa": bool(o.get("business")), "criado": (o.get("created_time") or "")[:10],
+        "estado": o.get("status", "active"),
+    }
+
+
+def _int(x):
+    try:
+        return int(str(x).replace(" ", ""))
+    except Exception:
+        return None
+
+
+def varrer(s, categoria, extra=None, max_ofertas=1000):
+    """Devolve {id: anuncio} e o código HTTP do primeiro pedido (para detetar bloqueios)."""
+    res, offset, codigo = {}, 0, None
+    while offset < max_ofertas:
+        p = {"offset": offset, "limit": 50, "category_id": categoria, "region_id": 4, "city_id": 8959,
+             "sort_by": "created_at:desc"}
+        p.update(extra or {})
+        try:
+            r = s.get(API, params=p, timeout=30)
+            codigo = codigo or r.status_code
+            if not r.ok or "json" not in r.headers.get("content-type", ""):
+                log(f"OLX respondeu {r.status_code} (categoria {categoria}, offset {offset}).")
+                break
+            dados = r.json().get("data", [])
+        except Exception as e:
+            log(f"OLX falhou: {e}")
+            codigo = codigo or -1
+            break
+        if not dados:
+            break
+        for o in dados:
+            try:
+                a = normalizar(o)
+                res[a["id"]] = a
+            except Exception:
+                pass
+        offset += 50
+        time.sleep(1.2)
+    return res, codigo
+
+
+# ============================================================================ texto
+def limpar(t):
+    t = re.sub(r"<br\s*/?>", "\n", t or "")
+    return html.unescape(re.sub(r"<[^>]+>", " ", t))
+
+
+NUM = r"(\d[\d\s]{1,5})\s*(?:zł|zl|pln)"
+R = lambda p: re.compile(p, re.I)
+RX = {
+    "total": R(r"(?:łącznie|razem|w sumie|całość|calosc|łączny koszt|wszystko|z mediami|all|total)\D{0,40}?" + NUM),
+    "total2": R(r"(\d[\d\s]{2,5})\s*(?:zł|zl|pln)?\s*(?:za\s+)?(?:\ball\b|całość|calosc|z mediami|ze wszystkim)"),
+    "media": R(r"(?:media|opłat[ay]? stał|oplaty|opłaty|czynsz administracyjny|rachunki|utilities|bills)\D{0,40}?" + NUM),
+    "media2": R(r"\+\s*(\d{2,3})\s*(?:zł|zl|pln)?\s*(?:stał\w*\s+)?(?:media|mediów|opłat|oplat|za media|rachunk|utilities)"),
+    "incl": R(r"całość|calosc|z mediami|wszystko w cenie|media w cenie|ze wszystkimi|all inclusive|\bALL\b|wliczone|niezależnie od zużycia|bills included"),
+    "kaucja": R(r"(?:kaucj\w*|deposit)\D{0,40}?" + NUM),
+    "curto": R(r"kilka miesi|krótk\w* okres|krótkotermin|krotkotermin|semestr|erasmus|od marca|od 1\.03|od 01\.03|"
+               r"do (?:końca )?czerwca|do 30\.06|na 4 mies|na pół roku|elastyczn|do negocjacji|do uzgodnienia|"
+               r"miesięczn\w* wypowiedz|1-dno miesi|minimum (?:1|2|3|4) mies|short[- ]term|min\.? 1 mies"),
+    "longo": R(r"(?:umow\w*|contract)[^.\n]{0,40}(?:12 mies|na rok|roczn|31\.0[89]|30\.09|do końca września|12-month|"
+               r"na (?:[6-9]|1[0-2])(?:\s*-\s*\d{1,2})? mies)"),
+    "marco": R(r"od marca|od 1\.03|od 01\.03|od 1 marca|from march|od 1 lutego|od lutego"),
+    "reservado": R(r"rezerwacj|zarezerwowan|wynajęty|wynajety|nieaktualn"),
+    "taxa": R(r"prowizj\w*[^.\n]{0,20}\d|opłat\w* (?:pośrednicz|dla agencji|agencyjn)|agency fee"),
+    "sem_taxa": R(r"bez prowizji|no (?:agency )?(?:fee|commission)"),
+    "suspeito": R(r"whats ?app|telegram|western union|zaliczk\w*.{0,30}(?:przed|bez ogl)|przelew\w*.{0,30}przed|"
+                  r"jestem za granic|przebywam za granic|klucze (?:wyśl|prześl)|napisz (?:na )?(?:e-?mail|maila)"),
+    # critérios do Diogo
+    "sofa": R(r"sofa|kanap|wersalk|rozkładan\w+ (?:fotel|łóżk)|couch|sofa bed"),
+    "cama": R(r"łóżk|łoz?ko|lozko|bed\b|materac"),
+    "cama_larga": R(r"łóżk\w* (?:podwójn|dwuosobow|małżeńsk)|(?:120|140|160|180)\s?(?:x|na)\s?200|double bed|queen|king"),
+    "cama_estreita": R(r"\b80\s?(?:x|na)\s?(?:190|200)|łóżk\w* piętrow|bunk bed|polówk|leżank"),
+    "m2": R(r"(\d{1,2}(?:[.,]\d{1,2})?)\s?(?:m2|m²|mkw|m\.kw|metr\w* kw)"),
+    "cozinha_neg": R(r"bez kuchni|brak kuchni|aneks\w* kuchenn\w* w pokoju|kuchnia (?:tylko )?w pokoju|no kitchen"),
+    "cozinha": R(r"kuchni|kuchen|aneks kuchen|kitchen"),
+    "electro": R(r"płyt\w* (?:indukc|gazow|elektr|ceramic)|kuchenk|piekarnik|lodówk|mikrofal|zmywark|czajnik|oven|fridge|microwave|stove"),
+    "quente": R(r"ogrzewanie miejskie|ciepło miejskie|ciepl\w* miejsk|mpec|ocieplon|termomoderniz|nowe okna|plastikowe okna|"
+                r"nowe budownictwo|nowy blok|nowym osiedlu|nowej inwestycji|nowym budynku|apartamentowiec|rok budowy 20[12]\d|202[0-6] r|"
+                r"pompa ciepła|ogrzewanie podłogowe|central heating"),
+    "frio": R(r"ogrzewanie (?:elektryczne|gazowe)[^.\n]{0,30}(?:zużyci|osobno|dodatkow)|piec kaflow|piecyk|kominek jako|"
+              r"grzejnik\w* elektryczn|ogrzewanie (?:wg|według|wedlug) zużycia|ogrzewanie dodatkowo|kozą|piec węglow"),
+    "kamienica": R(r"kamienic|tenement"),
+    "media_variaveis": R(r"(?:media|opłaty|rachunki)[^.\n]{0,25}(?:wg|według|wedlug|zależ\w* od) zużycia|plus media|\+ media\b"),
+    "pessoas": R(r"(\d)\s*(?:osob\w*|osób|lokator\w*|współlokator\w*)\s*(?:w mieszkaniu|mieszka)"),
+    "quartos_texto": R(r"(\d)[- ]?pokojow"),
+    "duas_wc": R(r"(?:2|dwie) łazienk|dwie toalety|2 toalety|dodatkowe wc|osobne wc|osobna toaleta"),
+    "passagem": R(r"(?<!nie)przechodni"),
+    "fechadura": R(r"zamykan\w* na klucz|z zamkiem|lockable"),
+    "lavar": R(r"pralk|washing machine"),
+    "internet": R(r"internet|wi-?fi|światłowód|swiatlowod"),
+    "festas": R(r"zakaz (?:organizowania )?imprez|bez imprez|nie wolno (?:robić |organizować )?imprez|imprezy (?:są )?zabronione|no parties"),
+    "estudantes": R(r"student"),
+}
+
+
+def numero(txt):
+    return _int(re.sub(r"\s", "", txt))
+
+
+def analisar(a):
+    t = limpar(a["titulo"] + "\n" + a["descricao"])
+    tl = t.lower()
+    preco = a["preco"] or 0
+    incl = bool(RX["incl"].search(t))
+    # despesas e total
+    media = None
+    for m in list(RX["media2"].finditer(t)) + list(RX["media"].finditer(t)):
+        v = numero(m.group(1))
+        if v and 30 <= v <= 900 and v != preco:
+            media = v
+            break
+    total = base = None
+    for m in list(RX["total2"].finditer(t)) + list(RX["total"].finditer(t)):
+        v = numero(m.group(1))
+        if v and (preco < v <= preco + 1000 or (v == preco and incl)):
+            total, base = v, "o anúncio diz"
+            break
+    if a.get("categoria") == 15:          # apartamento inteiro: dividir pelos quartos
+        q = {"one": 1, "two": 2, "three": 3, "four": 4}.get(a.get("quartos_apto") or "", 0)
+        if q == 0 and a.get("quartos_apto"):
+            q = 5
+        a["n_quartos"] = q
+        media_apto = media or 150 * max(q, 1)
+        total_apto = preco + (a.get("czynsz") or 0) + media_apto
+        total, base = round(total_apto / max(q, 1)), f"apartamento {total_apto} zł ÷ {q} pessoas"
+    elif total is None:
+        if incl:
+            total, base = preco, "tudo incluído"
+        elif media:
+            total, base = preco + media, "renda + despesas"
+        else:
+            total, base = preco + 300, "despesas estimadas em 300 zł"
+    kau = RX["kaucja"].search(t)
+    m2s = [float(x.replace(",", ".")) for x in RX["m2"].findall(t)]
+    quarto_m2 = next((x for x in m2s if 5 <= x <= 35), None) if a.get("categoria") != 15 else None
+    pess = RX["pessoas"].search(tl)
+    qtxt = RX["quartos_texto"].search(tl)
+    tem_cama = bool(RX["cama"].search(tl))
+    sofa = bool(RX["sofa"].search(tl))
+    electro = len(set(m.group(0)[:5] for m in RX["electro"].finditer(tl)))
+    g = lambda k: (RX[k].search(t).group(0) if RX[k].search(t) else "")
+    a.update(
+        total=total, total_base=base, media=media, incl=incl,
+        kaucja=numero(kau.group(1)) if kau else None,
+        curto=g("curto"), longo=g("longo"), marco=bool(RX["marco"].search(t)),
+        reservado=bool(RX["reservado"].search(a["titulo"])),
+        taxa_agencia=bool(RX["taxa"].search(t)) and not RX["sem_taxa"].search(t),
+        suspeito=g("suspeito"),
+        cama=("larga" if RX["cama_larga"].search(tl) else "estreita/beliche" if RX["cama_estreita"].search(tl)
+              else "sofá-cama" if (sofa and not tem_cama) else "cama" if tem_cama else "não diz"),
+        quarto_m2=quarto_m2,
+        cozinha=("má" if RX["cozinha_neg"].search(tl) else "equipada" if electro >= 2 else
+                 "tem cozinha" if RX["cozinha"].search(tl) else "não diz"),
+        aquecimento=("bom" if RX["quente"].search(tl) else "risco" if RX["frio"].search(tl) else
+                     "prédio antigo" if RX["kamienica"].search(tl) or a.get("construcao") == "kamienica" else "não diz"),
+        media_variaveis=bool(RX["media_variaveis"].search(tl)) and not incl,
+        pessoas=_int(pess.group(1)) if pess else None,
+        quartos_casa=_int(qtxt.group(1)) if qtxt else None,
+        duas_wc=bool(RX["duas_wc"].search(tl)),
+        passagem=bool(RX["passagem"].search(tl)),
+        fechadura=bool(RX["fechadura"].search(tl)), lavar=bool(RX["lavar"].search(tl)),
+        internet=bool(RX["internet"].search(tl)), festas=g("festas"),
+        assinatura=re.sub(r"\W+", "", tl)[:160],
+        rua=extrair_rua(a["titulo"], t),
+    )
+    return a
+
+
+RUA_RX = re.compile(
+    r"(?:\bul\b\.?|\bulica|\bulicy|\bal\.|\baleja|\balei|\bos\.|\bosiedle|\bpl\.|\bplac[u]?|\bprzy)\s*"
+    r"((?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+\s?){1,3}?)\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
+RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+\s){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
+NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Politechnika", "Rynek", "Centrum", "AGH", "UEK", "UJ",
+           "Galeria", "Dworzec", "Park", "Tramwaj", "Kampus", "Plac", "Rondo", "Mieszkanie", "Wynajmę", "Bez", "Pokoje",
+           "Duży", "Mały", "Jasny", "Tanio", "Komfortowy", "Przytulny", "Do", "Od", "Na", "Dla", "Studio", "Room"}
+
+
+def extrair_rua(titulo, texto):
+    for fonte in (titulo, texto[:1500]):
+        for m in RUA_TIT.finditer(fonte):
+            nome = m.group(1).strip()
+            if nome.split()[0] not in NAO_RUA and not re.match(r"\d", nome):
+                return f"{nome} {m.group(2)}"
+        for m in RUA_RX.finditer(fonte):
+            nome = m.group(1).strip(" .-")
+            if nome and nome.split()[0] not in NAO_RUA:
+                return (nome + (" " + m.group(2) if m.group(2) else "")).strip()
+    return None
+
+
+def variantes_rua(rua):
+    """Formas declinadas → nominativo (ul. Długiej → Długa)."""
+    nome, num = (re.match(r"(.+?)(?:\s+(\d{1,3}[a-zA-Z]?))?$", rua).groups())
+    vs = [nome]
+    for suf, novo in (("iej", "a"), ("ej", "a"), ("ą", "a"), ("ym", "y"), ("im", "i")):
+        if nome.endswith(suf):
+            vs.append(nome[: -len(suf)] + novo)
+    return [(v + (" " + num if num else "")).strip() for v in vs]
+
+
+# ============================================================================ mapas
+def geocodificar(s, cache, rua):
+    if not rua:
+        return None
+    if rua in cache:
+        return cache[rua]
+    res = None
+    for v in variantes_rua(rua):
+        try:
+            r = s.get(NOMINATIM, params={"q": f"{v}, Kraków, Polska", "format": "json", "limit": 1},
+                      headers={"User-Agent": UA_OSM}, timeout=20)
+            time.sleep(1.1)  # política do Nominatim: 1 pedido/segundo
+            j = r.json() if r.ok else []
+        except Exception:
+            j = []
+        if j:
+            lat, lon = float(j[0]["lat"]), float(j[0]["lon"])
+            if BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lon <= BBOX[3]:
+                res = [lat, lon]
+                break
+    cache[rua] = res
+    return res
+
+
+def minutos_a_pe(s, pontos):
+    """pontos: lista de (lat, lon). Devolve [(min_pk, m_pk, min_rynek, m_rynek)] via OSRM (perfil a pé)."""
+    out = []
+    for i in range(0, len(pontos), 50):
+        lote = pontos[i:i + 50]
+        coords = ";".join(f"{lo:.6f},{la:.6f}" for la, lo in lote) + f";{PK[1]},{PK[0]};{RYNEK[1]},{RYNEK[0]}"
+        n = len(lote)
+        try:
+            r = s.get(OSRM + coords, params={"sources": ";".join(map(str, range(n))),
+                                              "destinations": f"{n};{n + 1}", "annotations": "duration,distance"},
+                      headers={"User-Agent": UA_OSM}, timeout=40)
+            j = r.json()
+            for k in range(n):
+                d, m = j["durations"][k], j["distances"][k]
+                out.append((round(d[0] / 60), round(m[0]), round(d[1] / 60), round(m[1])))
+        except Exception as e:
+            log(f"OSRM falhou ({e}); uso a distância em linha reta.")
+            for la, lo in lote:
+                dp, dr = haversine((la, lo), PK) * 1.3, haversine((la, lo), RYNEK) * 1.3
+                out.append((round(dp / 80), round(dp), round(dr / 80), round(dr)))
+        time.sleep(1)
+    return out
+
+
+def carregar_osm(s):
+    osm = ler_json(F_OSM, {})
+    if osm.get("quando") and (AGORA.replace(tzinfo=None) - dt.datetime.fromisoformat(osm["quando"])).days < 7:
+        return osm
+    q = (f'[out:json][timeout:120];('
+         f'nwr["shop"~"^(supermarket|convenience|greengrocer|discount|grocery)$"]({",".join(map(str, BBOX))});'
+         f'node["railway"="tram_stop"]({",".join(map(str, BBOX))});'
+         f'node["highway"="bus_stop"]({",".join(map(str, BBOX))}););out center tags;')
+    for url in OVERPASS:
+        for tentativa in range(2):
+            try:
+                r = s.post(url, data={"data": q}, headers={"User-Agent": UA_OSM}, timeout=180)
+                if r.ok:
+                    els = r.json()["elements"]
+                    pts = []
+                    for e in els:
+                        la = e.get("lat") or (e.get("center") or {}).get("lat")
+                        lo = e.get("lon") or (e.get("center") or {}).get("lon")
+                        if la is None:
+                            continue
+                        tg = e.get("tags", {})
+                        tipo = "tram" if tg.get("railway") == "tram_stop" else "bus" if tg.get("highway") == "bus_stop" else "loja"
+                        pts.append([round(la, 5), round(lo, 5), tipo, (tg.get("name") or tg.get("brand") or "")[:30]])
+                    osm = {"quando": AGORA.strftime("%Y-%m-%dT%H:%M"), "pontos": pts}
+                    gravar_json(F_OSM, osm, compacto=True)
+                    log(f"OpenStreetMap: {len(pts)} lojas e paragens.")
+                    return osm
+            except Exception as e:
+                log(f"Overpass {url} falhou: {e}")
+            time.sleep(10 * (tentativa + 1))
+    return osm  # usa a cache antiga se houver
+
+
+def arredores(osm, ponto):
+    melhor = {"tram": (9e9, ""), "bus": (9e9, ""), "loja": (9e9, "")}
+    lojas_500 = 0
+    for la, lo, tipo, nome in osm.get("pontos", []):
+        if abs(la - ponto[0]) > 0.02 or abs(lo - ponto[1]) > 0.03:
+            continue
+        d = haversine(ponto, (la, lo))
+        if d < melhor[tipo][0]:
+            melhor[tipo] = (d, nome)
+        if tipo == "loja" and d <= CRITERIOS["loja_perto_m"]:
+            lojas_500 += 1
+    f = lambda k: (round(melhor[k][0]) if melhor[k][0] < 9e9 else None, melhor[k][1])
+    return {"tram_m": f("tram")[0], "tram_nome": f("tram")[1], "bus_m": f("bus")[0],
+            "loja_m": f("loja")[0], "loja_nome": f("loja")[1], "lojas_500m": lojas_500}
+
+
+# ============================================================================ fotos
+def dhash(s, link):
+    from io import BytesIO
+    from PIL import Image
+    url = re.sub(r";s=\d+x\d+", ";s=200x200", link.replace("{width}", "200").replace("{height}", "200"))
+    r = s.get(url, timeout=20)
+    r.raise_for_status()
+    im = Image.open(BytesIO(r.content)).convert("L").resize((9, 8))
+    px = list(im.getdata())
+    bits = 0
+    for y in range(8):
+        for x in range(8):
+            bits = (bits << 1) | (1 if px[y * 9 + x] > px[y * 9 + x + 1] else 0)
+    return bits
+
+
+# ============================================================================ avaliação
+def avaliar(a, ofertas_todas):
+    C = CRITERIOS
+    al, fortes, pts = [], [], 40
+    lo, hi = C["ideal_eur"]
+    eur = a["total"] / C["cambio"] if a.get("total") else None
+    if eur is None:
+        al.append("o post não diz o preço – pergunta o total com despesas")
+    elif eur > C["max_eur"]:
+        al.append(f"acima do teu máximo ({EUR(a['total'])} €)"); pts -= 25
+    elif lo <= eur <= hi:
+        pts += 15; fortes.append(f"preço ideal ({EUR(a['total'])} €)")
+    elif eur < lo:
+        pts += 10; fortes.append(f"barato ({EUR(a['total'])} €) – confirma a qualidade")
+    else:
+        pts += 4
+    if (a.get("total_base") or "").startswith("despesas estimadas"):
+        al.append("despesas não indicadas (estimei 300 zł)"); pts -= 3
+    # localização
+    mp, mr = a.get("min_pk"), a.get("min_rynek")
+    if mp is not None:
+        pior = max(mp, mr)
+        if pior <= C["min_a_pe_ideal"]:
+            pts += 20; fortes.append(f"a pé: PK {mp} min, Rynek {mr} min")
+        elif pior <= C["min_a_pe_aceitavel"]:
+            pts += 8
+        else:
+            pts -= 5
+        if not a.get("local_exato"):
+            al.append("localização aproximada (só o bairro) – confirma a rua"); pts -= 4
+    if a.get("tram_m") is not None and a["tram_m"] <= C["tram_perto_m"]:
+        pts += 5; fortes.append(f"elétrico a {a['tram_m']} m")
+    elif a.get("bus_m") is not None and a["bus_m"] <= C["bus_perto_m"]:
+        pts += 2
+    if a.get("loja_m") is not None:
+        if a["loja_m"] <= C["loja_perto_m"]:
+            pts += 5; fortes.append(f"{a['loja_nome'] or 'supermercado'} a {a['loja_m']} m")
+        elif a["loja_m"] > 800:
+            al.append(f"supermercado mais perto a {a['loja_m']} m"); pts -= 3
+    # quarto
+    if a["cama"] == "larga":
+        pts += 5; fortes.append("cama larga")
+    elif a["cama"] == "sofá-cama":
+        al.append("só fala em sofá – pergunta pela cama"); pts -= 15
+    elif a["cama"] == "estreita/beliche":
+        al.append("cama estreita ou beliche"); pts -= 15
+    if a.get("quarto_m2"):
+        if a["quarto_m2"] < C["quarto_min_m2"]:
+            al.append(f"quarto pequeno ({a['quarto_m2']:g} m²)"); pts -= 8
+        elif a["quarto_m2"] >= 12:
+            pts += 4; fortes.append(f"quarto de {a['quarto_m2']:g} m²")
+    if a["cozinha"] == "má":
+        al.append("cozinha fraca/sem cozinha"); pts -= 15
+    elif a["cozinha"] == "equipada":
+        pts += 4; fortes.append("cozinha equipada")
+    if a["aquecimento"] == "bom":
+        pts += 5; fortes.append("bom aquecimento/isolamento")
+    elif a["aquecimento"] == "risco":
+        al.append("aquecimento caro/variável no inverno"); pts -= 6
+    elif a["aquecimento"] == "prédio antigo":
+        al.append("prédio antigo (kamienica): pergunta pelo aquecimento"); pts -= 2
+    if a.get("media_variaveis"):
+        al.append("despesas pagas pelo consumo (sobem no inverno)"); pts -= 3
+    elif a.get("incl") or "stał" in (a.get("descricao") or "").lower():
+        pts += 3
+    # casa
+    n = a.get("pessoas") or a.get("quartos_casa")
+    if n and n >= 2:
+        pts += 3
+    if n and n > C["max_pessoas"] and not (n == 6 and a.get("duas_wc")):
+        al.append(f"apartamento com {n} pessoas/quartos"); pts -= 5
+    for k, txt, p in (("fechadura", "quarto fecha à chave", 2), ("lavar", "máquina de lavar", 2), ("internet", "internet", 2)):
+        if a.get(k):
+            pts += p; fortes.append(txt)
+    if a.get("festas"):
+        al.append("proíbe festas"); pts -= 3
+    if a.get("pref") == "student":
+        pts += 2
+    # contrato
+    if a.get("curto"):
+        pts += 8; fortes.append(f"aceita poucos meses ('{a['curto']}')")
+    if a.get("marco"):
+        pts += 3
+    if a.get("longo"):
+        al.append(f"contrato longo ('{a['longo'][:35]}')"); pts -= 15
+    # fachada
+    if a.get("suspeito"):
+        al.append(f"⚠ pede contacto/pagamento fora do OLX ('{a['suspeito']}')"); pts -= 40
+    if a.get("dup_fotos"):
+        al.append("⚠ fotos iguais às de outra conta: " + ", ".join(a["dup_fotos"][:2])); pts -= 25
+    if a.get("copiado_por"):
+        al.append("as fotos deste anúncio aparecem noutra conta (" + ", ".join(a["copiado_por"][:2]) +
+                  ") – este parece o original, mas confirma por videochamada"); pts -= 4
+    if a.get("dup_texto"):
+        al.append("⚠ o mesmo texto noutra conta: " + ", ".join(a["dup_texto"][:2])); pts -= 15
+    try:
+        if a.get("fonte"):
+            raise ValueError  # post enviado por ti: não há dados da conta
+        idade = (AGORA.date() - dt.date.fromisoformat(a["conta_desde"])).days
+        if idade < 90:
+            al.append(f"⚠ conta criada há {idade} dias"); pts -= 10
+    except Exception:
+        pass
+    if len(a.get("fotos") or []) < 3 and not a.get("fonte"):
+        al.append("⚠ poucas fotos"); pts -= 8
+    if a.get("reservado"):
+        al.append("o título diz reservado/arrendado"); pts -= 30
+    if a.get("taxa_agencia"):
+        al.append("taxa de agência"); pts -= 5
+    if a.get("categoria") == 15:
+        al.append(f"apartamento inteiro: precisas de {a.get('n_quartos', '?')} pessoas")
+    return al, fortes, max(0, min(100, pts))
+
+
+def passa_filtros(a):
+    C = CRITERIOS
+    if not a.get("preco") or a.get("pref") == "women" or a.get("passagem"):
+        return False
+    if a["distrito"] and a["distrito"] not in DISTRITOS:
+        return False
+    if a["total"] > C["max_eur"] * C["cambio"] or a["total"] < 350:
+        return False
+    if a.get("categoria") == 15 and (a.get("n_quartos", 0) < 3 or a.get("mobilado") == "no"):
+        return False
+    mp, mr = a.get("min_pk"), a.get("min_rynek")
+    if mp is not None and a.get("local_exato"):
+        pior = max(mp, mr)
+        if pior > C["min_a_pe_max"]:
+            return False
+        if pior > C["min_a_pe_aceitavel"] and not (a.get("tram_m") or 9e9) <= C["tram_perto_m"]:
+            return False
+    return True
+
+
+# ============================================================================ Telegram
+def telegram(texto, foto=None, silencioso=False):
+    tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        cfg = ler_json(os.path.join(PASTA, "config_local.json"), {})
+        tok, chat = cfg.get("telegram_token"), cfg.get("telegram_chat_id")
+    if not tok or not chat:
+        log("(Telegram não configurado) " + re.sub(r"<[^>]+>", "", texto)[:300])
+        return False
+    import requests
+    base = f"https://api.telegram.org/bot{tok}/"
+    try:
+        if foto:
+            r = requests.post(base + "sendPhoto", data={"chat_id": chat, "photo": foto, "caption": texto[:1024],
+                                                        "parse_mode": "HTML", "disable_notification": silencioso}, timeout=30)
+            if r.ok:
+                return True
+        r = requests.post(base + "sendMessage", data={"chat_id": chat, "text": texto[:4000], "parse_mode": "HTML",
+                                                      "disable_web_page_preview": True,
+                                                      "disable_notification": silencioso}, timeout=30)
+        return r.ok
+    except Exception as e:
+        log(f"Telegram falhou: {e}")
+        return False
+
+
+def silencio():
+    h0, h1 = CRITERIOS["horas_silenciosas"]
+    return h0 <= AGORA.hour < h1
+
+
+def esc(t):
+    return html.escape(str(t or ""), quote=False)
+
+
+def mensagem(a, titulo="🏠 Quarto novo"):
+    linhas = [f"<b>{titulo} · {a['pontos']} pts</b>", esc(a["titulo"][:120])]
+    if a.get("total"):
+        linhas.append(f"💶 <b>{a['total']} zł ≈ {EUR(a['total'])} €/mês</b> ({esc(a['total_base'])})")
+    else:
+        linhas.append("💶 preço não indicado")
+    if a.get("min_pk") is not None:
+        aprox = "" if a.get("local_exato") else " (aprox.)"
+        linhas.append(f"🚶 PK {a['min_pk']} min · Rynek {a['min_rynek']} min{aprox}")
+    viz = []
+    if a.get("tram_m") is not None:
+        viz.append(f"🚋 elétrico {a['tram_m']} m")
+    if a.get("loja_m") is not None:
+        viz.append(f"🛒 {esc(a.get('loja_nome') or 'loja')} {a['loja_m']} m")
+    if viz:
+        linhas.append(" · ".join(viz))
+    linhas.append(f"🛏 cama: {a['cama']} · 🍳 cozinha: {a['cozinha']} · 🔥 {a['aquecimento']}")
+    if a.get("curto"):
+        linhas.append(f"📄 aceita poucos meses: “{esc(a['curto'])}”")
+    if a["alertas"]:
+        linhas.append("⚠️ " + esc("; ".join(a["alertas"][:3])))
+    if a.get("url"):
+        linhas.append(f"🔗 {a['url']}")
+    return "\n".join(linhas)
+
+
+def foto_url(a):
+    f = (a.get("fotos") or [None])[0]
+    return re.sub(r";s=\d+x\d+", ";s=640x480", f.replace("{width}", "640").replace("{height}", "480")) if f else None
+
+
+# ============================================================================ residências
+PROMO_RX = R(r"promocj|rabat|zniżk|gratis|darmow|free (?:month|rent)|month free|discount|special offer|-\s?\d{1,2}\s?%|"
+             r"\d{1,2}\s?% (?:off|taniej|zniżki|rabatu)|grup[aęy]|znajomymi|friends|group|4 os|semestr letni|summer semester")
+
+
+def promocoes(s, est):
+    novas = []
+    vistas = est.setdefault("promos_vistas", {})
+    for nome, url in RESIDENCIAS.items():
+        try:
+            r = s.get(url, timeout=25)
+            if not r.ok:
+                continue
+            txt = re.sub(r"(?is)<(script|style).*?</\1>", " ", r.text)
+            txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", txt)))
+        except Exception:
+            continue
+        frases = set()
+        for f in re.split(r"(?<=[.!?])\s+", txt):
+            if 20 <= len(f) <= 220 and PROMO_RX.search(f):
+                frases.add(f.strip())
+        antigas = set(vistas.get(nome, []))
+        for f in sorted(frases - antigas)[:5]:
+            novas.append({"residencia": nome, "texto": f, "url": url, "visto": AGORA_ISO})
+        vistas[nome] = sorted(frases)[:60]
+        time.sleep(1)
+    return novas
+
+
+
+# ============================================================================ posts enviados por ti (Facebook, etc.)
+PRECO_TXT = re.compile(r"(\d[\d\s]{2,5})\s*(?:zł|zl|pln|złotych)", re.I)
+PRECO_EUR = re.compile(r"(?:€\s*(\d{3,4})|(\d{3,4})\s*(?:€|eur))", re.I)
+URL_RX = re.compile(r"https?://\S+")
+
+
+def processar_telegram(s, est, geo, osm, todos):
+    """Lê as mensagens que mandaste ao bot (texto de posts do Facebook, links do OLX...) e analisa-as."""
+    tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        cfg = ler_json(os.path.join(PASTA, "config_local.json"), {})
+        tok, chat = cfg.get("telegram_token"), cfg.get("telegram_chat_id")
+    if not tok or not chat:
+        return []
+    try:
+        r = s.get(f"https://api.telegram.org/bot{tok}/getUpdates",
+                  params={"offset": est.get("tg_offset", 0), "timeout": 0}, timeout=30)
+        updates = r.json().get("result", []) if r.ok else []
+    except Exception as e:
+        log(f"Telegram getUpdates falhou: {e}")
+        return []
+    manuais = est.setdefault("manuais", [])
+    novos = []
+    por_slug = {re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"]).group(1): a for a in todos.values()
+                if re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"])}
+    for u in updates:
+        est["tg_offset"] = u["update_id"] + 1
+        m = u.get("message") or u.get("channel_post") or {}
+        if str((m.get("chat") or {}).get("id")) != str(chat):
+            continue
+        texto = (m.get("text") or m.get("caption") or "").strip()
+        if not texto or texto.startswith("/") or len(texto) < 15:
+            continue
+        urls = URL_RX.findall(texto)
+        # link do OLX: analisa esse anúncio mesmo que esteja fora dos filtros
+        olx = next((x for x in urls if "olx.pl" in x), None)
+        if olx and len(texto) < 300:
+            sl = re.search(r"-ID([0-9A-Za-z]+)\.html", olx)
+            a = dict(por_slug.get(sl.group(1)) or {}) if sl else {}
+            if not a:
+                telegram("Não encontrei esse anúncio entre os quartos ativos do OLX em Cracóvia (pode ter sido removido).")
+                continue
+        else:
+            if len(texto) < 40:
+                telegram("📥 Recebi, mas preciso do TEXTO do post (no Facebook: ⋯ → Copiar texto) e, se puderes, do link.")
+                continue
+            preco = None
+            for mm in PRECO_TXT.finditer(texto):
+                v = _int(re.sub(r"\s", "", mm.group(1)))
+                if v and 300 <= v <= 4000:
+                    preco = v
+                    break
+            if preco is None:
+                me = PRECO_EUR.search(texto)
+                if me:
+                    preco = round(int(me.group(1) or me.group(2)) * CRITERIOS["cambio"])
+            fb = next((x for x in urls if "facebook" in x or "fb.com" in x or "fb.me" in x), urls[0] if urls else "")
+            linhas = [l for l in texto.splitlines() if l.strip() and not URL_RX.fullmatch(l.strip())]
+            a = {"id": f"tg{u['update_id']}", "url": fb, "titulo": (linhas[0] if linhas else texto)[:100],
+                 "descricao": texto, "preco": preco, "categoria": 11, "distrito": "", "fotos": [], "conta_desde": "",
+                 "empresa": False, "pref": None, "criado": AGORA_ISO[:10], "lat": None, "lon": None}
+            a["fonte"] = "Facebook (enviado por ti)" if "facebook" in fb or "fb." in fb else "enviado por ti"
+            analisar(a)
+            if preco is None:
+                a["total"], a["total_base"] = None, "o post não diz o preço"
+            a["coord"] = geocodificar(s, geo, a.get("rua")) if a.get("rua") else None
+            a["local_exato"] = bool(a["coord"])
+            if a["coord"]:
+                (mp, dp, mr, dr), = minutos_a_pe(s, [tuple(a["coord"])])
+                a["min_pk"], a["m_pk"], a["min_rynek"] = mp, dp, mr
+                a.update(arredores(osm, a["coord"]))
+        a["primeira_vez"] = AGORA_ISO
+        a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
+        if not a.get("coord"):
+            a["alertas"].insert(0, "não percebi a rua – escreve-a na mensagem (ex.: 'ul. Długa 84')")
+        if a.get("passagem"):
+            a["alertas"].insert(0, "⚠ é um quarto de passagem")
+        a["fotos"] = a.get("fotos", [])[:1]
+        novos.append(a)
+        telegram(mensagem(a, "📥 Analisei o que me enviaste"), foto_url(a))
+    if novos:
+        campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "total",
+                  "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "loja_m", "loja_nome", "cama",
+                  "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa", "curto", "longo", "marco", "empresa",
+                  "conta_nome", "conta_desde", "criado", "primeira_vez", "pontos", "alertas", "fortes", "fotos",
+                  "tipo_quarto", "fonte")
+        est["manuais"] = ([{c: a.get(c) for c in campos} for a in novos] + manuais)[:200]
+        log(f"Telegram: analisei {len(novos)} mensagem(ns) que me enviaste.")
+    return novos
+
+# ============================================================================ principal
+def executar():
+    s = sessao()
+    est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
+    geo = ler_json(F_GEO, {})
+    primeira = not est.get("ultima_execucao")
+    execucao = {"quando": AGORA_ISO, "ok": False, "local": LOCAL}
+
+    quartos, cod = varrer(s, 11)
+    if len(quartos) < 50:
+        execucao["erro"] = f"OLX devolveu só {len(quartos)} quartos (código {cod}) – possível bloqueio"
+        log(execucao["erro"])
+        if not est.get("aviso_bloqueio"):
+            telegram("⚠️ O OLX não está a responder ao radar na nuvem (possível bloqueio). "
+                     "O PC vai assumir as pesquisas quando estiver ligado.")
+            est["aviso_bloqueio"] = AGORA_ISO
+        gravar_json(F_EXEC, execucao)
+        gravar_json(F_ESTADO, est, compacto=True)
+        return
+    est.pop("aviso_bloqueio", None)
+    apts, _ = varrer(s, 15, {"filter_float_price:to": 6200, "filter_enum_rooms[0]": "three",
+                             "filter_enum_rooms[1]": "four"}, max_ofertas=600)
+    log(f"OLX: {len(quartos)} quartos e {len(apts)} apartamentos de 3+ quartos.")
+    todos = {**quartos, **apts}
+
+    # ofertas.json: todos os quartos ativos (para o PC rever a tua tabela)
+    ofertas = {re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"]).group(1): {"id": a["id"], "preco": a["preco"],
+               "titulo": a["titulo"][:90], "reservado": bool(RX["reservado"].search(a["titulo"]))}
+               for a in todos.values() if re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"])}
+    gravar_json(F_OFERTAS, {"varredura_ok": True, "ofertas": ofertas}, compacto=True)
+
+    mem = est["anuncios"]
+    for a in todos.values():
+        analisar(a)
+        k = str(a["id"])
+        old = mem.get(k, {})
+        a["primeira_vez"] = old.get("primeira_vez", AGORA_ISO)
+        a["base"] = old.get("base", primeira)
+        a["hashes"] = old.get("hashes")
+        a["hist_preco"] = old.get("hist_preco", [])
+        if old.get("preco") and a["preco"] and old["preco"] != a["preco"]:
+            a["hist_preco"].append([AGORA.strftime("%d/%m"), old["preco"], a["preco"]])
+        # localização
+        coord = None
+        if a.get("mapa_exato") and a.get("lat"):
+            coord, a["local_exato"] = [a["lat"], a["lon"]], True
+        else:
+            coord = old.get("coord") if old.get("rua") == a["rua"] else None
+            a["local_exato"] = bool(coord and old.get("local_exato"))
+        a["coord"] = coord
+        a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
+        a["m_pk"] = old.get("m_pk")
+
+    # pré-filtro barato (preço/bairro/preferências) antes dos pedidos de mapas
+    pre = [a for a in todos.values() if a.get("preco") and a.get("pref") != "women" and not a.get("passagem")
+           and (not a["distrito"] or a["distrito"] in DISTRITOS)
+           and 350 <= a["total"] <= CRITERIOS["max_eur"] * CRITERIOS["cambio"]]
+    # geocodificar as ruas (só as novas; cache)
+    novos_geo = 0
+    for a in pre:
+        if a["coord"] is None and a.get("rua"):
+            c = geocodificar(s, geo, a["rua"])
+            novos_geo += a["rua"] not in geo or c is not None
+            if c:
+                a["coord"], a["local_exato"] = c, True
+        if a["coord"] is None and a.get("lat"):
+            a["coord"], a["local_exato"] = [a["lat"], a["lon"]], False
+    gravar_json(F_GEO, geo, compacto=True)
+    # minutos a pé (só para quem ainda não tem ou mudou de coordenadas)
+    precisa = [a for a in pre if a["coord"] and (a.get("min_pk") is None or mem.get(str(a["id"]), {}).get("coord") != a["coord"])]
+    if precisa:
+        log(f"A calcular caminhos a pé para {len(precisa)} anúncios...")
+        for a, (mp, dp, mr, dr) in zip(precisa, minutos_a_pe(s, [tuple(a["coord"]) for a in precisa])):
+            a["min_pk"], a["m_pk"], a["min_rynek"] = mp, dp, mr
+    osm = carregar_osm(s)
+    for a in pre:
+        if a["coord"]:
+            a.update(arredores(osm, a["coord"]))
+
+    cand = [a for a in pre if passa_filtros(a)]
+    manuais = processar_telegram(s, est, geo, osm, todos)
+    # fotos (só as novas)
+    falta = [a for a in cand if a.get("hashes") is None]
+    if falta:
+        log(f"A comparar fotos de {len(falta)} anúncios...")
+    for a in falta:
+        hs = []
+        for link in (a.get("fotos") or [])[:4]:
+            try:
+                hs.append(dhash(s, link))
+            except Exception:
+                pass
+            time.sleep(0.25)
+        a["hashes"] = hs
+    com_hash = [b for b in list(cand) + [m for k, m in mem.items() if m.get("hashes") and int(k) not in todos] if b.get("hashes")]
+    for a in cand:
+        a["dup_fotos"], a["dup_texto"], a["copiado_por"] = [], [], []
+        vistos_dup = set()
+        for b in com_hash:
+            if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
+                continue
+            if any(bin(h1 ^ h2).count("1") <= 6 for h1 in a["hashes"] for h2 in b["hashes"]):
+                vistos_dup.add(b["id"])
+                # quem publicou primeiro (e tem conta mais antiga) é provavelmente o original
+                b_primeiro = (mem.get(str(b["id"]), {}).get("primeira_vez") or b.get("primeira_vez") or "9") 
+                a_original = (a["primeira_vez"] < b_primeiro) or (a.get("conta_desde", "9") < "2026" and
+                              (todos.get(b["id"]) or {}).get("conta_desde", "0") > a.get("conta_desde", "9"))
+                if a_original:
+                    a["copiado_por"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
+                else:
+                    a["dup_fotos"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
+        for b in todos.values():
+            if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 \
+                    and b.get("assinatura") == a["assinatura"]:
+                a["dup_texto"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
+        a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
+        if a.get("hist_preco"):
+            d, x, y = a["hist_preco"][-1]
+            a["alertas"].append(f"preço mudou a {d}: {x}→{y} zł")
+
+    # memória (só o necessário)
+    guardar = ("preco", "primeira_vez", "base", "hashes", "hist_preco", "coord", "local_exato", "rua", "min_pk",
+               "min_rynek", "m_pk", "conta_id", "conta_nome", "id")
+    vistos = set()
+    for a in todos.values():
+        k = str(a["id"]); vistos.add(k)
+        mem[k] = {c: a.get(c) for c in guardar if a.get(c) is not None}
+    for k in [k for k in mem if k not in vistos]:      # removidos: guardo 60 dias (fotos de fachadas voltam a aparecer)
+        mem[k].setdefault("removido_em", AGORA_ISO[:10])
+        if (AGORA.date() - dt.date.fromisoformat(mem[k]["removido_em"])).days > 60:
+            del mem[k]
+
+    # radar.json para o PC
+    campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "czynsz", "total",
+              "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "tram_nome", "bus_m", "loja_m",
+              "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
+              "n_quartos", "curto", "longo", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
+              "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte")
+    cand.sort(key=lambda a: -a["pontos"])
+    promos_novas = promocoes(s, est)
+    est["promos"] = (promos_novas + est.get("promos", []))[:30]
+    radar = {"gerado_em": AGORA_ISO[:10], "criterios": CRITERIOS,
+             "candidatos": [{c: a.get(c) for c in campos} for a in cand], "promocoes": est["promos"],
+             "manuais": est.get("manuais", [])}
+    for c in radar["candidatos"]:
+        c["fotos"] = (c.get("fotos") or [])[:1]
+    gravar_json(F_RADAR, radar)
+
+    # Telegram
+    notif = set(est.get("notificados", []))
+    bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a["pontos"] >= CRITERIOS["pontos_alerta"]
+            and not any("⚠" in x for x in a["alertas"]) and not a.get("reservado")]
+    ja_quedas = set(est.get("quedas_avisadas", []))
+    quedas = [a for a in cand if a.get("hist_preco") and a["hist_preco"][-1][2] < a["hist_preco"][-1][1]
+              and f"{a['id']}:{a['preco']}" not in ja_quedas and a["pontos"] >= CRITERIOS["pontos_alerta"] - 10]
+    est["quedas_avisadas"] = (list(ja_quedas) + [f"{a['id']}:{a['preco']}" for a in quedas])[-1000:]
+    sil = silencio()
+    if primeira:
+        top = [a for a in cand if not any("⚠" in x for x in a["alertas"])][:5]
+        txt = [f"✅ <b>Radar ligado.</b> Há <b>{len(cand)}</b> quartos dentro dos teus critérios em Cracóvia. Os 5 melhores agora:"]
+        for a in top:
+            txt.append(f"• {a['pontos']} pts · {a['total']} zł ({EUR(a['total'])} €) · "
+                       f"PK {a.get('min_pk', '?')} min · {esc(a['titulo'][:60])}\n  {a['url']}")
+        txt.append("A partir de agora aviso-te só dos novos. O Excel do radar atualiza-se quando ligares o PC.")
+        telegram("\n".join(txt), silencioso=sil)
+    else:
+        for a in bons[:CRITERIOS["max_alertas_por_execucao"]]:
+            telegram(mensagem(a), foto_url(a), silencioso=sil)
+        if len(bons) > CRITERIOS["max_alertas_por_execucao"]:
+            telegram(f"… e mais {len(bons) - CRITERIOS['max_alertas_por_execucao']} quartos novos bons. Vê o Excel do radar.",
+                     silencioso=sil)
+        for a in quedas[:3]:
+            telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil)
+        for p in promos_novas[:3]:
+            telegram(f"🎁 <b>{esc(p['residencia'])}</b>: “{esc(p['texto'])}”\n{p['url']}", silencioso=sil)
+    est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
+    est["ultima_execucao"] = AGORA_ISO
+    gravar_json(F_ESTADO, est, compacto=True)
+    execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos))
+    gravar_json(F_EXEC, execucao)
+    log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
+
+
+def main():
+    if "--teste-telegram" in sys.argv:
+        ok = telegram("✅ Teste do radar de casas: as mensagens estão a chegar.")
+        print("Telegram OK" if ok else "Telegram FALHOU")
+        sys.exit(0 if ok else 1)
+    try:
+        executar()
+    except Exception:
+        log("ERRO:\n" + traceback.format_exc())
+        gravar_json(F_EXEC, {"quando": AGORA_ISO, "ok": False, "erro": traceback.format_exc()[-500:], "local": LOCAL})
+        raise
+
+
+if __name__ == "__main__":
+    main()

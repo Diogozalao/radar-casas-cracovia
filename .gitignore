@@ -1,0 +1,8 @@
+*.xlsx
+~$*
+local/
+backups_excel/
+config_local.json
+__pycache__/
+*.tmp
+*.pdf
