@@ -350,6 +350,36 @@ def numero(txt):
     return _int(re.sub(r"\s", "", txt))
 
 
+NUM_PL = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "jedn": 1, "dwi": 2, "dwa": 2, "dwó": 2, "trzy": 3, "trzech": 3,
+          "czter": 4, "pię": 5, "two": 2, "three": 3, "four": 4}
+_NUM = r"(\d|jedn\w*|dwie|dwa|dwóch|trzy|trzech|czter\w*|pięć|two|three|four)"
+RX_SYPIALNIE = re.compile(_NUM + r"\s+(?:oddzieln\w+\s+|osobn\w+\s+|niezależn\w+\s+|separate\s+)?"
+                          r"(?:sypialn\w*|bedrooms?|pokoje? (?:do spania|sypialn\w*))", re.I)
+RX_NIEZALEZNE = re.compile(_NUM + r"\s+(?:niezależn|oddzieln|osobn|nieprzechodni)\w*\s+pok", re.I)
+RX_SALON = re.compile(r"salon|pok[oó]j\w* dzienn|living ?room|pokój z aneksem|pokoju z aneksem|"
+                      r"pok[oó]j\w* (?:połączon\w* )?z kuchni|połączon\w* z (?:aneksem|kuchnią)|"
+                      r"aneks\w* kuchenn\w* w (?:salonie|pokoju)", re.I)
+
+
+def _num_pl(x):
+    x = x.lower()
+    return next((v for k, v in NUM_PL.items() if x.startswith(k)), None)
+
+
+def quartos_reais(t, q):
+    """O OLX conta a sala como 'pokój': um '3 pokoje' é muitas vezes sala + 2 quartos."""
+    if q <= 1:
+        return q, ""
+    for rx in (RX_SYPIALNIE, RX_NIEZALEZNE):
+        for m in rx.finditer(t):
+            n = _num_pl(m.group(1))
+            if n and 1 <= n <= q:
+                return n, ("" if n == q else f" (o anúncio diz {n} quartos; os outros 'pokoje' são sala)")
+    if RX_SALON.search(t):
+        return q - 1, f" (o OLX diz {q} pokoje, mas um é a sala)"
+    return q, " (confirma se nenhum dos pokoje é a sala)"
+
+
 def analisar(a):
     t = limpar(a["titulo"] + "\n" + a["descricao"])
     tl = t.lower()
@@ -372,10 +402,12 @@ def analisar(a):
         q = {"one": 1, "two": 2, "three": 3, "four": 4}.get(a.get("quartos_apto") or "", 0)
         if q == 0 and a.get("quartos_apto"):
             q = 5
-        a["n_quartos"] = q
+        q_olx = q
+        q, nota_q = quartos_reais(t, q)
+        a["n_quartos"], a["n_quartos_olx"] = q, q_olx
         media_apto = media or 150 * max(q, 1)
         total_apto = preco + (a.get("czynsz") or 0) + media_apto
-        total, base = round(total_apto / max(q, 1)), f"apartamento {total_apto} zł ÷ {q} pessoas"
+        total, base = round(total_apto / max(q, 1)), f"apartamento {total_apto} zł ÷ {q} pessoas" + nota_q
     elif total is None:
         if incl:
             total, base = preco, "tudo incluído"
