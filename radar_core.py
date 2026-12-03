@@ -733,29 +733,79 @@ def passa_filtros(a):
 
 
 # ============================================================================ Telegram
-def telegram(texto, foto=None, silencioso=False):
+TG = {"grupo": None, "novo": False, "membros": {}}   # grupo do Telegram (detetado quando o adicionas ao bot)
+
+
+def _tg_cfg():
     tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not tok or not chat:
         cfg = ler_json(os.path.join(PASTA, "config_local.json"), {})
         tok, chat = cfg.get("telegram_token"), cfg.get("telegram_chat_id")
+    return tok, chat
+
+
+def telegram(texto, foto=None, silencioso=False, para=None):
+    """para=None -> o teu chat privado; para="grupo" -> o grupo (se existir); ou um chat_id."""
+    tok, chat = _tg_cfg()
     if not tok or not chat:
         log("(Telegram não configurado) " + re.sub(r"<[^>]+>", "", texto)[:300])
         return False
+    grupo = para == "grupo"
+    destino = (TG.get("grupo") or chat) if grupo else (para or chat)
     import requests
     base = f"https://api.telegram.org/bot{tok}/"
-    try:
-        if foto:
-            r = requests.post(base + "sendPhoto", data={"chat_id": chat, "photo": foto, "caption": texto[:1024],
-                                                        "parse_mode": "HTML", "disable_notification": silencioso}, timeout=30)
+    for _ in range(2):
+        try:
+            if foto:
+                r = requests.post(base + "sendPhoto", data={"chat_id": destino, "photo": foto, "caption": texto[:1024],
+                                                            "parse_mode": "HTML", "disable_notification": silencioso},
+                                  timeout=30)
+                if _ok(r):
+                    return True
+            r = requests.post(base + "sendMessage", data={"chat_id": destino, "text": texto[:4000], "parse_mode": "HTML",
+                                                          "disable_web_page_preview": True,
+                                                          "disable_notification": silencioso}, timeout=30)
             if _ok(r):
                 return True
-        r = requests.post(base + "sendMessage", data={"chat_id": chat, "text": texto[:4000], "parse_mode": "HTML",
-                                                      "disable_web_page_preview": True,
-                                                      "disable_notification": silencioso}, timeout=30)
-        return _ok(r)
-    except Exception as e:
-        log(f"Telegram falhou: {e}")
+            try:
+                info = r.json()
+            except Exception:
+                info = {}
+            novo_id = (info.get("parameters") or {}).get("migrate_to_chat_id")
+            if grupo and novo_id:                       # o grupo passou a "supergrupo": muda de número
+                TG["grupo"] = destino = novo_id
+                continue
+            if grupo and destino != chat and r.status_code in (400, 403):   # bot saiu do grupo -> volta ao privado
+                log(f"Grupo do Telegram deixou de aceitar mensagens ({info.get('description')}); volto ao chat privado.")
+                TG["grupo"], destino = None, chat
+                continue
+            return False
+        except Exception as e:
+            log(f"Telegram falhou: {e}")
+            return False
+    return False
+
+
+def membro_do_grupo(s, tok, uid):
+    """Quem está no grupo também pode mandar posts ao bot em privado."""
+    if not TG.get("grupo") or not uid:
         return False
+    if uid not in TG["membros"]:
+        try:
+            r = s.get(f"https://api.telegram.org/bot{tok}/getChatMember",
+                      params={"chat_id": TG["grupo"], "user_id": uid}, timeout=20)
+            st = (r.json().get("result") or {}) if _ok(r) else {}
+            TG["membros"][uid] = st.get("status") in ("creator", "administrator", "member") or \
+                (st.get("status") == "restricted" and st.get("is_member"))
+        except Exception:
+            TG["membros"][uid] = False
+    return TG["membros"][uid]
+
+
+def registar_grupo(c):
+    if str(c.get("id")) != str(TG.get("grupo")):
+        TG["grupo"], TG["novo"] = c["id"], True
+        log(f"Telegram: grupo “{c.get('title', '')}” registado – os avisos passam a ir para lá.")
 
 
 def silencio():
@@ -837,10 +887,7 @@ URL_RX = re.compile(r"https?://\S+")
 
 def processar_telegram(s, est, geo, osm, todos):
     """Lê as mensagens que mandaste ao bot (texto de posts do Facebook, links do OLX...) e analisa-as."""
-    tok, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not tok or not chat:
-        cfg = ler_json(os.path.join(PASTA, "config_local.json"), {})
-        tok, chat = cfg.get("telegram_token"), cfg.get("telegram_chat_id")
+    tok, chat = _tg_cfg()
     if not tok or not chat:
         return []
     try:
@@ -856,11 +903,34 @@ def processar_telegram(s, est, geo, osm, todos):
                 if re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"])}
     for u in updates:
         est["tg_offset"] = u["update_id"] + 1
-        m = u.get("message") or u.get("channel_post") or {}
-        if str((m.get("chat") or {}).get("id")) != str(chat):
+        cm = u.get("my_chat_member")
+        if cm:                                         # o bot foi adicionado / removido de um grupo
+            c = cm.get("chat") or {}
+            estado_bot = (cm.get("new_chat_member") or {}).get("status")
+            if c.get("type") in ("group", "supergroup"):
+                if estado_bot in ("member", "administrator") and str((cm.get("from") or {}).get("id")) == str(chat):
+                    registar_grupo(c)                  # só conta se foste TU a adicionar o bot
+                elif estado_bot in ("left", "kicked") and str(c.get("id")) == str(TG.get("grupo")):
+                    TG["grupo"] = None
+                    log("Telegram: o bot saiu do grupo – os avisos voltam ao teu chat privado.")
             continue
+        m = u.get("message") or {}
+        c = m.get("chat") or {}
+        cid, de = str(c.get("id")), (m.get("from") or {})
         texto = (m.get("text") or m.get("caption") or "").strip()
+        if c.get("type") in ("group", "supergroup"):
+            if m.get("migrate_to_chat_id") and cid == str(TG.get("grupo")):
+                TG["grupo"] = m["migrate_to_chat_id"]
+            elif str(de.get("id")) == str(chat) and re.match(r"/(start|radar)\b", texto) and cid != str(TG.get("grupo")):
+                registar_grupo(c)                      # plano B: escreves /radar no grupo
+            continue                                   # conversa do grupo não é analisada
+        if cid != str(chat) and not membro_do_grupo(s, tok, de.get("id")):
+            continue                                   # desconhecidos são ignorados
+        quem = "ti" if cid == str(chat) else (de.get("first_name") or "alguém do grupo")
         if not texto or texto.startswith("/") or len(texto) < 15:
+            if cid != str(chat) and texto.startswith("/start"):
+                telegram("👋 Olá! Reencaminha-me o texto de um post do Facebook (com o link, se puderes) ou um "
+                         "link do OLX e eu analiso-o na próxima pesquisa.", para=cid)
             continue
         urls = URL_RX.findall(texto)
         # link do OLX: analisa esse anúncio mesmo que esteja fora dos filtros
@@ -869,11 +939,13 @@ def processar_telegram(s, est, geo, osm, todos):
             sl = re.search(r"-ID([0-9A-Za-z]+)\.html", olx)
             a = dict(por_slug.get(sl.group(1)) or {}) if sl else {}
             if not a:
-                telegram("Não encontrei esse anúncio entre os quartos ativos do OLX em Cracóvia (pode ter sido removido).")
+                telegram("Não encontrei esse anúncio entre os quartos ativos do OLX em Cracóvia (pode ter sido removido).",
+                         para=cid)
                 continue
         else:
             if len(texto) < 40:
-                telegram("📥 Recebi, mas preciso do TEXTO do post (no Facebook: ⋯ → Copiar texto) e, se puderes, do link.")
+                telegram("📥 Recebi, mas preciso do TEXTO do post (no Facebook: ⋯ → Copiar texto) e, se puderes, do link.",
+                         para=cid)
                 continue
             preco = None
             for mm in PRECO_TXT.finditer(texto):
@@ -890,7 +962,7 @@ def processar_telegram(s, est, geo, osm, todos):
             a = {"id": f"tg{u['update_id']}", "url": fb, "titulo": (linhas[0] if linhas else texto)[:100],
                  "descricao": texto, "preco": preco, "categoria": 11, "distrito": "", "fotos": [], "conta_desde": "",
                  "empresa": False, "pref": None, "criado": AGORA_ISO[:10], "lat": None, "lon": None}
-            a["fonte"] = "Facebook (enviado por ti)" if "facebook" in fb or "fb." in fb else "enviado por ti"
+            a["fonte"] = (f"Facebook (enviado por {quem})" if "facebook" in fb or "fb." in fb else f"enviado por {quem}")
             analisar(a)
             if preco is None:
                 a["total"], a["total_base"] = None, "o post não diz o preço"
@@ -909,7 +981,9 @@ def processar_telegram(s, est, geo, osm, todos):
         a["cor"] = classificar(a)
         a["fotos"] = a.get("fotos", [])[:1]
         novos.append(a)
-        telegram(mensagem(a, "📥 Analisei o que me enviaste"), foto_url(a))
+        if quem != "ti" and not a.get("fonte"):
+            a["fonte"] = f"OLX (enviado por {quem})"
+        telegram(mensagem(a, "📥 Analisei o que me enviaste"), foto_url(a), para=cid)
     if novos:
         campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "total",
                   "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "loja_m", "loja_nome", "cama",
@@ -1010,6 +1084,7 @@ def executar():
     INICIO = time.time()
     s = sessao()
     est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
+    TG.update(grupo=est.get("tg_grupo"), novo=False, membros={})
     geo = ler_json(F_GEO, {})
     primeira = not est.get("ultima_execucao")
     execucao = {"quando": AGORA_ISO, "ok": False, "local": LOCAL}
@@ -1182,31 +1257,71 @@ def executar():
             txt.append(f"• {a['pontos']} pts · {a['total']} zł ({EUR(a['total'])} €) · "
                        f"PK {a.get('min_pk', '?')} min · {esc(a['titulo'][:60])}\n  {a['url']}")
         txt.append("A partir de agora aviso-te só dos novos. O Excel do radar atualiza-se quando ligares o PC.")
-        telegram("\n".join(txt), silencioso=sil)
+        telegram("\n".join(txt), silencioso=sil, para="grupo")
     if primeira and primeira_promos:
         for p in promos_novas[:6]:
             telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
-                     silencioso=sil)
+                     silencioso=sil, para="grupo")
+    if TG.get("novo") and TG.get("grupo"):          # acabaste de criar o grupo: apresentação + melhores atuais
+        boas_vindas_grupo(cand, est, excluir={a["id"] for a in bons[:CRITERIOS["max_alertas_por_execucao"]]})
     if not primeira:
         for a in bons[:CRITERIOS["max_alertas_por_execucao"]]:
             tit = "💚 Quarto novo VERDE (excelente)" if a["cor"] == "99FF33" else "💙 Quarto novo AZUL (muito interessante)"
             if a.get("categoria") == 15:
                 tit = "💙 Apartamento para grupo (azul)"
-            telegram(mensagem(a, tit), foto_url(a), silencioso=sil)
+            telegram(mensagem(a, tit), foto_url(a), silencioso=sil, para="grupo")
         if len(bons) > CRITERIOS["max_alertas_por_execucao"]:
-            telegram(f"… e mais {len(bons) - CRITERIOS['max_alertas_por_execucao']} quartos novos bons. Vê o Excel do radar.",
-                     silencioso=sil)
+            telegram(f"… e mais {len(bons) - CRITERIOS['max_alertas_por_execucao']} quartos novos bons. "
+                     "Lista completa no GitHub / Excel do radar.", silencioso=sil, para="grupo")
         for a in quedas[:3]:
-            telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil)
+            telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil, para="grupo")
         for p in promos_novas[:6]:
             telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
-                     silencioso=sil)
+                     silencioso=sil, para="grupo")
+    est["tg_grupo"] = TG.get("grupo")
     est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
     est["ultima_execucao"] = AGORA_ISO
     gravar_json(F_ESTADO, est, compacto=True)
     execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos))
     gravar_json(F_EXEC, execucao)
     log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
+
+
+def boas_vindas_grupo(cand, est, excluir=()):
+    """Primeira mensagem no grupo: o que vai chegar + os melhores de agora + promoções atuais."""
+    tok, _ = _tg_cfg()
+    nome = "o bot"
+    try:
+        import requests
+        nome = "@" + requests.get(f"https://api.telegram.org/bot{tok}/getMe", timeout=20).json()["result"]["username"]
+    except Exception:
+        pass
+    telegram("👋 <b>Olá a todos!</b> Sou o radar de casas para o Erasmus em Cracóvia (março–julho).\n"
+             "Aqui vão chegar:\n"
+             "💚 quartos novos <b>verdes</b> (excelentes) e 💙 <b>azuis</b> (muito interessantes)\n"
+             "📉 descidas de preço desses quartos\n"
+             "🎁 promoções nas residências privadas (ex.: grupos de 4 pessoas)\n\n"
+             f"Para eu analisar um post do Facebook ou um link do OLX, reencaminha-o para mim em privado ({esc(nome)}). "
+             "Respondo na pesquisa seguinte (até 2 h).", para="grupo")
+    melhores = [a for a in cand if a.get("cor") in ("99FF33", "8DB4E2") and a["id"] not in excluir]
+    melhores.sort(key=lambda a: (a["cor"] != "99FF33", -a["pontos"]))
+    if melhores:
+        txt = [f"🏠 <b>Os melhores que já estão no radar</b> ({sum(a['cor'] == '99FF33' for a in melhores)} verdes, "
+               f"{sum(a['cor'] == '8DB4E2' for a in melhores)} azuis" + ("; os 8 primeiros):" if len(melhores) > 8 else "):")]
+        for a in melhores[:8]:
+            bola = "💚" if a["cor"] == "99FF33" else "💙"
+            preco = f"{a['total']} zł ({EUR(a['total'])} €)" if a.get("total") else "preço ?"
+            txt.append(f"{bola} {a['pontos']} pts · {preco} · PK {a.get('min_pk', '?')} min · "
+                       f"{esc(a['titulo'][:55])}\n  {a['url']}")
+        telegram("\n".join(txt), para="grupo")
+    promos, vistas = [], set()
+    for p in est.get("promos", []):
+        if p["residencia"] not in vistas:
+            vistas.add(p["residencia"])
+            promos.append(f"🎁 <b>{esc(p['residencia'])}</b>: “{esc(p['texto'][:160])}”\n  {p['url']}")
+    if promos:
+        telegram("<b>Promoções atuais nas residências</b>\n" + "\n".join(promos[:6]), para="grupo")
+    TG["novo"] = False
 
 
 def main():

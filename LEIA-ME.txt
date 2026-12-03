@@ -46,6 +46,19 @@ Por isso, quando vires um post interessante:
 Dica: se o post não disser a rua, escreve-a tu na mensagem (ex.: "ul. Długa 84").
 Também podes mandar ao bot um link do OLX: ele analisa esse anúncio mesmo fora dos filtros.
 
+GRUPO DO TELEGRAM (para partilhar com amigos)
+---------------------------------------------
+  1. No Telegram: lápis/✏️ → "Novo grupo" → adiciona os teus amigos e o bot do radar → Criar.
+     Tem de ser TU a adicionar o bot (se for outra pessoa, o radar ignora o grupo).
+  2. Na pesquisa seguinte (até 2 h, ou já com pesquisar_agora_na_nuvem.bat) o bot apresenta-se
+     no grupo e manda os melhores quartos atuais e as promoções das residências.
+  3. A partir daí, os avisos de quartos verdes/azuis, descidas de preço e promoções vão para o
+     grupo. As mensagens sobre o TEU Orçamento (do PC) continuam só no teu chat privado.
+  4. Quem está no grupo pode mandar posts do Facebook / links do OLX ao bot em PRIVADO; a análise
+     volta para essa pessoa e o post entra no Excel do radar ("enviado por <nome>").
+  Se o bot não se apresentar, escreve no grupo: /radar@<nome_do_bot>
+  Se removeres o bot do grupo, os avisos voltam ao teu chat privado.
+
 OS TEUS CRITÉRIOS (podes mudá-los no início do radar_core.py, secção CRITÉRIOS)
 --------------------------------------------------------------------------------
   - Máximo 350 €/mês com despesas; ideal 275–325 €.
