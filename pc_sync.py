@@ -8,7 +8,8 @@ Radar de casas – sincronização no PC (corre de 2 em 2 horas e ao iniciar ses
   3. Reescreve esse Excel, bem organizado, mantendo as tuas cores e notas.
   4. Passa para o teu Excel principal (folha Alojamentos) todas as casas que pintaste
      com uma das tuas cores – com a mesma cor – e atualiza o estado das casas do OLX
-     que já lá estão (ativo / removido / preço mudou).
+     que já lá estão (ativo / preço mudou). As que saem do OLX (ou deixam de ser verdes/azuis,
+     se foi o radar a pô-las) saem da tabela e ficam na folha "Casas que saíram".
 
 Uso: python pc_sync.py [--verbose]
 """
@@ -119,9 +120,10 @@ def guardar_wb(wb, destino):
         return False
 
 
-def backup(caminho):
+def backup(caminho, antes_de_tirar=False):
     os.makedirs(BACKUPS, exist_ok=True)
-    d = os.path.join(BACKUPS, f"{AGORA:%Y-%m-%d}_" + os.path.basename(caminho))
+    d = os.path.join(BACKUPS, (f"{AGORA:%Y-%m-%d_%Hh%M}_antes_de_tirar_" if antes_de_tirar else f"{AGORA:%Y-%m-%d}_")
+                     + os.path.basename(caminho))
     if not os.path.exists(d):
         shutil.copy2(caminho, d)
     for f in sorted(glob.glob(os.path.join(BACKUPS, "*.xlsx")))[:-15]:
@@ -433,8 +435,11 @@ def escrever_radar(radar, ofertas, dec, cache, principal):
     ids_cand = {str(a["id"]) for a in radar.get("candidatos", [])}
     ativos = {v["id"] for v in (ofertas.get("ofertas") or {}).values()}
     vistos = {str(a["id"]) for a in cand}
-    for idv, d in dec.items():           # casas com decisão tua que já não são candidatas
+    pesquisa_ok = bool(ofertas.get("varredura_ok") and ativos)
+    for idv, d in dec.items():           # casas com decisão tua que já não são candidatas (mas ainda existem)
         if d.get("manual") and idv not in vistos and idv in cache:
+            if pesquisa_ok and str(idv) not in {str(x) for x in ativos}:
+                continue                 # o anúncio saiu do OLX: sai também do Excel do radar
             cand.append(cache[idv])
     lista = sorted(cand, key=lambda a: (ORDEM_COR.get(cor_final(a, dec), 9), -(a.get("pontos") or 0)))
 
@@ -534,6 +539,11 @@ def escrever_radar(radar, ofertas, dec, cache, principal):
               "Verdes e azuis vão para o teu Orçamento; se mudares uma casa do Orçamento para outra cor aqui, " \
               "a linha de lá também muda de cor (não é apagada)."
     h["A9"].alignment = Alignment(wrap_text=True); h.merge_cells("A9:B9"); h.row_dimensions[9].height = 48
+    h["A10"] = "O que sai, sai mesmo: quando um anúncio desaparece do OLX (2 pesquisas seguidas) ou uma casa que o " \
+               "radar pôs no Orçamento deixa de ser verde/azul, sai das duas tabelas e fica guardada na folha " \
+               "'Casas que saíram' do Orçamento. As casas que meteste tu só saem se o anúncio desaparecer do OLX; " \
+               "as das residências e do Facebook não são mexidas."
+    h["A10"].alignment = Alignment(wrap_text=True); h.merge_cells("A10:B10"); h.row_dimensions[10].height = 48
     h.column_dimensions["A"].width = 42; h.column_dimensions["B"].width = 100
     wb.active = 0
     return wb
@@ -593,53 +603,224 @@ def resumo_pt(a):
     return " ".join(p)
 
 
-def atualizar_principal(caminho, dec, cache, ofertas, tab):
+FOLHA_SAIRAM = "Casas que saíram"
+VAZIAS_MIN = 5            # linhas "(adiciona aqui uma casa)" que ficam sempre no fim da tabela
+
+
+def ler_cor_linha(ws, r, tema):
+    votos = {}
+    for c in (2, 3, 4, 7):
+        p = paleta_mais_proxima(cor_celula(ws.cell(r, c), tema))
+        if p:
+            votos[p] = votos.get(p, 0) + 1
+    return max(votos, key=votos.get) if votos else None
+
+
+def e_vazia(ws, r, C):
+    v = ws.cell(r, C["nome"]).value
+    return (v is None or str(v).startswith("(adiciona")) and ws.cell(r, C["imin"]).value in (None, "")
+
+
+def link_da_linha(ws, r):
+    for c in range(1, 13):
+        h = ws.cell(r, c).hyperlink
+        if h and h.target:
+            return h.target
+    return None
+
+
+def molde_vazio(ws, C, ncol):
+    """Estilos e fórmulas de uma linha '(adiciona aqui uma casa)': do próprio Orçamento ou de uma cópia de segurança."""
+    import copy
+    from openpyxl import load_workbook
+    from openpyxl.styles import PatternFill
+
+    def tirar(w, r):
+        cols = []
+        for c in range(1, ncol + 1):
+            cell = w.cell(r, c)
+            v = cell.value
+            cols.append({"font": copy.copy(cell.font), "fill": copy.copy(cell.fill), "border": copy.copy(cell.border),
+                         "alignment": copy.copy(cell.alignment), "number_format": cell.number_format,
+                         "protection": copy.copy(cell.protection),
+                         "formula": v if isinstance(v, str) and v.startswith("=") else None})
+        return {"linha": r, "cols": cols, "altura": w.row_dimensions[r].height}
+
+    for r in range(6, ws.max_row + 1):
+        if str(ws.cell(r, C["nome"]).value or "").startswith("(adiciona"):
+            return tirar(ws, r)
+    for f in sorted(glob.glob(os.path.join(BACKUPS, "*Orcamento*.xlsx")), reverse=True):
+        try:
+            w2 = load_workbook(f)
+            w2 = w2["Alojamentos"] if "Alojamentos" in w2.sheetnames else w2.worksheets[0]
+            if w2.max_column < ncol:
+                continue
+            for r in range(6, w2.max_row + 1):
+                if str(w2.cell(r, C["nome"]).value or "").startswith("(adiciona"):
+                    return tirar(w2, r)
+        except Exception:
+            continue
+    m = tirar(ws, ws.max_row)                          # último recurso: a última linha, sem cor
+    for col in m["cols"]:
+        col["fill"] = PatternFill(fill_type=None)
+    return m
+
+
+def escrever_vazia(ws, r, C, molde):
+    import copy
+    for c, col in enumerate(molde["cols"], 1):
+        cell = ws.cell(r, c)
+        cell.font, cell.fill, cell.border = copy.copy(col["font"]), copy.copy(col["fill"]), copy.copy(col["border"])
+        cell.alignment, cell.protection = copy.copy(col["alignment"]), copy.copy(col["protection"])
+        cell.number_format = col["number_format"]
+        cell.value = renumerar(col["formula"], molde["linha"], r) if col["formula"] else None
+        cell.hyperlink = None
+    ws.cell(r, 1).value = r - 5
+    ws.cell(r, C["nome"]).value = "(adiciona aqui uma casa)"
+    ws.row_dimensions[r].height = molde["altura"]
+
+
+def fechar_tabela(ws, fim):
+    alargar_intervalos(ws, fim)
+    if ws.auto_filter.ref:
+        ws.auto_filter.ref = re.sub(r"\d+$", str(fim), ws.auto_filter.ref)
+
+
+def compactar(ws, C, ncol, remover, molde):
+    """Tira as linhas 'remover', sobe as de baixo (fórmulas, cores, links) e deixa linhas vazias no fim.
+    Devolve {linha_antiga: linha_nova} das casas que ficam."""
+    import copy
+    ultima = ws.max_row
+    dados = [r for r in range(6, ultima + 1) if r not in remover and not e_vazia(ws, r, C)]
+    n_vazias = sum(1 for r in range(6, ultima + 1) if r not in remover and e_vazia(ws, r, C))
+    mapa = {}
+    for dst, src in enumerate(dados, 6):
+        mapa[src] = dst
+        if src == dst:
+            continue
+        for c in range(1, ncol + 1):
+            a, b = ws.cell(src, c), ws.cell(dst, c)
+            v = a.value
+            b.value = renumerar(v, src, dst) if isinstance(v, str) and v.startswith("=") else v
+            b._style = copy.copy(a._style)
+            b.hyperlink = a.hyperlink.target if (a.hyperlink and a.hyperlink.target) else None
+        if isinstance(ws.cell(dst, 1).value, (int, float)):
+            ws.cell(dst, 1).value = dst - 5
+        ws.row_dimensions[dst].height = ws.row_dimensions[src].height
+    fim_dados = 5 + len(dados)
+    fim = fim_dados + max(VAZIAS_MIN, n_vazias)
+    for r in range(fim_dados + 1, fim + 1):
+        escrever_vazia(ws, r, C, molde)
+    for r in range(fim + 1, ultima + 1):              # linhas que sobram: apagadas de vez
+        for c in range(1, ws.max_column + 1):
+            ws._cells.pop((r, c), None)
+        if r in ws.row_dimensions:
+            del ws.row_dimensions[r]
+    fechar_tabela(ws, max(fim, 6))
+    return mapa
+
+
+def garantir_vazias(ws, C, molde):
+    """Depois de o radar acrescentar casas, volta a deixar linhas vazias no fim para as tuas."""
+    ultima = ws.max_row
+    vazias = 0
+    for r in range(ultima, 5, -1):
+        if not e_vazia(ws, r, C):
+            break
+        vazias += 1
+    if vazias >= VAZIAS_MIN:
+        return False
+    for r in range(ultima + 1, ultima + 1 + VAZIAS_MIN - vazias):
+        escrever_vazia(ws, r, C, molde)
+    fechar_tabela(ws, ws.max_row)
+    return True
+
+
+def arquivar(wb, ws, C, saidas, tema):
+    """Copia as casas que saem para a folha 'Casas que saíram' (histórico)."""
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter as CL
+    if FOLHA_SAIRAM in wb.sheetnames:
+        aq = wb[FOLHA_SAIRAM]
+    else:
+        aq = wb.create_sheet(FOLHA_SAIRAM)
+        aq["A1"] = "Casas que saíram do teu Orçamento"
+        aq["A1"].font = Font(name="Arial", size=13, bold=True)
+        aq["A2"] = ("Saem sozinhas quando o anúncio desaparece do OLX (2 pesquisas seguidas) ou quando uma casa que o "
+                    "radar pôs deixa de ser verde/azul. Ficam aqui só como histórico: se voltarem a ser verdes/azuis, "
+                    "o radar volta a pô-las no Orçamento.")
+        aq["A2"].alignment = Alignment(wrap_text=True, vertical="top")
+        aq.merge_cells("A2:K2")
+        aq.row_dimensions[2].height = 30
+        cab = (("Saiu em", 11), ("Motivo", 42), ("Nome", 44), ("Tipo", 18), ("Morada", 24), ("Preço mín. (zł)", 10),
+               ("Preço máx. (zł)", 10), ("Encargos (zł)", 10), ("Cor que tinha", 24), ("Verificado / notas", 55),
+               ("Anúncio", 10))
+        for j, (n, w) in enumerate(cab, 1):
+            c = aq.cell(4, j, n)
+            c.font = Font(name="Arial", bold=True, color="FFFFFF")
+            c.fill = PatternFill("solid", fgColor="1F3864")
+            c.alignment = Alignment(wrap_text=True, vertical="center")
+            aq.column_dimensions[CL(j)].width = w
+        aq.freeze_panes = "A5"
+
+    def val(c):
+        v = ws.cell(r, c).value
+        return None if isinstance(v, str) and v.startswith("=") else v
+    for r, motivo in saidas:
+        i = max(aq.max_row + 1, 5)
+        cor = ler_cor_linha(ws, r, tema)
+        link = link_da_linha(ws, r)
+        vals = (AGORA.strftime("%d/%m/%Y"), motivo, val(C["nome"]), val(C["tipo"]), val(C["morada"]), val(C["imin"]),
+                val(C["imax"]), val(C["ienc"]), PALETA.get(cor, "sem cor") if cor else "sem cor", val(C["ver"]),
+                "Abrir" if link else None)
+        for j, v in enumerate(vals, 1):
+            c = aq.cell(i, j, v)
+            c.font = Font(name="Arial", size=10)
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+        if link:
+            aq.cell(i, 11).hyperlink = link
+            aq.cell(i, 11).font = Font(name="Arial", size=10, color="0563C1", underline="single")
+        if cor:
+            aq.cell(i, 3).fill = PatternFill("solid", fgColor="FF" + cor)
+            if cor in ESCURAS:
+                aq.cell(i, 3).font = Font(name="Arial", size=10, color="FFFFFF")
+
+
+def completa(ofertas, cat):
+    comp = ofertas.get("completas")
+    if comp:
+        return bool(comp.get(str(cat)))
+    return str(cat) == "11"            # dados antigos: só os quartos eram lidos até ao fim
+
+
+def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset()):
+    import hashlib
     from openpyxl import load_workbook
     wb = load_workbook(caminho)
     ws = wb["Alojamentos"] if "Alojamentos" in wb.sheetnames else wb.worksheets[0]
     C = mapa_colunas(ws)
     ncol = ws.max_column
+    tema = cores_tema(wb)
     mudou, avisos, novas = False, [], 0
-
     if "Radar OLX" in wb.sheetnames:                     # folha da primeira versão do radar
         del wb["Radar OLX"]
         mudou = True
-
-    existentes = linhas_olx(ws)
-    ordem = sorted(cache.items(), key=lambda kv: (ORDEM_COR.get(cor_final(kv[1], dec), 9), -(kv[1].get("pontos") or 0)))
-    for idv, a in ordem:
-        d = dec.setdefault(idv, {})
-        cor = cor_final(a, dec)
-        sl = slug(a.get("url"))
-        r = existentes.get(sl) if sl else d.get("linha_principal")
-        if r is not None and not sl and str(ws.cell(r, C["nome"]).value or "").startswith("(adiciona"):
-            r = None
-        if r is None:
-            if cor not in PARA_ORCAMENTO:
-                continue
-            r = nova_linha(ws, C)
-            for k, v in valores_casa(a, None, cor).items():
-                ws.cell(r, C[k]).value = v
-            escrever_links(ws, r, C, a)
-            if sl:
-                existentes[sl] = r
-            d["linha_principal"], d["criada_pelo_radar"] = r, True
-            pintar_linha(ws, r, ncol, cor)
-            d["aplicada"] = cor
-            novas += 1
-            mudou = True
-            log(f"Nova casa no teu Orçamento (linha {r}, {PALETA[cor]}): {a['titulo'][:50]}")
-            continue
-        # já está no Orçamento: só mudo a cor se a linha foi criada pelo radar ou se escolheste tu a cor
-        if d.get("aplicada") != cor and (d.get("criada_pelo_radar") or d.get("manual")):
-            if d.get("aplicada") is not None or d.get("manual"):
-                pintar_linha(ws, r, ncol, cor)
-                mudou = True
-        d["aplicada"] = cor
-
-    # estado das casas do OLX que estão no Orçamento
+    molde = molde_vazio(ws, C, ncol)
     of = ofertas.get("ofertas") or {}
-    if ofertas.get("varredura_ok"):
+    pesquisa_ok = bool(ofertas.get("varredura_ok") and of)
+    ativos = {str(v["id"]) for v in of.values()}
+    id_por_slug = {slug(a.get("url")): k for k, a in cache.items() if slug(a.get("url"))}
+
+    # 1. estado das casas do OLX que estão no Orçamento (e quais já saíram)
+    remover = {}
+    existentes = linhas_olx(ws)
+    if pesquisa_ok:
+        scan = ofertas.get("quando") or hashlib.md5(",".join(sorted(of)).encode()).hexdigest()[:12]
+        ant = tab.get("__pesquisa__") or {}
+        conta_faltas = not ant.get("n") or len(of) >= 0.7 * ant["n"]     # pesquisa muito mais pequena = suspeita
+        if not conta_faltas:
+            log(f"A pesquisa trouxe só {len(of)} anúncios (antes {ant['n']}) – não tiro nada desta vez.")
+        tab["__pesquisa__"] = {"id": scan, "n": len(of)}
         for sl, r in existentes.items():
             if not sl:
                 continue
@@ -653,14 +834,30 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab):
                     avisos.append(f"{nome}: preço {t['preco']}→{o['preco']} zł")
                 if o.get("reservado") and not t.get("reservado"):
                     avisos.append(f"{nome}: agora diz RESERVADO")
-                t["preco"], t["reservado"], t["removido"] = o["preco"], o.get("reservado"), None
+                t["preco"], t["reservado"], t["removido"], t["faltas"], t["visto"] = \
+                    o["preco"], o.get("reservado"), None, [], True
+                if o.get("cat"):
+                    t["cat"] = o["cat"]
                 if o.get("reservado"):
                     txt += " · título diz RESERVADO"
             else:
-                if not t.get("removido"):
-                    t["removido"] = HOJE
-                    avisos.append(f"{nome}: saiu do OLX")
-                txt = f"Radar: ANÚNCIO REMOVIDO do OLX (desde {t['removido']})"
+                k = id_por_slug.get(sl)
+                tipo = (str(ws.cell(r, C["tipo"]).value or "") + " " + str(ws.cell(r, C["nome"]).value or "")).lower()
+                cat = (cache.get(k) or {}).get("categoria") or t.get("cat") or \
+                    (11 if any(x in tipo for x in ("quarto", "pokój", "cama")) else
+                     15 if any(x in tipo for x in ("apartamento", "mieszkanie", "inteiro", "estúdio")) else 11)
+                verificavel = completa(ofertas, cat) and conta_faltas
+                faltas = t.setdefault("faltas", [])
+                if t.get("removido") and not faltas:
+                    faltas.append("antes")             # já tinha faltado nas pesquisas da versão anterior
+                if verificavel and scan not in faltas:
+                    faltas.append(scan)
+                t["removido"] = t.get("removido") or HOJE
+                if verificavel and len(faltas) >= 2:
+                    remover[r] = "o anúncio desapareceu do OLX (arrendado ou retirado pelo senhorio)"
+                    continue
+                txt = ("Radar: o anúncio não apareceu na última pesquisa do OLX – se faltar outra vez, sai do Orçamento"
+                       if verificavel else "Radar: não consigo confirmar este anúncio (fora da pesquisa do radar) – confirma tu")
             if t.get("mudancas"):
                 txt += " · " + "; ".join(t["mudancas"][-2:]) + " – confirma a renda"
             atual = str(ws.cell(r, C["ver"]).value or "")
@@ -670,11 +867,97 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab):
             if novo != atual:
                 ws.cell(r, C["ver"]).value = novo
                 mudou = True
+
+        # casas que o radar pôs e que deixaram de ser verdes/azuis
+        for k, d in dec.items():
+            r = d.get("linha_principal")
+            if not r or not d.get("criada_pelo_radar") or r in remover or d.get("manual") or d.get("tua"):
+                continue
+            a = cache.get(k) or {}
+            if a.get("fonte"):                         # posts enviados por ti: só saem se tu quiseres
+                continue
+            lida = ler_cor_linha(ws, r, tema)
+            if lida and d.get("aplicada") and lida != d["aplicada"]:
+                d["tua"] = True                        # pintaste-a tu no Orçamento: passa a ser tua
+                log(f"{str(ws.cell(r, C['nome']).value)[:40]}: pintaste-a no Orçamento – fica como tua.")
+                continue
+            if k not in ids_cand:
+                if k in ativos:
+                    remover[r] = "deixou de cumprir os teus critérios (preço, distância, contrato ou alertas mudaram)"
+            elif a.get("cor") not in PARA_ORCAMENTO:
+                remover[r] = f"o radar passou-a para {PALETA.get(a.get('cor'), a.get('cor'))}"
+
+    # 2. tirar as que saíram (com travão de segurança)
+    if remover and len(remover) > max(8, 0.4 * max(1, len(existentes))):
+        log(f"Ia tirar {len(remover)} casas de uma vez – parece um erro da pesquisa, não tiro nada.")
+        avisos.append(f"o radar ia tirar {len(remover)} casas de uma vez e travou (confirma o OLX)")
+        remover = {}
+    if remover:
+        backup(caminho, antes_de_tirar=True)
+        saidas = sorted(remover.items())
+        arquivar(wb, ws, C, saidas, tema)
+        for r, motivo in saidas:
+            avisos.append(f"🗑 saiu: {str(ws.cell(r, C['nome']).value)[:45]} – {motivo}")
+            log(f"Saiu do Orçamento (linha {r}): {str(ws.cell(r, C['nome']).value)[:50]} – {motivo}")
+            sl = slug(link_da_linha(ws, r))
+            if sl:
+                tab.pop(sl, None)
+        mapa = compactar(ws, C, ncol, set(remover), molde)
+        for k, d in dec.items():
+            r = d.get("linha_principal")
+            if r in remover:
+                for x in ("linha_principal", "criada_pelo_radar", "aplicada", "tua"):
+                    d.pop(x, None)
+                d["saiu"] = AGORA.strftime("%d/%m/%Y")
+            elif r in mapa:
+                d["linha_principal"] = mapa[r]
+        mudou = True
+        existentes = linhas_olx(ws)
+
+    # 3. casas novas (verdes/azuis) e cores
+    ordem = sorted(cache.items(), key=lambda kv: (ORDEM_COR.get(cor_final(kv[1], dec), 9), -(kv[1].get("pontos") or 0)))
+    for idv, a in ordem:
+        d = dec.setdefault(idv, {})
+        cor = cor_final(a, dec)
+        sl = slug(a.get("url"))
+        r = existentes.get(sl) if sl else d.get("linha_principal")
+        if r is not None and not sl and str(ws.cell(r, C["nome"]).value or "").startswith("(adiciona"):
+            r = None
+        if r is None:
+            if cor not in PARA_ORCAMENTO:
+                continue
+            if not (idv in ids_cand or a.get("fonte") or d.get("manual")):
+                continue                               # já não é candidata (dados antigos)
+            if sl and pesquisa_ok and sl not in of:
+                continue                               # o anúncio já não existe
+            r = nova_linha(ws, C)
+            for k, v in valores_casa(a, None, cor).items():
+                ws.cell(r, C[k]).value = v
+            escrever_links(ws, r, C, a)
+            if sl:
+                existentes[sl] = r
+            d["linha_principal"], d["criada_pelo_radar"] = r, True
+            d.pop("saiu", None)
+            pintar_linha(ws, r, ncol, cor)
+            d["aplicada"] = cor
+            novas += 1
+            mudou = True
+            log(f"Nova casa no teu Orçamento (linha {r}, {PALETA[cor]}): {a['titulo'][:50]}")
+            continue
+        # já está no Orçamento: só mudo a cor se a linha foi criada pelo radar ou se escolheste tu a cor
+        if d.get("aplicada") != cor and (d.get("criada_pelo_radar") or d.get("manual")) and not d.get("tua"):
+            if d.get("aplicada") is not None or d.get("manual"):
+                pintar_linha(ws, r, ncol, cor)
+                mudou = True
+        d["aplicada"] = cor
+
+    if garantir_vazias(ws, C, molde):
+        mudou = True
     if mudou:
         backup(caminho)
         if not guardar_wb(wb, caminho):
             return [], False, 0
-        log(f"Orçamento atualizado ({novas} casas novas).")
+        log(f"Orçamento atualizado ({novas} casas novas, {len(remover)} saíram).")
     return avisos, True, novas
 
 
@@ -710,7 +993,8 @@ def main():
         return
     avisos = []
     if livre(principal):
-        avisos, ok, novas = atualizar_principal(principal, dec, cache, ofertas, tab := ler(F_TAB, {}))
+        ids_cand = {str(a["id"]) for a in radar.get("candidatos", [])}
+        avisos, ok, novas = atualizar_principal(principal, dec, cache, ofertas, tab := ler(F_TAB, {}), ids_cand)
         gravar(F_TAB, tab)
     else:
         log("O teu Orçamento está aberto – fica para a próxima sincronização.")

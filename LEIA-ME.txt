@@ -16,18 +16,28 @@ NUVEM (GitHub Actions, grátis, de 2 em 2 horas, mesmo com o PC desligado)
     e link), descidas de preço e promoções. Entre a meia-noite e as 8h chegam sem som.
 
 PC (quando está ligado: ao iniciar sessão e de 2 em 2 horas)
-  - Vai buscar os resultados da nuvem e escreve o "Radar_Casas_Cracovia.xlsx" (organizado,
-    com folhas Quartos / Apartamentos para grupo / Residências – promoções / Como usar).
-  - Lê as CORES que pintares nesse Excel e passa essas casas para o teu Excel principal
-    (folha Alojamentos), com a mesma cor e as contas já feitas:
-        #99FF33  Adorei
-        #8DB4E2  Interessante (quase verde)
-        #D9D9D9  Não é má – manter em vista
-        #808080  Fora dos meus critérios
-        #C00000  Fora de questão
-    (Também aceita as cores parecidas da paleta do Excel.)
-  - Atualiza a coluna "Verificado" das casas do OLX que já estão no teu Excel:
-    ativo / ANÚNCIO REMOVIDO / preço mudou / reservado – e avisa no Telegram.
+  - Vai buscar os resultados da nuvem e reescreve o "Radar_Casas_Cracovia.xlsx": é uma cópia do
+    teu Orçamento (zł com €, renda, caução, bolsa, todas as contas) com TODAS as casas do radar,
+    já pintadas pelo radar:
+        #99FF33  Verde – excelente
+        #8DB4E2  Azul – muito interessante (quase verde)
+        #D9D9D9  Cinzento claro – não é má, há melhor
+        #808080  Cinzento escuro – fora dos critérios
+        #C00000  Vermelho – fora de questão
+    Se pintares lá uma linha com outra destas cores, a TUA cor manda.
+  - Os VERDES e AZUIS entram sozinhos no teu Orçamento, pintados e com as contas feitas.
+  - O QUE SAI, SAI MESMO:
+      * anúncio que desaparece do OLX em 2 pesquisas seguidas → sai do Orçamento (mesmo as
+        casas que meteste tu);
+      * casa que o radar pôs no Orçamento e deixou de ser verde/azul (ou de cumprir os
+        critérios) → sai logo;
+      * as linhas de baixo sobem, as contas continuam certas e ficam sempre 5 linhas
+        "(adiciona aqui uma casa)" no fim para as tuas;
+      * tudo o que sai fica guardado na folha "Casas que saíram" e há uma cópia do Orçamento
+        em backups_excel (…_antes_de_tirar_…) – e recebes o aviso no teu Telegram privado.
+    Não saem: casas que pintaste tu no Orçamento ou escolheste no Excel do radar (enquanto o
+    anúncio existir), residências e posts do Facebook (o radar não as consegue verificar).
+  - Atualiza a coluna "Verificado" das casas do OLX: ativo / preço mudou / reservado.
   - Se a nuvem estiver parada mais de 6 h (ex.: o OLX bloquear o GitHub), o PC faz a pesquisa.
   - Se um Excel estiver aberto, não lhe mexe e tenta na próxima vez. Guarda cópias diárias em
     backups_excel.
