@@ -361,6 +361,45 @@ RX_SALON = re.compile(r"salon|pok[oó]j\w* dzienn|living ?room|pokój z aneksem|
                       r"aneks\w* kuchenn\w* w (?:salonie|pokoju)", re.I)
 
 
+RX_SEM_SALON = re.compile(r"bez salonu|nie ma salonu|wszystkie pokoje (?:są )?(?:niezależne|oddzielne|sypialne)|"
+                          r"każdy pokój (?:jest )?(?:zamykany|niezależny|oddzielny)", re.I)
+RX_OFERECE = re.compile(_NUM + r"\s+(?:woln\w+|dostępn\w+|ostatni\w*)?\s*pok(?:oje|oi)\b(?!\w*\s*(?:mieszk|w mieszk))"
+                        r"(?=[^.\n]{0,30}(?:do wynaj|wolne|dostępne|od marca|od zaraz))", re.I)
+
+
+def info_quartos(a, t):
+    """Quantos quartos te oferecem e quantos quartos (de dormir) tem a casa: '1 de 3', '3 de 3 (casa inteira)'."""
+    if a.get("categoria") == 15:
+        n = a.get("n_quartos") or 0
+        incerto = "por segurança" in (a.get("total_base") or "")
+        a["quartos_oferecidos"], a["quartos_total"] = n, n
+        txt = f"{n} de {n} (casa inteira)" if n else "casa inteira (? quartos)"
+        if incerto:
+            txt += f" – talvez {n + 1}: confirma se há sala"
+        a["quartos_txt"] = txt
+        return
+    m = RX_OFERECE.search(t)
+    of = _num_pl(m.group(1)) if m else None
+    of = of if of and 1 < of <= 4 else 1
+    total, incerto = None, False
+    if a.get("quartos_casa"):                         # "3-pokojowe" também conta a sala
+        total, nota = quartos_reais(t, a["quartos_casa"])
+        incerto = "por segurança" in nota
+        if incerto:
+            total = a["quartos_casa"] - 1
+    elif a.get("pessoas"):
+        total = a["pessoas"]
+    if total and total < of:
+        total = of
+    a["quartos_oferecidos"], a["quartos_total"] = of, total
+    txt = f"{of} de {total}" if total else f"{of} de ? (anúncio não diz)"
+    if a.get("tipo_quarto") == "two":
+        txt = "cama em quarto duplo" + (f" (casa com {total} quartos)" if total else "")
+    elif incerto:
+        txt += f" (ou {of} de {total + 1} se não houver sala)"
+    a["quartos_txt"] = txt
+
+
 def _num_pl(x):
     x = x.lower()
     return next((v for k, v in NUM_PL.items() if x.startswith(k)), None)
@@ -375,9 +414,11 @@ def quartos_reais(t, q):
             n = _num_pl(m.group(1))
             if n and 1 <= n <= q:
                 return n, ("" if n == q else f" (o anúncio diz {n} quartos; os outros 'pokoje' são sala)")
+    if RX_SEM_SALON.search(t):
+        return q, ""
     if RX_SALON.search(t):
         return q - 1, f" (o OLX diz {q} pokoje, mas um é a sala)"
-    return q, " (confirma se nenhum dos pokoje é a sala)"
+    return q - 1, f" (o OLX diz {q} pokoje; contei 1 como sala por segurança – se não houver sala, fica mais barato)"
 
 
 def analisar(a):
@@ -448,6 +489,7 @@ def analisar(a):
         assinatura=re.sub(r"\W+", "", tl)[:160],
         rua=extrair_rua(a["titulo"], t),
     )
+    info_quartos(a, tl)
     return a
 
 
@@ -1025,7 +1067,7 @@ def processar_telegram(s, est, geo, osm, todos):
     if novos:
         campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "total",
                   "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "loja_m", "loja_nome", "cama",
-                  "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa", "curto", "longo", "marco", "empresa",
+                  "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa", "quartos_txt", "curto", "longo", "marco", "empresa",
                   "conta_nome", "conta_desde", "criado", "primeira_vez", "pontos", "alertas", "fortes", "fotos",
                   "tipo_quarto", "fonte", "cor")
         est["manuais"] = ([{c: a.get(c) for c in campos} for a in novos] + manuais)[:200]
@@ -1265,6 +1307,7 @@ def executar():
     campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "czynsz", "total",
               "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "tram_nome", "bus_m", "loja_m",
               "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
+              "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
               "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor")
     cand.sort(key=lambda a: -a["pontos"])

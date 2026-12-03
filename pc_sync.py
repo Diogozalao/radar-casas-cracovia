@@ -315,10 +315,83 @@ def mapa_colunas(ws):
         return next((c for k, c in cab.items() if k.startswith(prefixo.lower())), padrao)
     return {"n": 1, "nome": col("Nome", 2), "tipo": col("Tipo", 3), "morada": col("Morada", 4),
             "dist": col("Distância", 5), "tempo": col("Tempo", 6), "desc": col("Descrição", 7), "link": col("Anúncio", 8),
-            "maps": col("Ver trajeto", 9), "ver": col("Verificado", 10), "passe": col("Precisa de passe", 17),
+            "maps": col("Ver trajeto", 9), "quartos": col("Quartos", None), "ver": col("Verificado", 10), "passe": col("Precisa de passe", 17),
             "desp": col("Despesas", 18), "contr": col("Contrato", 19), "meses": col("Meses", 20),
             "imin": col("Preço mín. (zł)", 38), "imax": col("Preço máx. (zł)", 39), "ienc": col("Encargos fixos (zł", 40),
             "icau": col("Caução (zł)", 41), "itax": col("Taxa inicial (zł)", 42)}
+
+
+def _desloca_col(letras, idx):
+    from openpyxl.utils import column_index_from_string as CI, get_column_letter as CL
+    n = CI(letras)
+    return CL(n + 1) if n >= idx else letras
+
+
+def desloca_formula(f, idx):
+    """Ajusta as referências de uma fórmula depois de inserir uma coluna na posição idx (fora das "aspas")."""
+    partes = f.split('"')
+    for i in range(0, len(partes), 2):
+        partes[i] = re.sub(r"(?<![A-Za-z0-9_!.])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])",
+                           lambda m: m.group(1) + _desloca_col(m.group(2), idx) + m.group(3) + m.group(4), partes[i])
+        partes[i] = re.sub(r"(?<![A-Za-z0-9_!.])(\$?)([A-Z]{1,3}):(\$?)([A-Z]{1,3})(?![A-Za-z0-9_(])",
+                           lambda m: m.group(1) + _desloca_col(m.group(2), idx) + ":" + m.group(3) +
+                           _desloca_col(m.group(4), idx), partes[i])
+    return '"'.join(partes)
+
+
+def desloca_intervalo(ref, idx):
+    return " ".join(re.sub(r"([A-Z]{1,3})(\d+)", lambda m: _desloca_col(m.group(1), idx) + m.group(2), parte)
+                    for parte in str(ref).split())
+
+
+def inserir_coluna(ws, idx, titulo, largura=18):
+    """Insere uma coluna na posição idx mantendo fórmulas, cores, links, filtros, formatação condicional e larguras."""
+    import copy
+    from openpyxl.formatting.formatting import ConditionalFormattingList
+    from openpyxl.utils import get_column_letter as CL
+    merges = [str(m) for m in ws.merged_cells.ranges]
+    for m in merges:
+        ws.unmerge_cells(m)
+    links = {(c.row, c.column): c.hyperlink.target for row in ws.iter_rows() for c in row
+             if c.hyperlink and c.hyperlink.target}
+    larguras = {k: v.width for k, v in ws.column_dimensions.items()}
+    cfs = [(str(cf.sqref), list(cf.rules)) for cf in ws.conditional_formatting]
+    ws.insert_cols(idx)
+    for row in ws.iter_rows():
+        for c in row:
+            if isinstance(c.value, str) and c.value.startswith("="):
+                c.value = desloca_formula(c.value, idx)
+    for c in [c for row in ws.iter_rows() for c in row if c.hyperlink]:
+        c.hyperlink = None
+    for (r, col), alvo in links.items():
+        ws.cell(r, col + 1 if col >= idx else col).hyperlink = alvo
+    for m in merges:
+        ws.merge_cells(desloca_intervalo(m, idx))
+    ws.conditional_formatting = ConditionalFormattingList()
+    for ref, regras in cfs:
+        for regra in regras:
+            if getattr(regra, "formula", None):
+                regra.formula = [desloca_formula("=" + f, idx)[1:] for f in regra.formula]
+            ws.conditional_formatting.add(desloca_intervalo(ref, idx), regra)
+    for dv in ws.data_validations.dataValidation:
+        dv.sqref = type(dv.sqref)(desloca_intervalo(dv.sqref, idx))
+    if ws.auto_filter.ref:
+        ws.auto_filter.ref = desloca_intervalo(ws.auto_filter.ref, idx)
+    from openpyxl.utils import column_index_from_string as CI
+    for k in list(ws.column_dimensions.keys()):
+        del ws.column_dimensions[k]
+    for k, w in larguras.items():
+        try:
+            ws.column_dimensions[_desloca_col(k, idx)].width = w
+        except Exception:
+            pass
+    ws.column_dimensions[CL(idx)].width = largura
+    # cabeçalho e estilos copiados da coluna da esquerda
+    for r in range(1, ws.max_row + 1):
+        a, b = ws.cell(r, idx + 1), ws.cell(r, idx)
+        if a.has_style:
+            b._style = copy.copy(a._style)
+    ws.cell(5, idx).value = titulo
 
 
 def linha_modelo(ws, C):
@@ -370,7 +443,7 @@ def valores_casa(a, estado=None, cor=None):
          "contr": ((f"Aceita: “{a['curto']}”" if a.get("curto") else "") +
                    (f" ⚠ {a['longo']}" if a.get("longo") else "")) or "Não indica – pedir 1/03 a 30/06",
          "meses": 12 if a.get("longo") and "12" in a["longo"] else None,
-         "imax": None, "itax": 0}
+         "imax": None, "itax": 0, "quartos": a.get("quartos_txt")}
     if a.get("categoria") == 15:
         v.update(imin=a.get("total"), ienc=0)
     else:
@@ -477,6 +550,8 @@ def escrever_radar(radar, ofertas, dec, cache, principal):
         cor = cor_final(a, dec)
         estado = estado_de(a, ids_cand, ativos)
         for k, v in valores_casa(a, estado, cor).items():
+            if C.get(k) is None:
+                continue
             ws.cell(r, C[k]).value = v
         escrever_links(ws, r, C, a)
         loja = f"{a.get('loja_nome') or 'loja'} – {a['loja_m']} m" if a.get("loja_m") is not None else ""
@@ -604,6 +679,7 @@ def resumo_pt(a):
 
 
 FOLHA_SAIRAM = "Casas que saíram"
+COL_QUARTOS = "Quartos (oferecidos de total)"
 VAZIAS_MIN = 5            # linhas "(adiciona aqui uma casa)" que ficam sempre no fim da tabela
 
 
@@ -653,6 +729,9 @@ def molde_vazio(ws, C, ncol):
         try:
             w2 = load_workbook(f)
             w2 = w2["Alojamentos"] if "Alojamentos" in w2.sheetnames else w2.worksheets[0]
+            C2 = mapa_colunas(w2)
+            if C.get("quartos") and not C2.get("quartos"):
+                inserir_coluna(w2, C2["ver"], COL_QUARTOS)
             if w2.max_column < ncol:
                 continue
             for r in range(6, w2.max_row + 1):
@@ -799,9 +878,14 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset())
     wb = load_workbook(caminho)
     ws = wb["Alojamentos"] if "Alojamentos" in wb.sheetnames else wb.worksheets[0]
     C = mapa_colunas(ws)
+    mudou, avisos, novas = False, [], 0
+    if not C.get("quartos"):                             # nova coluna entre "Ver trajeto" e "Verificado"
+        inserir_coluna(ws, C["ver"], COL_QUARTOS)
+        C = mapa_colunas(ws)
+        mudou = True
+        log("Coluna 'Quartos' acrescentada ao Orçamento.")
     ncol = ws.max_column
     tema = cores_tema(wb)
-    mudou, avisos, novas = False, [], 0
     if "Radar OLX" in wb.sheetnames:                     # folha da primeira versão do radar
         del wb["Radar OLX"]
         mudou = True
@@ -840,6 +924,12 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset())
                     t["cat"] = o["cat"]
                 if o.get("reservado"):
                     txt += " · título diz RESERVADO"
+                kq = id_por_slug.get(sl)
+                qt = (cache.get(kq) or {}).get("quartos_txt")
+                cq = ws.cell(r, C["quartos"])
+                if qt and cq.value != qt and (not cq.value or (dec.get(kq) or {}).get("criada_pelo_radar")):
+                    cq.value = qt
+                    mudou = True
             else:
                 k = id_por_slug.get(sl)
                 tipo = (str(ws.cell(r, C["tipo"]).value or "") + " " + str(ws.cell(r, C["nome"]).value or "")).lower()
@@ -932,6 +1022,8 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset())
                 continue                               # o anúncio já não existe
             r = nova_linha(ws, C)
             for k, v in valores_casa(a, None, cor).items():
+                if C.get(k) is None:
+                    continue
                 ws.cell(r, C[k]).value = v
             escrever_links(ws, r, C, a)
             if sl:
