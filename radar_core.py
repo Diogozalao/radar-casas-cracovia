@@ -1109,15 +1109,19 @@ def executar():
         return
     est.pop("aviso_bloqueio", None)
     apts, _ = varrer(s, 15, {"filter_float_price:to": 6200, "filter_enum_rooms[0]": "three",
-                             "filter_enum_rooms[1]": "four"}, max_ofertas=600)
+                             "filter_enum_rooms[1]": "four"}, max_ofertas=1000)
     log(f"OLX: {len(quartos)} quartos e {len(apts)} apartamentos de 3+ quartos.")
     todos = {**quartos, **apts}
 
     # ofertas.json: todos os quartos ativos (para o PC rever a tua tabela)
     ofertas = {re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"]).group(1): {"id": a["id"], "preco": a["preco"],
-               "titulo": a["titulo"][:90], "reservado": bool(RX["reservado"].search(a["titulo"]))}
+               "titulo": a["titulo"][:90], "reservado": bool(RX["reservado"].search(a["titulo"])),
+               "cat": a.get("categoria")}
                for a in todos.values() if re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"])}
-    gravar_json(F_OFERTAS, {"varredura_ok": True, "ofertas": ofertas}, compacto=True)
+    # "completas": a pesquisa chegou ao fim da lista? (o OLX só mostra 1000 por pesquisa) – o PC só tira do
+    # Orçamento os anúncios que faltam numa pesquisa completa
+    gravar_json(F_OFERTAS, {"varredura_ok": True, "quando": AGORA_ISO, "ofertas": ofertas,
+                            "completas": {"11": len(quartos) < 950, "15": len(apts) < 950}}, compacto=True)
 
     mem = est["anuncios"]
     for a in todos.values():
