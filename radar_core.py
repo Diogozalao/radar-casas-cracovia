@@ -854,6 +854,11 @@ PROMO_RX = R(r"promocj|\bpromo\b|rabat|zniżk|gratis|darmow|voucher|free (?:mont
              r"special (?:student )?offer|oferta specjalna|save together|group offer|limited offer")
 
 
+PROMO_LIXO = re.compile(r"^[^.!?]{0,70}startujemy z promocj\w*!?$", re.I)   # só o título, sem dizer qual é
+OUTRAS_CIDADES = re.compile(r"warszaw|wrocław|wroclaw|gdańsk|gdansk|gdyni|łódź|lodz|poznań|poznan|katowic|lublin|"
+                            r"szczecin|toruń|torun|rzeszów|rzeszow|białystok|bydgoszcz|olsztyn|opol|kielc", re.I)
+
+
 def promocoes(s, est):
     novas = []
     vistas = est.setdefault("promos_vistas", {})
@@ -868,7 +873,8 @@ def promocoes(s, est):
             continue
         frases = set()
         for f in re.split(r"(?<=[.!?])\s+", txt):
-            if 20 <= len(f) <= 220 and PROMO_RX.search(f):
+            if 20 <= len(f) <= 220 and PROMO_RX.search(f) and not PROMO_LIXO.search(f) \
+                    and not (OUTRAS_CIDADES.search(f) and "krak" not in f.lower()):
                 frases.add(f.strip())
         antigas = set(vistas.get(nome, []))
         for f in sorted(frases - antigas)[:5]:
@@ -907,7 +913,7 @@ def processar_telegram(s, est, geo, osm, todos):
         if cm:                                         # o bot foi adicionado / removido de um grupo
             c = cm.get("chat") or {}
             estado_bot = (cm.get("new_chat_member") or {}).get("status")
-            if c.get("type") in ("group", "supergroup"):
+            if c.get("type") not in ("private", None):   # grupo, supergrupo, comunidade/fórum...
                 if estado_bot in ("member", "administrator") and str((cm.get("from") or {}).get("id")) == str(chat):
                     registar_grupo(c)                  # só conta se foste TU a adicionar o bot
                 elif estado_bot in ("left", "kicked") and str(c.get("id")) == str(TG.get("grupo")):
@@ -918,7 +924,7 @@ def processar_telegram(s, est, geo, osm, todos):
         c = m.get("chat") or {}
         cid, de = str(c.get("id")), (m.get("from") or {})
         texto = (m.get("text") or m.get("caption") or "").strip()
-        if c.get("type") in ("group", "supergroup"):
+        if c.get("type") not in ("private", None):
             if m.get("migrate_to_chat_id") and cid == str(TG.get("grupo")):
                 TG["grupo"] = m["migrate_to_chat_id"]
             elif str(de.get("id")) == str(chat) and re.match(r"/(start|radar)\b", texto) and cid != str(TG.get("grupo")):
@@ -1314,11 +1320,14 @@ def boas_vindas_grupo(cand, est, excluir=()):
             txt.append(f"{bola} {a['pontos']} pts · {preco} · PK {a.get('min_pk', '?')} min · "
                        f"{esc(a['titulo'][:55])}\n  {a['url']}")
         telegram("\n".join(txt), para="grupo")
-    promos, vistas = [], set()
-    for p in est.get("promos", []):
-        if p["residencia"] not in vistas:
-            vistas.add(p["residencia"])
-            promos.append(f"🎁 <b>{esc(p['residencia'])}</b>: “{esc(p['texto'][:160])}”\n  {p['url']}")
+    promos, melhor = [], {}
+    for p in est.get("promos", []):                  # uma por residência: a mais explicada
+        if PROMO_LIXO.search(p["texto"]) or (OUTRAS_CIDADES.search(p["texto"]) and "krak" not in p["texto"].lower()):
+            continue
+        if len(p["texto"]) > len(melhor.get(p["residencia"], {}).get("texto", "")):
+            melhor[p["residencia"]] = p
+    for p in melhor.values():
+        promos.append(f"🎁 <b>{esc(p['residencia'])}</b>: “{esc(p['texto'][:160])}”\n  {p['url']}")
     if promos:
         telegram("<b>Promoções atuais nas residências</b>\n" + "\n".join(promos[:6]), para="grupo")
     TG["novo"] = False
