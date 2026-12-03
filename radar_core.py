@@ -126,12 +126,33 @@ def gravar_json(p, obj, compacto=False):
     os.replace(tmp, p)
 
 
+NAV = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+       "Accept-Language": "pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7", "Upgrade-Insecure-Requests": "1",
+       "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"', "sec-ch-ua-mobile": "?0",
+       "sec-ch-ua-platform": '"Windows"', "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate",
+       "Sec-Fetch-Site": "none", "Sec-Fetch-User": "?1"}
+CLIENTE = "requests"
+
+
 def sessao():
-    import requests
-    s = requests.Session()
-    s.headers.update({"User-Agent": UA, "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
-                      "Accept": "application/json, text/html;q=0.9, */*;q=0.8"})
-    return s
+    """O OLX bloqueia programas no acesso por API: uso o curl_cffi (imita o Chrome) se existir."""
+    global CLIENTE
+    try:
+        from curl_cffi import requests as cr
+        s = cr.Session(impersonate="chrome")
+        s.headers.update({"Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8"})
+        CLIENTE = "curl_cffi"
+        return s
+    except Exception:
+        import requests
+        s = requests.Session()
+        s.headers.update(NAV)
+        CLIENTE = "requests"
+        return s
+
+
+def _ok(r):
+    return r is not None and 200 <= r.status_code < 400
 
 
 def haversine(a, b):
@@ -143,6 +164,8 @@ def haversine(a, b):
 
 # ============================================================================ OLX
 def normalizar(o):
+    if "created_time" not in o:
+        return normalizar_pagina(o)
     par = {p["key"]: (p.get("value") or {}) for p in o.get("params", [])}
     v = lambda k, c="key": (par.get(k) or {}).get(c) if isinstance(par.get(k), dict) else None
     loc = o.get("location") or {}
@@ -163,6 +186,70 @@ def normalizar(o):
     }
 
 
+def normalizar_pagina(o):
+    """Anúncio tirado das páginas normais do OLX (window.__PRERENDERED_STATE__)."""
+    par = {p.get("key"): p for p in o.get("params", [])}
+    nv = lambda k: (par.get(k) or {}).get("normalizedValue")
+    loc = o.get("location") or {}
+    mp = o.get("map") or {}
+    u = o.get("user") or {}
+    fotos = [p if isinstance(p, str) else (p.get("link") or "") for p in o.get("photos", [])]
+    return {
+        "id": o["id"], "url": o["url"], "titulo": o.get("title", ""), "descricao": o.get("description", ""),
+        "categoria": (o.get("category") or {}).get("id"),
+        "preco": ((o.get("price") or {}).get("regularPrice") or {}).get("value"),
+        "czynsz": _int(nv("rent")), "pref": nv("preferences"), "tipo_quarto": nv("roomsize"),
+        "quartos_apto": nv("rooms"), "m2_apto": _int(nv("m")), "construcao": nv("builttype"), "mobilado": nv("furniture"),
+        "distrito": loc.get("districtName") or "",
+        "lat": mp.get("lat"), "lon": mp.get("lon"), "mapa_exato": bool(mp.get("show_detailed")),
+        "fotos": fotos, "conta_id": u.get("id"), "conta_nome": u.get("name", ""),
+        "conta_desde": (u.get("created") or "")[:10], "empresa": bool(o.get("isBusiness")),
+        "criado": (o.get("createdTime") or "")[:10], "estado": o.get("status", "active"),
+    }
+
+
+def estado_pagina(texto):
+    m = re.search(r'window\.__PRERENDERED_STATE__\s*=\s*("(?:[^"\\]|\\.)*")', texto)
+    return json.loads(json.loads(m.group(1))) if m else None
+
+
+PAGINAS = {
+    11: "https://www.olx.pl/nieruchomosci/stancje-pokoje/krakow/?search%5Border%5D=created_at%3Adesc",
+    15: ("https://www.olx.pl/nieruchomosci/mieszkania/wynajem/krakow/?search%5Bfilter_float_price%3Ato%5D=6200"
+         "&search%5Bfilter_enum_rooms%5D%5B0%5D=three&search%5Bfilter_enum_rooms%5D%5B1%5D=four"
+         "&search%5Border%5D=created_at%3Adesc"),
+}
+
+
+def varrer_paginas(s, categoria, max_paginas=25):
+    """Plano B: lê as páginas normais de resultados do OLX (as que um browser vê)."""
+    res, codigo = {}, None
+    for pagina in range(1, max_paginas + 1):
+        url = PAGINAS[categoria] + (f"&page={pagina}" if pagina > 1 else "")
+        try:
+            r = s.get(url, headers=NAV if CLIENTE == "requests" else None, timeout=30)
+            codigo = codigo or r.status_code
+            st = estado_pagina(r.text) if _ok(r) else None
+            ads = (((st or {}).get("listing") or {}).get("listing") or {}).get("ads") or []
+        except Exception as e:
+            log(f"Página {pagina} do OLX falhou: {e}")
+            codigo = codigo or -1
+            break
+        novos = 0
+        for o in ads:
+            try:
+                a = normalizar_pagina(o)
+                novos += a["id"] not in res
+                res[a["id"]] = a
+            except Exception:
+                pass
+        if not ads or novos == 0:
+            break
+        time.sleep(1.5)
+    log(f"OLX (páginas normais, categoria {categoria}): {len(res)} anúncios, código {codigo}.")
+    return res, codigo
+
+
 def _int(x):
     try:
         return int(str(x).replace(" ", ""))
@@ -180,7 +267,7 @@ def varrer(s, categoria, extra=None, max_ofertas=1000):
         try:
             r = s.get(API, params=p, timeout=30)
             codigo = codigo or r.status_code
-            if not r.ok or "json" not in r.headers.get("content-type", ""):
+            if not _ok(r) or "json" not in r.headers.get("content-type", ""):
                 log(f"OLX respondeu {r.status_code} (categoria {categoria}, offset {offset}).")
                 break
             dados = r.json().get("data", [])
@@ -198,6 +285,9 @@ def varrer(s, categoria, extra=None, max_ofertas=1000):
                 pass
         offset += 50
         time.sleep(1.2)
+    if not res:
+        log(f"API do OLX recusada (código {codigo}, cliente {CLIENTE}); vou ler as páginas normais.")
+        return varrer_paginas(s, categoria)
     return res, codigo
 
 
@@ -372,7 +462,7 @@ def geocodificar(s, cache, rua):
             r = s.get(NOMINATIM, params={"q": f"{v}, Kraków, Polska", "format": "json", "limit": 1},
                       headers={"User-Agent": UA_OSM}, timeout=20)
             time.sleep(1.1)  # política do Nominatim: 1 pedido/segundo
-            j = r.json() if r.ok else []
+            j = r.json() if _ok(r) else []
         except Exception:
             j = []
         if j:
@@ -420,7 +510,7 @@ def carregar_osm(s):
         for tentativa in range(2):
             try:
                 r = s.post(url, data={"data": q}, headers={"User-Agent": UA_OSM}, timeout=180)
-                if r.ok:
+                if _ok(r):
                     els = r.json()["elements"]
                     pts = []
                     for e in els:
@@ -622,12 +712,12 @@ def telegram(texto, foto=None, silencioso=False):
         if foto:
             r = requests.post(base + "sendPhoto", data={"chat_id": chat, "photo": foto, "caption": texto[:1024],
                                                         "parse_mode": "HTML", "disable_notification": silencioso}, timeout=30)
-            if r.ok:
+            if _ok(r):
                 return True
         r = requests.post(base + "sendMessage", data={"chat_id": chat, "text": texto[:4000], "parse_mode": "HTML",
                                                       "disable_web_page_preview": True,
                                                       "disable_notification": silencioso}, timeout=30)
-        return r.ok
+        return _ok(r)
     except Exception as e:
         log(f"Telegram falhou: {e}")
         return False
@@ -684,7 +774,7 @@ def promocoes(s, est):
     for nome, url in RESIDENCIAS.items():
         try:
             r = s.get(url, timeout=25)
-            if not r.ok:
+            if not _ok(r):
                 continue
             txt = re.sub(r"(?is)<(script|style).*?</\1>", " ", r.text)
             txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", txt)))
@@ -720,7 +810,7 @@ def processar_telegram(s, est, geo, osm, todos):
     try:
         r = s.get(f"https://api.telegram.org/bot{tok}/getUpdates",
                   params={"offset": est.get("tg_offset", 0), "timeout": 0}, timeout=30)
-        updates = r.json().get("result", []) if r.ok else []
+        updates = r.json().get("result", []) if _ok(r) else []
     except Exception as e:
         log(f"Telegram getUpdates falhou: {e}")
         return []
