@@ -315,7 +315,7 @@ def mapa_colunas(ws):
         return next((c for k, c in cab.items() if k.startswith(prefixo.lower())), padrao)
     return {"n": 1, "nome": col("Nome", 2), "tipo": col("Tipo", 3), "morada": col("Morada", 4),
             "dist": col("Distância", 5), "tempo": col("Tempo", 6), "desc": col("Descrição", 7), "link": col("Anúncio", 8),
-            "maps": col("Ver trajeto", 9), "quartos": col("Quartos", None), "ver": col("Verificado", 10), "passe": col("Precisa de passe", 17),
+            "maps": col("Ver trajeto", 9), "quartos": col("Quartos (", None), "disp": col("Quartos disp", None), "ver": col("Verificado", 10), "passe": col("Precisa de passe", 17),
             "desp": col("Despesas", 18), "contr": col("Contrato", 19), "meses": col("Meses", 20),
             "imin": col("Preço mín. (zł)", 38), "imax": col("Preço máx. (zł)", 39), "ienc": col("Encargos fixos (zł", 40),
             "icau": col("Caução (zł)", 41), "itax": col("Taxa inicial (zł)", 42)}
@@ -443,7 +443,7 @@ def valores_casa(a, estado=None, cor=None):
          "contr": ((f"Aceita: “{a['curto']}”" if a.get("curto") else "") +
                    (f" ⚠ {a['longo']}" if a.get("longo") else "")) or "Não indica – pedir 1/03 a 30/06",
          "meses": 12 if a.get("longo") and "12" in a["longo"] else None,
-         "imax": None, "itax": 0, "quartos": a.get("quartos_txt")}
+         "imax": None, "itax": 0, "quartos": a.get("quartos_txt"), "disp": a.get("disponiveis")}
     if a.get("categoria") == 15:
         v.update(imin=a.get("total"), ienc=0)
     else:
@@ -475,6 +475,25 @@ def pintar_linha(ws, r, ncol, cor):
             f = copy.copy(cell.font)
             cell.font = Font(name=f.name or "Arial", size=f.size, bold=f.bold, italic=f.italic,
                              underline=f.underline, color="FFFFFF")
+    marcar_disp(ws, r)
+
+
+def marcar_disp(ws, r):
+    """Caixa 'Quartos disponíveis' a verde #00B050 quando dá para 2 ou mais pessoas."""
+    from openpyxl.styles import PatternFill, Font, Alignment
+    c = next((c for c in range(1, ws.max_column + 1)
+              if str(ws.cell(5, c).value or "").lower().startswith("quartos disp")), None)
+    if not c:
+        return
+    cell = ws.cell(r, c)
+    cell.alignment = Alignment(horizontal="center", vertical="center")
+    try:
+        n = int(cell.value)
+    except (TypeError, ValueError):
+        return
+    if n >= 2:
+        cell.fill = PatternFill("solid", fgColor="FF" + VERDE_DISP)
+        cell.font = Font(name="Arial", bold=True, color="FFFFFF")
 
 
 def alargar_intervalos(ws, fim):
@@ -554,6 +573,7 @@ def escrever_radar(radar, ofertas, dec, cache, principal):
                 continue
             ws.cell(r, C[k]).value = v
         escrever_links(ws, r, C, a)
+        marcar_disp(ws, r)
         loja = f"{a.get('loja_nome') or 'loja'} – {a['loja_m']} m" if a.get("loja_m") is not None else ""
         d = dec.get(str(a["id"])) or {}
         extra = [PALETA.get(cor, "") + (" (tua)" if d.get("manual") else ""), a.get("pontos"), a.get("min_pk"),
@@ -680,6 +700,8 @@ def resumo_pt(a):
 
 FOLHA_SAIRAM = "Casas que saíram"
 COL_QUARTOS = "Quartos (oferecidos de total)"
+COL_DISP = "Quartos disponíveis"
+VERDE_DISP = "00B050"
 VAZIAS_MIN = 5            # linhas "(adiciona aqui uma casa)" que ficam sempre no fim da tabela
 
 
@@ -732,6 +754,9 @@ def molde_vazio(ws, C, ncol):
             C2 = mapa_colunas(w2)
             if C.get("quartos") and not C2.get("quartos"):
                 inserir_coluna(w2, C2["ver"], COL_QUARTOS)
+                C2 = mapa_colunas(w2)
+            if C.get("disp") and not C2.get("disp"):
+                inserir_coluna(w2, C2["ver"], COL_DISP, largura=12)
             if w2.max_column < ncol:
                 continue
             for r in range(6, w2.max_row + 1):
@@ -884,6 +909,11 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset())
         C = mapa_colunas(ws)
         mudou = True
         log("Coluna 'Quartos' acrescentada ao Orçamento.")
+    if not C.get("disp"):                                # nº de quartos livres na mesma casa (para irem 2 ou 3)
+        inserir_coluna(ws, C["ver"], COL_DISP, largura=12)
+        C = mapa_colunas(ws)
+        mudou = True
+        log("Coluna 'Quartos disponíveis' acrescentada ao Orçamento.")
     ncol = ws.max_column
     tema = cores_tema(wb)
     if "Radar OLX" in wb.sheetnames:                     # folha da primeira versão do radar
@@ -929,6 +959,12 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset())
                 cq = ws.cell(r, C["quartos"])
                 if qt and cq.value != qt and (not cq.value or (dec.get(kq) or {}).get("criada_pelo_radar")):
                     cq.value = qt
+                    mudou = True
+                nd = (cache.get(kq) or {}).get("disponiveis")
+                cd = ws.cell(r, C["disp"])
+                if nd and cd.value != nd and (cd.value in (None, "") or (dec.get(kq) or {}).get("criada_pelo_radar")):
+                    cd.value = nd
+                    marcar_disp(ws, r)
                     mudou = True
             else:
                 k = id_por_slug.get(sl)
@@ -1026,6 +1062,7 @@ def atualizar_principal(caminho, dec, cache, ofertas, tab, ids_cand=frozenset())
                     continue
                 ws.cell(r, C[k]).value = v
             escrever_links(ws, r, C, a)
+            marcar_disp(ws, r)
             if sl:
                 existentes[sl] = r
             d["linha_principal"], d["criada_pelo_radar"] = r, True
@@ -1067,9 +1104,9 @@ def main():
     cache = ler(F_CACHE, {})
     try:                                          # cor automática para dados antigos sem cor
         import radar_core
+        radar_core.calcular_disponiveis(radar.get("candidatos", []))
         for a in radar.get("candidatos", []) + radar.get("manuais", []):
-            if not a.get("cor"):
-                a["cor"] = radar_core.classificar(a)
+            a["cor"] = radar_core.classificar(a)          # regras atuais (ex.: verde ≤ 20 min)
     except Exception as e:
         log(f"Classificação local falhou: {e}")
     for a in radar.get("candidatos", []) + radar.get("manuais", []):
