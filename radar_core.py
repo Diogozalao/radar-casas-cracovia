@@ -334,7 +334,8 @@ RX = {
               r"grzejnik\w* elektryczn|ogrzewanie (?:wg|według|wedlug) zużycia|ogrzewanie dodatkowo|kozą|piec węglow"),
     "kamienica": R(r"kamienic|tenement"),
     "media_variaveis": R(r"(?:media|opłaty|rachunki)[^.\n]{0,25}(?:wg|według|wedlug|zależ\w* od) zużycia|plus media|\+ media\b"),
-    "pessoas": R(r"(\d)\s*(?:osob\w*|osób|lokator\w*|współlokator\w*)\s*(?:w mieszkaniu|mieszka)"),
+    "pessoas": R(r"(\d)\s*(?:osob\w*|osób|lokator\w*|współlokator\w*)\s*(?:w mieszkaniu|mieszka)|"
+                 r"(\d)[- ]?osobow\w*\s+mieszkani"),
     "quartos_texto": R(r"(\d)[- ]?pokojow"),
     "duas_wc": R(r"(?:2|dwie) łazienk|dwie toalety|2 toalety|dodatkowe wc|osobne wc|osobna toaleta"),
     "passagem": R(r"(?<!nie)przechodni"),
@@ -480,7 +481,7 @@ def analisar(a):
         aquecimento=("bom" if RX["quente"].search(tl) else "risco" if RX["frio"].search(tl) else
                      "prédio antigo" if RX["kamienica"].search(tl) or a.get("construcao") == "kamienica" else "não diz"),
         media_variaveis=bool(RX["media_variaveis"].search(tl)) and not incl,
-        pessoas=_int(pess.group(1)) if pess else None,
+        pessoas=_int(pess.group(1) or pess.group(2)) if pess else None,
         quartos_casa=_int(qtxt.group(1)) if qtxt else None,
         duas_wc=bool(RX["duas_wc"].search(tl)),
         passagem=bool(RX["passagem"].search(tl)),
@@ -499,7 +500,8 @@ RUA_RX = re.compile(
 RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+\s){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
 NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Politechnika", "Rynek", "Centrum", "AGH", "UEK", "UJ",
            "Galeria", "Dworzec", "Park", "Tramwaj", "Kampus", "Plac", "Rondo", "Mieszkanie", "Wynajmę", "Bez", "Pokoje",
-           "Duży", "Mały", "Jasny", "Tanio", "Komfortowy", "Przytulny", "Do", "Od", "Na", "Dla", "Studio", "Room"}
+           "Duży", "Mały", "Jasny", "Tanio", "Komfortowy", "Przytulny", "Do", "Od", "Na", "Dla", "Studio", "Room",
+           "Al", "Ul", "Os", "Pl", "Aleja", "Ulica", "Osiedle", "Plac"}
 
 
 def extrair_rua(titulo, texto):
@@ -510,7 +512,7 @@ def extrair_rua(titulo, texto):
                 return f"{nome} {m.group(2)}"
         for m in RUA_RX.finditer(fonte):
             nome = re.split(r"\.\s", m.group(1))[0].strip(" .-")
-            if nome and nome.split()[0] not in NAO_RUA:
+            if nome and nome.split()[0] not in NAO_RUA and len(nome.split()[0]) >= 3:
                 return (nome + (" " + m.group(2) if m.group(2) else "")).strip()
     return None
 
@@ -526,6 +528,16 @@ def variantes_rua(rua):
 
 
 # ============================================================================ mapas
+def longe_do_mapa(c, a, limite=2500):
+    """A rua encontrada fica a mais de 2,5 km do ponto que o próprio OLX mostra no mapa? Então a rua foi mal lida."""
+    if not a.get("lat") or not a.get("lon"):
+        return False
+    try:
+        return haversine(tuple(c), (a["lat"], a["lon"])) > limite
+    except Exception:
+        return False
+
+
 def geocodificar(s, cache, rua):
     if not rua:
         return None
@@ -907,7 +919,11 @@ def mensagem(a, titulo="🏠 Quarto novo"):
         viz.append(f"🛒 {esc(a.get('loja_nome') or 'loja')} {a['loja_m']} m")
     if viz:
         linhas.append(" · ".join(viz))
+    if a.get("quartos_txt"):
+        linhas.append(f"🚪 quartos: {esc(a['quartos_txt'])}")
     linhas.append(f"🛏 cama: {a['cama']} · 🍳 cozinha: {a['cozinha']} · 🔥 {a['aquecimento']}")
+    if a.get("kaucja"):
+        linhas.append(f"🔐 caução: {a['kaucja']} zł ≈ {EUR(a['kaucja'])} €")
     if a.get("curto"):
         linhas.append(f"📄 aceita poucos meses: “{esc(a['curto'])}”")
     if a["alertas"]:
@@ -1214,6 +1230,8 @@ def executar():
             coord, a["local_exato"] = [a["lat"], a["lon"]], True
         else:
             coord = old.get("coord") if old.get("rua") == a["rua"] and old.get("local_exato") else None
+            if coord and longe_do_mapa(coord, a):
+                coord = None
             a["local_exato"] = bool(coord and old.get("local_exato"))
         a["coord"] = coord
         a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
@@ -1230,6 +1248,9 @@ def executar():
         if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 14 * 60)):
             novos_geo += a["rua"] not in geo
             c = geocodificar(s, geo, a["rua"])
+            if c and longe_do_mapa(c, a):
+                log(f"Morada '{a['rua']}' não bate certo com o mapa do OLX ({a['titulo'][:40]}) – uso o mapa do OLX.")
+                c = None
             if c:
                 a["coord"], a["local_exato"] = c, True
         if a["coord"] is None and a.get("lat"):
