@@ -31,7 +31,8 @@ CRITERIOS = {
     "cambio": 4.40,               # zł por 1 €
     "max_eur": 350,               # total/mês com despesas (máximo absoluto)
     "ideal_eur": (275, 325),      # intervalo ideal
-    "min_a_pe_ideal": 25,         # minutos a pé até à PK e até ao Rynek
+    "min_a_pe_ideal": 20,         # minutos a pé até à PK e até ao Rynek (verde)
+    "min_a_pe_azul": 25,          # azul: até 25 min
     "min_a_pe_aceitavel": 35,     # acima disto só entra se houver elétrico perto e ≤ 50 min
     "min_a_pe_max": 50,
     "tram_perto_m": 450,          # paragem de elétrico "perto"
@@ -311,7 +312,11 @@ RX = {
                r"do (?:końca )?czerwca|do 30\.06|na 4 mies|na pół roku|elastyczn|do negocjacji|do uzgodnienia|"
                r"miesięczn\w* wypowiedz|1-dno miesi|minimum (?:1|2|3|4) mies|short[- ]term|min\.? 1 mies"),
     "longo": R(r"(?:umow\w*|contract)[^.\n]{0,40}(?:12 mies|na rok|roczn|31\.0[89]|30\.09|do końca września|12-month|"
-               r"na (?:[6-9]|1[0-2])(?:\s*-\s*\d{1,2})? mies)"),
+               r"na (?:[6-9]|1[0-2])(?:\s*-\s*\d{1,2})? mies)|"
+               r"min(?:imum|imaln\w*|\.)?\s*(?:okres\w*\s*)?(?:najmu\s*|wynajmu\s*)?(?:[6-9]|1[0-2])\s*mies|"
+               r"minimum (?:pół roku|rok)|na minimum rok|(?:tylko|wyłącznie|jedynie) (?:na )?długotermin|"
+               r"long[- ]term only|minimum (?:6|12) months|od (?:października|września|1\.10|01\.10)"),
+    "prefere_longo": R(r"długoterminow|na dłużej|na dłuższy okres|long[- ]term"),
     "marco": R(r"od marca|od 1\.03|od 01\.03|od 1 marca|from march|od 1 lutego|od lutego"),
     "reservado": R(r"rezerwacj|zarezerwowan|wynajęty|wynajety|nieaktualn"),
     "taxa": R(r"prowizj\w*[^.\n]{0,20}\d|opłat\w* (?:pośrednicz|dla agencji|agencyjn)|agency fee"),
@@ -470,6 +475,7 @@ def analisar(a):
         total=total, total_base=base, media=media, incl=incl,
         kaucja=numero(kau.group(1)) if kau else None,
         curto=g("curto"), longo=g("longo"), marco=bool(RX["marco"].search(t)),
+        prefere_longo=bool(RX["prefere_longo"].search(t)),
         reservado=bool(RX["reservado"].search(a["titulo"])),
         taxa_agencia=bool(RX["taxa"].search(t)) and not RX["sem_taxa"].search(t),
         suspeito=g("suspeito"),
@@ -735,6 +741,8 @@ def avaliar(a, ofertas_todas):
         pts += 3
     if a.get("longo"):
         al.append(f"contrato longo ('{a['longo'][:35]}')"); pts -= 15
+    elif a.get("prefere_longo") and not a.get("curto"):
+        al.append("prefere contrato longo – pergunta se aceita março–junho"); pts -= 8
     # fachada
     if a.get("suspeito"):
         al.append(f"⚠ pede contacto/pagamento fora do OLX ('{a['suspeito']}')"); pts -= 40
@@ -770,6 +778,35 @@ CORES = {"99FF33": "💚 verde – excelente", "8DB4E2": "💙 azul – muito in
 ALERTAS_FORTES = ("fora do OLX", "fotos iguais", "mesmo texto", "quarto de passagem")
 
 
+def _rua_base(r):
+    return re.sub(r"\s+\d+[a-zA-Z]?$", "", (r or "").strip()).lower()
+
+
+def calcular_disponiveis(cand):
+    """Quantos quartos podes alugar na MESMA casa (para ires com amigos):
+    apartamento inteiro = nº de quartos; vários anúncios do mesmo senhorio na mesma rua = provavelmente a mesma casa."""
+    grupos = {}
+    for a in cand:
+        cama_partilhada = a.get("tipo_quarto") == "two" or re.search(r"miejsce w pokoju|dwuosobow|2-osobow|"
+                                                                      r"dquosobow", (a.get("titulo") or "").lower())
+        if a.get("categoria") != 15 and a.get("conta_nome") and a.get("rua") and not cama_partilhada:
+            grupos.setdefault((a["conta_nome"].strip().lower(), _rua_base(a["rua"])), []).append(a)
+    for a in cand:
+        a["mesma_casa"] = []
+        if a.get("categoria") == 15:
+            tit = (a.get("titulo") or "").lower()
+            so_um_quarto = re.match(r"\W*(?:\w+\s){0,2}pok[oó]j\b", tit) and not re.search(
+                r"\d\s*pokoje|\d-?pokojow|pokoi\b|\bm[2-5]\b|całe mieszkanie|cale mieszkanie", tit)
+            a["disponiveis"] = None if so_um_quarto else (a.get("n_quartos") or None)   # anúncio de 1 quarto mal arrumado
+            continue
+        g = grupos.get(((a.get("conta_nome") or "").strip().lower(), _rua_base(a.get("rua")))) or [a]
+        if a not in g:
+            g = [a]
+        a["mesma_casa"] = [b["id"] for b in g if b["id"] != a["id"]]
+        a["disponiveis"] = max(a.get("quartos_oferecidos") or 1, len(g))
+    return cand
+
+
 def classificar(a):
     """Cor automática do radar (as tuas cores). Verdes e azuis passam para o teu Orçamento."""
     C = CRITERIOS
@@ -791,7 +828,8 @@ def classificar(a):
     if not (fraco or partilhado or grupo) and pts >= 85 and a.get("local_exato") and pior is not None \
             and pior <= C["min_a_pe_ideal"] and eur <= C["ideal_eur"][1]:
         return "99FF33"
-    if not (fraco or partilhado) and pts >= 75 and (a.get("local_exato") or pts >= 85):
+    if not (fraco or partilhado) and pts >= 75 and (a.get("local_exato") or pts >= 85) and \
+            (pior is None or not a.get("local_exato") or pior <= C["min_a_pe_azul"]):
         return "8DB4E2"
     if pts >= 55:
         return "D9D9D9"
@@ -924,8 +962,20 @@ def mensagem(a, titulo="🏠 Quarto novo"):
     linhas.append(f"🛏 cama: {a['cama']} · 🍳 cozinha: {a['cozinha']} · 🔥 {a['aquecimento']}")
     if a.get("kaucja"):
         linhas.append(f"🔐 caução: {a['kaucja']} zł ≈ {EUR(a['kaucja'])} €")
+    if a.get("disponiveis") and a["disponiveis"] >= 2:
+        if a.get("categoria") == 15:
+            linhas.append(f"👥 <b>{a['disponiveis']} quartos livres</b> (casa inteira) – dá para ti e para o Gabriel")
+        elif a.get("mesma_casa"):
+            linhas.append(f"👥 <b>{a['disponiveis']} quartos livres</b> do mesmo senhorio nesta rua "
+                          "(provavelmente a mesma casa – confirma)")
+        else:
+            linhas.append(f"👥 <b>{a['disponiveis']} quartos livres</b> neste anúncio")
     if a.get("curto"):
-        linhas.append(f"📄 aceita poucos meses: “{esc(a['curto'])}”")
+        linhas.append(f"📄 contrato: aceita poucos meses – “{esc(a['curto'])}”")
+    elif a.get("longo"):
+        linhas.append(f"📄 contrato: LONGO – “{esc(a['longo'][:60])}”")
+    else:
+        linhas.append("📄 contrato: o anúncio não diz a duração – pergunta se aceita 1 março – 30 junho (4 meses)")
     if a["alertas"]:
         linhas.append("⚠️ " + esc("; ".join(a["alertas"][:3])))
     if a.get("url"):
@@ -1083,7 +1133,7 @@ def processar_telegram(s, est, geo, osm, todos):
     if novos:
         campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "total",
                   "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "loja_m", "loja_nome", "cama",
-                  "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa", "quartos_txt", "curto", "longo", "marco", "empresa",
+                  "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa", "quartos_txt", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa",
                   "conta_nome", "conta_desde", "criado", "primeira_vez", "pontos", "alertas", "fortes", "fotos",
                   "tipo_quarto", "fonte", "cor")
         est["manuais"] = ([{c: a.get(c) for c in campos} for a in novos] + manuais)[:200]
@@ -1268,6 +1318,7 @@ def executar():
             a.update(arredores(osm, a["coord"]))
 
     cand = [a for a in pre if passa_filtros(a)]
+    calcular_disponiveis(cand)
     manuais = processar_telegram(s, est, geo, osm, todos)
     # fotos (só as novas)
     falta = [a for a in cand if a.get("hashes") is None]
@@ -1329,7 +1380,7 @@ def executar():
               "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "tram_nome", "bus_m", "loja_m",
               "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
               "quartos_txt", "quartos_oferecidos", "quartos_total",
-              "n_quartos", "curto", "longo", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
+              "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
               "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor")
     cand.sort(key=lambda a: -a["pontos"])
     if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
