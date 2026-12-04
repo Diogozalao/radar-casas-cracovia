@@ -626,7 +626,7 @@
    ],
    "cor": "99FF33",
    "cozinha": "equipada",
-   "criado": "2026-08-18",
+   "criado": "2026-07-09",
    "curto": "",
    "czynsz": null,
    "distrito": "Krowodrza",
@@ -643,10 +643,10 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/3ay8xmy59le31-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/414b5rpionmc1-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1092070576,
+   "id": 1084476471,
    "kaucja": null,
    "local_exato": true,
    "loja_m": 52,
@@ -671,12 +671,12 @@
    "reservado": false,
    "rua": "Józefitów",
    "tipo_quarto": "one",
-   "titulo": "Pokój jednoosobowy Mieszkanie z balkonem Plac Inwalidów Królewska AGH UKEN UJ",
+   "titulo": "Pokój jednoosobowy z balkonem Mieszkanie z balkonem Plac Inwalidów Królewska AGH UKEN UJ WSZiB",
    "total": 1190,
    "total_base": "renda + despesas",
    "tram_m": 181,
    "tram_nome": "Plac Inwalidów 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-mieszkanie-z-balkonem-plac-inwalidow-krolewska-agh-uken-uj-CID3-ID1bUdry.html"
+   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-z-balkonem-mieszkanie-z-balkonem-plac-inwalidow-krolewska-agh-uken-uj-wszib-CID3-ID1bolRZ.html"
   },
   {
    "alertas": [],
@@ -760,140 +760,6 @@
    ],
    "cor": "99FF33",
    "cozinha": "equipada",
-   "criado": "2026-08-26",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Krowodrza",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (259 €) – confirma a qualidade",
-    "a pé: PK 23 min, Rynek 20 min",
-    "elétrico a 181 m",
-    "abc a 52 m",
-    "cozinha equipada",
-    "quarto fecha à chave",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/uam0qrzxp9r53-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1094112884,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 52,
-   "loja_nome": "abc",
-   "lojas_500m": 25,
-   "longo": "",
-   "m_pk": 1730,
-   "marco": false,
-   "media": 450,
-   "min_pk": 23,
-   "min_rynek": 20,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 90,
-   "preco": 690,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Józefitów",
-   "tipo_quarto": "one",
-   "titulo": "Pokój 1os. balkon w mieszkaniu Krowodrza Plac Inwalidów Centrum Królewska Lea AGH UKEN UJ",
-   "total": 1140,
-   "total_base": "renda + despesas",
-   "tram_m": 181,
-   "tram_nome": "Plac Inwalidów 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-1os-balkon-w-mieszkaniu-krowodrza-plac-inwalidow-centrum-krolewska-lea-agh-uken-uj-CID3-ID1c2MK0.html"
-  },
-  {
-   "alertas": [],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 137,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0699463,
-    19.9234121
-   ],
-   "cor": "99FF33",
-   "cozinha": "equipada",
-   "criado": "2026-07-09",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Krowodrza",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (270 €) – confirma a qualidade",
-    "a pé: PK 23 min, Rynek 20 min",
-    "elétrico a 181 m",
-    "abc a 52 m",
-    "cozinha equipada",
-    "quarto fecha à chave",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/414b5rpionmc1-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1084476471,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 52,
-   "loja_nome": "abc",
-   "lojas_500m": 25,
-   "longo": "",
-   "m_pk": 1730,
-   "marco": false,
-   "media": 400,
-   "min_pk": 23,
-   "min_rynek": 20,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 90,
-   "preco": 790,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Józefitów",
-   "tipo_quarto": "one",
-   "titulo": "Pokój jednoosobowy z balkonem Mieszkanie z balkonem Plac Inwalidów Królewska AGH UKEN UJ WSZiB",
-   "total": 1190,
-   "total_base": "renda + despesas",
-   "tram_m": 181,
-   "tram_nome": "Plac Inwalidów 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-z-balkonem-mieszkanie-z-balkonem-plac-inwalidow-krolewska-agh-uken-uj-wszib-CID3-ID1bolRZ.html"
-  },
-  {
-   "alertas": [],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 137,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0699463,
-    19.9234121
-   ],
-   "cor": "99FF33",
-   "cozinha": "equipada",
    "criado": "2026-07-09",
    "curto": "",
    "czynsz": null,
@@ -945,6 +811,140 @@
    "tram_m": 181,
    "tram_nome": "Plac Inwalidów 02",
    "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-z-balkonem-krowodrza-plac-inwalidow-krolewska-agh-uken-uj-CID3-ID1bokNZ.html"
+  },
+  {
+   "alertas": [],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 137,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0699463,
+    19.9234121
+   ],
+   "cor": "99FF33",
+   "cozinha": "equipada",
+   "criado": "2026-08-18",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Krowodrza",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (270 €) – confirma a qualidade",
+    "a pé: PK 23 min, Rynek 20 min",
+    "elétrico a 181 m",
+    "abc a 52 m",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/3ay8xmy59le31-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1092070576,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 52,
+   "loja_nome": "abc",
+   "lojas_500m": 25,
+   "longo": "",
+   "m_pk": 1730,
+   "marco": false,
+   "media": 400,
+   "min_pk": 23,
+   "min_rynek": 20,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 90,
+   "preco": 790,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Józefitów",
+   "tipo_quarto": "one",
+   "titulo": "Pokój jednoosobowy Mieszkanie z balkonem Plac Inwalidów Królewska AGH UKEN UJ",
+   "total": 1190,
+   "total_base": "renda + despesas",
+   "tram_m": 181,
+   "tram_nome": "Plac Inwalidów 02",
+   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-mieszkanie-z-balkonem-plac-inwalidow-krolewska-agh-uken-uj-CID3-ID1bUdry.html"
+  },
+  {
+   "alertas": [],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 137,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0699463,
+    19.9234121
+   ],
+   "cor": "99FF33",
+   "cozinha": "equipada",
+   "criado": "2026-08-26",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Krowodrza",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (259 €) – confirma a qualidade",
+    "a pé: PK 23 min, Rynek 20 min",
+    "elétrico a 181 m",
+    "abc a 52 m",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/uam0qrzxp9r53-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1094112884,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 52,
+   "loja_nome": "abc",
+   "lojas_500m": 25,
+   "longo": "",
+   "m_pk": 1730,
+   "marco": false,
+   "media": 450,
+   "min_pk": 23,
+   "min_rynek": 20,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 90,
+   "preco": 690,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Józefitów",
+   "tipo_quarto": "one",
+   "titulo": "Pokój 1os. balkon w mieszkaniu Krowodrza Plac Inwalidów Centrum Królewska Lea AGH UKEN UJ",
+   "total": 1140,
+   "total_base": "renda + despesas",
+   "tram_m": 181,
+   "tram_nome": "Plac Inwalidów 02",
+   "url": "https://www.olx.pl/d/oferta/pokoj-1os-balkon-w-mieszkaniu-krowodrza-plac-inwalidow-centrum-krolewska-lea-agh-uken-uj-CID3-ID1c2MK0.html"
   },
   {
    "alertas": [],
@@ -1640,7 +1640,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/xyicjt48z7ke3-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/xyicjt48z7ke3-PL/image;s=2000x1500"
    ],
    "hist_preco": [],
    "id": 1112461912,
@@ -1809,73 +1809,6 @@
   },
   {
    "alertas": [
-    "despesas não indicadas (estimei 300 zł)",
-    "prédio antigo (kamienica): pergunta pelo aquecimento"
-   ],
-   "aquecimento": "prédio antigo",
-   "base": true,
-   "bus_m": 259,
-   "cama": "não diz",
-   "categoria": 11,
-   "conta_desde": "2025-08-11",
-   "conta_nome": "adds.soestate",
-   "coord": [
-    50.0636324,
-    19.9279003
-   ],
-   "cor": "8DB4E2",
-   "cozinha": "não diz",
-   "criado": "2026-08-19",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Stare Miasto",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (284 €)",
-    "a pé: PK 25 min, Rynek 11 min",
-    "elétrico a 337 m",
-    "supermercado a 13 m",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/lzzkmtqoh9ib1-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1092477361,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 13,
-   "loja_nome": "",
-   "lojas_500m": 22,
-   "longo": "",
-   "m_pk": 1892,
-   "marco": false,
-   "media": null,
-   "min_pk": 25,
-   "min_rynek": 11,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 82,
-   "preco": 950,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Dolnych Młynów",
-   "tipo_quarto": "one",
-   "titulo": "mały pokój do wynajęcia / studio / magazyn",
-   "total": 1250,
-   "total_base": "despesas estimadas em 300 zł",
-   "tram_m": 337,
-   "tram_nome": "Teatr Bagatela 03",
-   "url": "https://www.olx.pl/d/oferta/maly-pokoj-do-wynajecia-studio-magazyn-CID3-ID1bWWgB.html"
-  },
-  {
-   "alertas": [
     "localização aproximada (só o bairro) – confirma a rua",
     "despesas pagas pelo consumo (sobem no inverno)"
    ],
@@ -1940,6 +1873,73 @@
    "tram_m": 153,
    "tram_nome": "Plac Wszystkich Świętych 01",
    "url": "https://www.olx.pl/d/oferta/duzy-pokoj-do-wynajecia-w-centrum-ul-plac-matejki-dworzec-glowny-CID3-ID1dyaab.html"
+  },
+  {
+   "alertas": [
+    "despesas não indicadas (estimei 300 zł)",
+    "prédio antigo (kamienica): pergunta pelo aquecimento"
+   ],
+   "aquecimento": "prédio antigo",
+   "base": true,
+   "bus_m": 259,
+   "cama": "não diz",
+   "categoria": 11,
+   "conta_desde": "2025-08-11",
+   "conta_nome": "adds.soestate",
+   "coord": [
+    50.0636324,
+    19.9279003
+   ],
+   "cor": "8DB4E2",
+   "cozinha": "não diz",
+   "criado": "2026-08-19",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Stare Miasto",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (284 €)",
+    "a pé: PK 25 min, Rynek 11 min",
+    "elétrico a 337 m",
+    "supermercado a 13 m",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/lzzkmtqoh9ib1-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1092477361,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 13,
+   "loja_nome": "",
+   "lojas_500m": 22,
+   "longo": "",
+   "m_pk": 1892,
+   "marco": false,
+   "media": null,
+   "min_pk": 25,
+   "min_rynek": 11,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 82,
+   "preco": 950,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Dolnych Młynów",
+   "tipo_quarto": "one",
+   "titulo": "mały pokój do wynajęcia / studio / magazyn",
+   "total": 1250,
+   "total_base": "despesas estimadas em 300 zł",
+   "tram_m": 337,
+   "tram_nome": "Teatr Bagatela 03",
+   "url": "https://www.olx.pl/d/oferta/maly-pokoj-do-wynajecia-studio-magazyn-CID3-ID1bWWgB.html"
   },
   {
    "alertas": [
@@ -2013,7 +2013,7 @@
    "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "despesas pagas pelo consumo (sobem no inverno)",
-    "⚠ conta criada há 25 dias"
+    "⚠ conta criada há 26 dias"
    ],
    "aquecimento": "não diz",
    "base": true,
@@ -2116,7 +2116,7 @@
     "aceita poucos meses ('do uzgodnienia')"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/rrys0bb4wnqg2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/rrys0bb4wnqg2-PL/image;s=1195x896"
    ],
    "hist_preco": [],
    "id": 1113841199,
@@ -2386,7 +2386,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/uo827vb25oxo2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/uo827vb25oxo2-PL/image;s=1536x1024"
    ],
    "hist_preco": [],
    "id": 1094440163,
@@ -2716,7 +2716,7 @@
     "máquina de lavar"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/09b9jnk1wcde1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/09b9jnk1wcde1-PL/image;s=1280x960"
    ],
    "hist_preco": [],
    "id": 1112819988,
@@ -2951,6 +2951,72 @@
   },
   {
    "alertas": [
+    "contrato longo ('umowa na 12 mies')"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 79,
+   "cama": "larga",
+   "categoria": 11,
+   "conta_desde": "2020-04-27",
+   "conta_nome": "Aleksandra",
+   "coord": [
+    50.0724833,
+    19.9305959
+   ],
+   "cor": "808080",
+   "cozinha": "tem cozinha",
+   "criado": "2026-11-03",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Stare Miasto",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (293 €)",
+    "a pé: PK 14 min, Rynek 21 min",
+    "elétrico a 421 m",
+    "PSS Społem Zgoda a 45 m",
+    "cama larga"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/iqs5mo4ixlt6-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1109626071,
+   "kaucja": 1750,
+   "local_exato": true,
+   "loja_m": 45,
+   "loja_nome": "PSS Społem Zgoda",
+   "lojas_500m": 38,
+   "longo": "umowa na 12 mies",
+   "m_pk": 1082,
+   "marco": false,
+   "media": 300,
+   "min_pk": 14,
+   "min_rynek": 21,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 77,
+   "preco": 990,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Słowackiego 34",
+   "tipo_quarto": "one",
+   "titulo": "Nowy Kleparz | Pokój blisko AGH i centrum | Słowackiego 34 | Bez prowizji",
+   "total": 1290,
+   "total_base": "o anúncio diz",
+   "tram_m": 421,
+   "tram_nome": "Nowy Kleparz 02",
+   "url": "https://www.olx.pl/d/oferta/nowy-kleparz-pokoj-blisko-agh-i-centrum-slowackiego-34-bez-prowizji-CID3-ID1d5SqH.html"
+  },
+  {
+   "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "prédio antigo (kamienica): pergunta pelo aquecimento",
     "despesas pagas pelo consumo (sobem no inverno)"
@@ -3017,72 +3083,6 @@
    "tram_m": 180,
    "tram_nome": "Jubilat 01",
    "url": "https://www.olx.pl/d/oferta/centrum-krakowa-duzy-pokoj-do-wynajecia-CID3-ID1bXvTK.html"
-  },
-  {
-   "alertas": [
-    "contrato longo ('umowa na 12 mies')"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 79,
-   "cama": "larga",
-   "categoria": 11,
-   "conta_desde": "2020-04-27",
-   "conta_nome": "Aleksandra",
-   "coord": [
-    50.0724833,
-    19.9305959
-   ],
-   "cor": "808080",
-   "cozinha": "tem cozinha",
-   "criado": "2026-11-03",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Stare Miasto",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (293 €)",
-    "a pé: PK 14 min, Rynek 21 min",
-    "elétrico a 421 m",
-    "PSS Społem Zgoda a 45 m",
-    "cama larga"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/iqs5mo4ixlt6-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1109626071,
-   "kaucja": 1750,
-   "local_exato": true,
-   "loja_m": 45,
-   "loja_nome": "PSS Społem Zgoda",
-   "lojas_500m": 38,
-   "longo": "umowa na 12 mies",
-   "m_pk": 1082,
-   "marco": false,
-   "media": 300,
-   "min_pk": 14,
-   "min_rynek": 21,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 77,
-   "preco": 990,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Słowackiego 34",
-   "tipo_quarto": "one",
-   "titulo": "Nowy Kleparz | Pokój blisko AGH i centrum | Słowackiego 34 | Bez prowizji",
-   "total": 1290,
-   "total_base": "o anúncio diz",
-   "tram_m": 421,
-   "tram_nome": "Nowy Kleparz 02",
-   "url": "https://www.olx.pl/d/oferta/nowy-kleparz-pokoj-blisko-agh-i-centrum-slowackiego-34-bez-prowizji-CID3-ID1d5SqH.html"
   },
   {
    "alertas": [
@@ -3216,6 +3216,71 @@
   },
   {
    "alertas": [
+    "as fotos deste anúncio aparecem noutra conta (1098447406 (Aleksandra)) – este parece o original, mas confirma por videochamada"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 79,
+   "cama": "não diz",
+   "categoria": 11,
+   "conta_desde": "2020-02-12",
+   "conta_nome": "Anna",
+   "coord": [
+    50.0724833,
+    19.9305959
+   ],
+   "cor": "8DB4E2",
+   "cozinha": "tem cozinha",
+   "criado": "2026-11-26",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Stare Miasto",
+   "empresa": false,
+   "fonte": null,
+   "fortes": [
+    "barato (252 €) – confirma a qualidade",
+    "a pé: PK 14 min, Rynek 21 min",
+    "elétrico a 421 m",
+    "PSS Społem Zgoda a 45 m"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/l63w3r61lkcc1-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1114867577,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 45,
+   "loja_nome": "PSS Społem Zgoda",
+   "lojas_500m": 38,
+   "longo": "",
+   "m_pk": 1082,
+   "marco": false,
+   "media": 300,
+   "min_pk": 14,
+   "min_rynek": 21,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 76,
+   "preco": 810,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Juliusza Słowackiego 34",
+   "tipo_quarto": "one",
+   "titulo": "Pokój jednoosobowy | Nowy Kleparz | Blisko AGH i centrum | Radio Kraków | Plac Inwalidów | Park Krakowski",
+   "total": 1110,
+   "total_base": "o anúncio diz",
+   "tram_m": 421,
+   "tram_nome": "Nowy Kleparz 02",
+   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-nowy-kleparz-blisko-agh-i-centrum-radio-krakow-plac-inwalidow-park-krakowski-CID3-ID1drRZ7.html"
+  },
+  {
+   "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "localização aproximada (só o bairro) – confirma a rua",
     "⚠ poucas fotos"
@@ -3280,71 +3345,6 @@
    "tram_m": 153,
    "tram_nome": "Plac Wszystkich Świętych 01",
    "url": "https://www.olx.pl/d/oferta/20-m2-pokoj-w-nowej-hucie-w-krakowie-na-osiedlu-centrum-c8-wynajme-CID3-ID1dx8Qz.html"
-  },
-  {
-   "alertas": [
-    "as fotos deste anúncio aparecem noutra conta (1098447406 (Aleksandra)) – este parece o original, mas confirma por videochamada"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 79,
-   "cama": "não diz",
-   "categoria": 11,
-   "conta_desde": "2020-02-12",
-   "conta_nome": "Anna",
-   "coord": [
-    50.0724833,
-    19.9305959
-   ],
-   "cor": "8DB4E2",
-   "cozinha": "tem cozinha",
-   "criado": "2026-11-26",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Stare Miasto",
-   "empresa": false,
-   "fonte": null,
-   "fortes": [
-    "barato (252 €) – confirma a qualidade",
-    "a pé: PK 14 min, Rynek 21 min",
-    "elétrico a 421 m",
-    "PSS Społem Zgoda a 45 m"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/l63w3r61lkcc1-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1114867577,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 45,
-   "loja_nome": "PSS Społem Zgoda",
-   "lojas_500m": 38,
-   "longo": "",
-   "m_pk": 1082,
-   "marco": false,
-   "media": 300,
-   "min_pk": 14,
-   "min_rynek": 21,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 76,
-   "preco": 810,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Juliusza Słowackiego 34",
-   "tipo_quarto": "one",
-   "titulo": "Pokój jednoosobowy | Nowy Kleparz | Blisko AGH i centrum | Radio Kraków | Plac Inwalidów | Park Krakowski",
-   "total": 1110,
-   "total_base": "o anúncio diz",
-   "tram_m": 421,
-   "tram_nome": "Nowy Kleparz 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-nowy-kleparz-blisko-agh-i-centrum-radio-krakow-plac-inwalidow-park-krakowski-CID3-ID1drRZ7.html"
   },
   {
    "alertas": [
@@ -3759,8 +3759,8 @@
    "conta_desde": "2012-02-28",
    "conta_nome": "jacek",
    "coord": [
-    50.0648555,
-    19.9383884
+    50.064854,
+    19.938389
    ],
    "cor": "D9D9D9",
    "cozinha": "tem cozinha",
@@ -3774,16 +3774,16 @@
     "barato (261 €) – confirma a qualidade",
     "a pé: PK 14 min, Rynek 5 min",
     "elétrico a 154 m",
-    "Żabka a 48 m"
+    "Żabka a 49 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/4ix3soy2aog1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/4ix3soy2aog1-PL/image;s=1126x2000"
    ],
    "hist_preco": [],
    "id": 1096534396,
    "kaucja": null,
    "local_exato": false,
-   "loja_m": 48,
+   "loja_m": 49,
    "loja_nome": "Żabka",
    "lojas_500m": 58,
    "longo": "",
@@ -3841,7 +3841,7 @@
     "Zdrowo a 58 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/mqubbezoxjr33-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/mqubbezoxjr33-PL/image;s=1024x768"
    ],
    "hist_preco": [],
    "id": 1105275447,
@@ -4337,139 +4337,6 @@
    "alertas": [],
    "aquecimento": "não diz",
    "base": true,
-   "bus_m": 183,
-   "cama": "larga",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0831522,
-    19.9392911
-   ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-07-21",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Prądnik Czerwony",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (270 €) – confirma a qualidade",
-    "elétrico a 290 m",
-    "supermercado a 120 m",
-    "cama larga",
-    "cozinha equipada",
-    "quarto fecha à chave",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/3yadmk3id0t42-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1086595221,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 120,
-   "loja_nome": "",
-   "lojas_500m": 11,
-   "longo": "",
-   "m_pk": 2125,
-   "marco": false,
-   "media": 500,
-   "min_pk": 28,
-   "min_rynek": 37,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 70,
-   "preco": 690,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Narutowicza",
-   "tipo_quarto": "one",
-   "titulo": "Pokój jednoosobowy z balkonem Narutowicza Prądnik Serenada Al. 29 Listopada UKEN UR Quattro Parking",
-   "total": 1190,
-   "total_base": "renda + despesas",
-   "tram_m": 290,
-   "tram_nome": "Szpital Narutowicza 01",
-   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-z-balkonem-narutowicza-pradnik-serenada-al-29-listopada-uken-ur-quattro-parking-CID3-ID1bxf3n.html"
-  },
-  {
-   "alertas": [],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 55,
-   "cama": "não diz",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0715015,
-    19.9829626
-   ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-10-19",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Prądnik Czerwony",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (293 €)",
-    "elétrico a 50 m",
-    "supermercado a 138 m",
-    "cozinha equipada",
-    "quarto fecha à chave",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/524kbt8dvpt42-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1105866495,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 138,
-   "loja_nome": "",
-   "lojas_500m": 15,
-   "longo": "",
-   "m_pk": 3754,
-   "marco": false,
-   "media": 500,
-   "min_pk": 49,
-   "min_rynek": 50,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 70,
-   "preco": 790,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Meissnera",
-   "tipo_quarto": "one",
-   "titulo": "Pokój jednoosobowy obok tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
-   "total": 1290,
-   "total_base": "renda + despesas",
-   "tram_m": 50,
-   "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-obok-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cQ6on.html"
-  },
-  {
-   "alertas": [],
-   "aquecimento": "não diz",
-   "base": true,
    "bus_m": 55,
    "cama": "cama",
    "categoria": 11,
@@ -4603,6 +4470,73 @@
    "alertas": [],
    "aquecimento": "não diz",
    "base": true,
+   "bus_m": 183,
+   "cama": "larga",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0831522,
+    19.9392911
+   ],
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-07-21",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Prądnik Czerwony",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (270 €) – confirma a qualidade",
+    "elétrico a 290 m",
+    "supermercado a 120 m",
+    "cama larga",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/3yadmk3id0t42-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1086595221,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 120,
+   "loja_nome": "",
+   "lojas_500m": 11,
+   "longo": "",
+   "m_pk": 2125,
+   "marco": false,
+   "media": 500,
+   "min_pk": 28,
+   "min_rynek": 37,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 70,
+   "preco": 690,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Narutowicza",
+   "tipo_quarto": "one",
+   "titulo": "Pokój jednoosobowy z balkonem Narutowicza Prądnik Serenada Al. 29 Listopada UKEN UR Quattro Parking",
+   "total": 1190,
+   "total_base": "renda + despesas",
+   "tram_m": 290,
+   "tram_nome": "Szpital Narutowicza 01",
+   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-z-balkonem-narutowicza-pradnik-serenada-al-29-listopada-uken-ur-quattro-parking-CID3-ID1bxf3n.html"
+  },
+  {
+   "alertas": [],
+   "aquecimento": "não diz",
+   "base": true,
    "bus_m": 55,
    "cama": "cama",
    "categoria": 11,
@@ -4664,6 +4598,72 @@
    "tram_m": 50,
    "tram_nome": "TAURON Arena Kraków Wieczysta ",
    "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cQbql.html"
+  },
+  {
+   "alertas": [],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 55,
+   "cama": "não diz",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0715015,
+    19.9829626
+   ],
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-10-19",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Prądnik Czerwony",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (293 €)",
+    "elétrico a 50 m",
+    "supermercado a 138 m",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/524kbt8dvpt42-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1105866495,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 138,
+   "loja_nome": "",
+   "lojas_500m": 15,
+   "longo": "",
+   "m_pk": 3754,
+   "marco": false,
+   "media": 500,
+   "min_pk": 49,
+   "min_rynek": 50,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 70,
+   "preco": 790,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Meissnera",
+   "tipo_quarto": "one",
+   "titulo": "Pokój jednoosobowy obok tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
+   "total": 1290,
+   "total_base": "renda + despesas",
+   "tram_m": 50,
+   "tram_nome": "TAURON Arena Kraków Wieczysta ",
+   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-obok-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cQ6on.html"
   },
   {
    "alertas": [
@@ -4893,7 +4893,7 @@
     "bom aquecimento/isolamento"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ooa6bylixnbn3-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ooa6bylixnbn3-PL/image;s=1448x1086"
    ],
    "hist_preco": [],
    "id": 1115231511,
@@ -4927,6 +4927,74 @@
    "tram_m": 63,
    "tram_nome": "Gałczyńskiego 01",
    "url": "https://www.olx.pl/d/oferta/krakow-ul-2-pulku-lotniczego-3-pokojowe-mieszkanie-z-balkonem-CID3-ID1dtoF1.html"
+  },
+  {
+   "alertas": [
+    "contrato longo ('Umowa do 30.09')"
+   ],
+   "aquecimento": "bom",
+   "base": true,
+   "bus_m": 240,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2019-03-07",
+   "conta_nome": "Piotr",
+   "coord": [
+    50.0655953,
+    19.963784
+   ],
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-08-10",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Grzegórzki",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (270 €) – confirma a qualidade",
+    "elétrico a 280 m",
+    "Żabka a 70 m",
+    "cozinha equipada",
+    "bom aquecimento/isolamento",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/2q9pzhm0gl3w-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1090311160,
+   "kaucja": 1290,
+   "local_exato": true,
+   "loja_m": 70,
+   "loja_nome": "Żabka",
+   "lojas_500m": 11,
+   "longo": "Umowa do 30.09",
+   "m_pk": 2069,
+   "marco": false,
+   "media": 400,
+   "min_pk": 27,
+   "min_rynek": 28,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 68,
+   "preco": 790,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Mogilska 23",
+   "tipo_quarto": "one",
+   "titulo": "Pokój 1-osobowy | panorama Krakowa | 5 min do ronda mogilskiego | tramwaje pod ręką | 10 min do uek | bez prowizji | Mogilska 23",
+   "total": 1190,
+   "total_base": "renda + despesas",
+   "tram_m": 280,
+   "tram_nome": "Rondo Mogilskie 02",
+   "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-panorama-krakowa-5-min-do-ronda-mogilskiego-tramwaje-pod-reka-10-min-do-uek-bez-prowizji-mogilska-23-CID3-ID1bMPJS.html"
   },
   {
    "alertas": [],
@@ -5062,74 +5130,6 @@
   },
   {
    "alertas": [
-    "contrato longo ('Umowa do 30.09')"
-   ],
-   "aquecimento": "bom",
-   "base": true,
-   "bus_m": 240,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2019-03-07",
-   "conta_nome": "Piotr",
-   "coord": [
-    50.0655953,
-    19.963784
-   ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-08-10",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Grzegórzki",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (270 €) – confirma a qualidade",
-    "elétrico a 280 m",
-    "Żabka a 70 m",
-    "cozinha equipada",
-    "bom aquecimento/isolamento",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/2q9pzhm0gl3w-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1090311160,
-   "kaucja": 1290,
-   "local_exato": true,
-   "loja_m": 70,
-   "loja_nome": "Żabka",
-   "lojas_500m": 11,
-   "longo": "Umowa do 30.09",
-   "m_pk": 2069,
-   "marco": false,
-   "media": 400,
-   "min_pk": 27,
-   "min_rynek": 28,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 68,
-   "preco": 790,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Mogilska 23",
-   "tipo_quarto": "one",
-   "titulo": "Pokój 1-osobowy | panorama Krakowa | 5 min do ronda mogilskiego | tramwaje pod ręką | 10 min do uek | bez prowizji | Mogilska 23",
-   "total": 1190,
-   "total_base": "renda + despesas",
-   "tram_m": 280,
-   "tram_nome": "Rondo Mogilskie 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-panorama-krakowa-5-min-do-ronda-mogilskiego-tramwaje-pod-reka-10-min-do-uek-bez-prowizji-mogilska-23-CID3-ID1bMPJS.html"
-  },
-  {
-   "alertas": [
     "contrato longo ('umowa na 12 mies')"
    ],
    "aquecimento": "não diz",
@@ -5195,7 +5195,7 @@
   {
    "alertas": [
     "as fotos deste anúncio aparecem noutra conta (1094440163 (Konstancja Biewald)) – este parece o original, mas confirma por videochamada",
-    "⚠ conta criada há 9 dias",
+    "⚠ conta criada há 10 dias",
     "apartamento inteiro: precisas de 3 pessoas"
    ],
    "aquecimento": "não diz",
@@ -5225,7 +5225,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/u2x15qvmztfp1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/u2x15qvmztfp1-PL/image;s=1620x1080"
    ],
    "hist_preco": [],
    "id": 1114450683,
@@ -5557,7 +5557,7 @@
     "aceita poucos meses ('do końca czerwca')"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/g9w7mwmym36f2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/g9w7mwmym36f2-PL/image;s=2000x1500"
    ],
    "hist_preco": [],
    "id": 1114444777,
@@ -5622,7 +5622,7 @@
     "bom aquecimento/isolamento"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/m21vpk764631-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/m21vpk764631-PL/image;s=1280x960"
    ],
    "hist_preco": [],
    "id": 1112743184,
@@ -5736,8 +5736,8 @@
    "conta_desde": "2014-05-23",
    "conta_nome": "Otodom",
    "coord": [
-    50.0889303,
-    19.9266152
+    50.088932,
+    19.926615
    ],
    "cor": "808080",
    "cozinha": "tem cozinha",
@@ -5750,18 +5750,18 @@
    "fortes": [
     "barato (241 €) – confirma a qualidade",
     "elétrico a 301 m",
-    "Lewiatan a 26 m",
+    "Lewiatan a 25 m",
     "cama larga",
     "bom aquecimento/isolamento"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/pok4o8x3nros-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/pok4o8x3nros-PL/image;s=1280x720"
    ],
    "hist_preco": [],
    "id": 1113698088,
    "kaucja": 2500,
    "local_exato": true,
-   "loja_m": 26,
+   "loja_m": 25,
    "loja_nome": "Lewiatan",
    "lojas_500m": 13,
    "longo": "",
@@ -5823,7 +5823,7 @@
     "Carrefour Express a 55 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/nsyzwmkzqt7n-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/nsyzwmkzqt7n-PL/image;s=1536x1024"
    ],
    "hist_preco": [],
    "id": 1113594735,
@@ -6159,7 +6159,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/msyyqekq0ait1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/msyyqekq0ait1-PL/image;s=1728x819"
    ],
    "hist_preco": [],
    "id": 1114105976,
@@ -6223,7 +6223,7 @@
     "supermercado a 54 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/wrk7k3t38emn-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/wrk7k3t38emn-PL/image;s=2048x1365"
    ],
    "hist_preco": [],
    "id": 1105101245,
@@ -6465,7 +6465,7 @@
     "despesas não indicadas (estimei 300 zł)",
     "localização aproximada (só o bairro) – confirma a rua",
     "despesas pagas pelo consumo (sobem no inverno)",
-    "⚠ conta criada há 18 dias"
+    "⚠ conta criada há 19 dias"
    ],
    "aquecimento": "bom",
    "base": true,
@@ -6562,7 +6562,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1rner6zng0zg2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1rner6zng0zg2-PL/image;s=2048x1365"
    ],
    "hist_preco": [],
    "id": 1098867025,
@@ -6596,72 +6596,6 @@
    "tram_m": 190,
    "tram_nome": "Dąbie 01",
    "url": "https://www.olx.pl/d/oferta/3-niezalezne-pok-grzegorzki-ul-widok-po-remoncie-balkon-CID3-ID1cmJwH.html"
-  },
-  {
-   "alertas": [
-    "despesas não indicadas (estimei 300 zł)",
-    "localização aproximada (só o bairro) – confirma a rua"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 29,
-   "cama": "não diz",
-   "categoria": 11,
-   "conta_desde": "2024-09-14",
-   "conta_nome": "Liza",
-   "coord": [
-    50.08325,
-    19.96924
-   ],
-   "cor": "D9D9D9",
-   "cozinha": "tem cozinha",
-   "criado": "2026-10-28",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Prądnik Czerwony",
-   "empresa": false,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (307 €)",
-    "elétrico a 199 m",
-    "Nasz Sklep a 48 m",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9tu883xz1qvr2-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1108217744,
-   "kaucja": null,
-   "local_exato": false,
-   "loja_m": 48,
-   "loja_nome": "Nasz Sklep",
-   "lojas_500m": 9,
-   "longo": "",
-   "m_pk": 3079,
-   "marco": false,
-   "media": null,
-   "min_pk": 40,
-   "min_rynek": 53,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 61,
-   "preco": 1050,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": 3,
-   "quartos_oferecidos": 1,
-   "quartos_total": 2,
-   "quartos_txt": "1 de 2 (ou 1 de 3 se não houver sala)",
-   "reservado": false,
-   "rua": null,
-   "tipo_quarto": "one",
-   "titulo": "Pokój do wynajęcia Kraków",
-   "total": 1350,
-   "total_base": "despesas estimadas em 300 zł",
-   "tram_m": 199,
-   "tram_nome": "Rondo Polsad 01",
-   "url": "https://www.olx.pl/d/oferta/pokoj-do-wynajecia-krakow-CID3-ID1cZY3K.html"
   },
   {
    "alertas": [
@@ -7002,6 +6936,72 @@
   },
   {
    "alertas": [
+    "despesas não indicadas (estimei 300 zł)",
+    "localização aproximada (só o bairro) – confirma a rua"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 29,
+   "cama": "não diz",
+   "categoria": 11,
+   "conta_desde": "2024-09-14",
+   "conta_nome": "Liza",
+   "coord": [
+    50.08325,
+    19.96924
+   ],
+   "cor": "D9D9D9",
+   "cozinha": "tem cozinha",
+   "criado": "2026-10-28",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Prądnik Czerwony",
+   "empresa": false,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (307 €)",
+    "elétrico a 199 m",
+    "Nasz Sklep a 48 m",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9tu883xz1qvr2-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1108217744,
+   "kaucja": null,
+   "local_exato": false,
+   "loja_m": 48,
+   "loja_nome": "Nasz Sklep",
+   "lojas_500m": 9,
+   "longo": "",
+   "m_pk": 3079,
+   "marco": false,
+   "media": null,
+   "min_pk": 40,
+   "min_rynek": 53,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 61,
+   "preco": 1050,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": 3,
+   "quartos_oferecidos": 1,
+   "quartos_total": 2,
+   "quartos_txt": "1 de 2 (ou 1 de 3 se não houver sala)",
+   "reservado": false,
+   "rua": null,
+   "tipo_quarto": "one",
+   "titulo": "Pokój do wynajęcia Kraków",
+   "total": 1350,
+   "total_base": "despesas estimadas em 300 zł",
+   "tram_m": 199,
+   "tram_nome": "Rondo Polsad 01",
+   "url": "https://www.olx.pl/d/oferta/pokoj-do-wynajecia-krakow-CID3-ID1cZY3K.html"
+  },
+  {
+   "alertas": [
     "localização aproximada (só o bairro) – confirma a rua"
    ],
    "aquecimento": "não diz",
@@ -7167,7 +7167,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/b7q4h5qoa9t1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/b7q4h5qoa9t1-PL/image;s=768x1020"
    ],
    "hist_preco": [],
    "id": 1116396887,
@@ -7433,7 +7433,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/010nul22akpc-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/010nul22akpc-PL/image;s=4000x1800"
    ],
    "hist_preco": [],
    "id": 1097972554,
@@ -7674,7 +7674,7 @@
    "alertas": [
     "localização aproximada (só o bairro) – confirma a rua",
     "despesas pagas pelo consumo (sobem no inverno)",
-    "⚠ conta criada há 3 dias"
+    "⚠ conta criada há 4 dias"
    ],
    "aquecimento": "bom",
    "base": true,
@@ -7739,69 +7739,6 @@
    "tram_m": 63,
    "tram_nome": "Gałczyńskiego 01",
    "url": "https://www.olx.pl/d/oferta/wynajme-pokoj-krakow-czyzyny-os-2-pulku-lotniczego-bezposrednio-od-wlasciciela-CID3-ID1dwWYe.html"
-  },
-  {
-   "alertas": [
-    "contrato longo ('umowa na 12 mies')"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 138,
-   "cama": "larga",
-   "categoria": 11,
-   "conta_desde": "2020-04-27",
-   "conta_nome": "Aleksandra",
-   "coord": [
-    50.0787289,
-    19.95179
-   ],
-   "cor": "808080",
-   "cozinha": "não diz",
-   "criado": "2026-09-21",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Prądnik Czerwony",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "Easy Auchan a 113 m",
-    "cama larga"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/v9ix74yk0ptk2-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1099835909,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 113,
-   "loja_nome": "Easy Auchan",
-   "lojas_500m": 8,
-   "longo": "umowa na 12 mies",
-   "m_pk": 1312,
-   "marco": false,
-   "media": 300,
-   "min_pk": 16,
-   "min_rynek": 32,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 57,
-   "preco": 1170,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": 5,
-   "quartos_oferecidos": 1,
-   "quartos_total": 4,
-   "quartos_txt": "1 de 4 (ou 1 de 5 se não houver sala)",
-   "reservado": false,
-   "rua": "Aleja 29",
-   "tipo_quarto": "one",
-   "titulo": "Fertnera | 10 min do Uniwersytetu Rolniczego | al. 29 Listopada | BEZ PROWIZJI",
-   "total": 1470,
-   "total_base": "o anúncio diz",
-   "tram_m": 643,
-   "tram_nome": "Cmentarz Rakowicki 01",
-   "url": "https://www.olx.pl/d/oferta/fertnera-10-min-do-uniwersytetu-rolniczego-al-29-listopada-bez-prowizji-CID3-ID1cqNyR.html"
   },
   {
    "alertas": [
@@ -7870,6 +7807,69 @@
    "tram_m": 180,
    "tram_nome": "Jubilat 01",
    "url": "https://www.olx.pl/d/oferta/centrum-krakowa-maly-pokoj-do-wynajecia-CID3-ID1cYj0x.html"
+  },
+  {
+   "alertas": [
+    "contrato longo ('umowa na 12 mies')"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 138,
+   "cama": "larga",
+   "categoria": 11,
+   "conta_desde": "2020-04-27",
+   "conta_nome": "Aleksandra",
+   "coord": [
+    50.0787289,
+    19.95179
+   ],
+   "cor": "808080",
+   "cozinha": "não diz",
+   "criado": "2026-09-21",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Prądnik Czerwony",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "Easy Auchan a 113 m",
+    "cama larga"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/v9ix74yk0ptk2-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1099835909,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 113,
+   "loja_nome": "Easy Auchan",
+   "lojas_500m": 8,
+   "longo": "umowa na 12 mies",
+   "m_pk": 1312,
+   "marco": false,
+   "media": 300,
+   "min_pk": 16,
+   "min_rynek": 32,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 57,
+   "preco": 1170,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": 5,
+   "quartos_oferecidos": 1,
+   "quartos_total": 4,
+   "quartos_txt": "1 de 4 (ou 1 de 5 se não houver sala)",
+   "reservado": false,
+   "rua": "Aleja 29",
+   "tipo_quarto": "one",
+   "titulo": "Fertnera | 10 min do Uniwersytetu Rolniczego | al. 29 Listopada | BEZ PROWIZJI",
+   "total": 1470,
+   "total_base": "o anúncio diz",
+   "tram_m": 643,
+   "tram_nome": "Cmentarz Rakowicki 01",
+   "url": "https://www.olx.pl/d/oferta/fertnera-10-min-do-uniwersytetu-rolniczego-al-29-listopada-bez-prowizji-CID3-ID1cqNyR.html"
   },
   {
    "alertas": [],
@@ -8273,8 +8273,8 @@
    "conta_desde": "2014-05-23",
    "conta_nome": "Szczepan Makówka",
    "coord": [
-    50.05938901,
-    19.98016119
+    50.059387,
+    19.980162
    ],
    "cor": "808080",
    "cozinha": "tem cozinha",
@@ -8290,7 +8290,7 @@
     "cama larga"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/dx9fk81w2deu-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/dx9fk81w2deu-PL/image;s=1024x768"
    ],
    "hist_preco": [],
    "id": 1115217773,
@@ -8688,7 +8688,7 @@
     "aceita poucos meses ('do uzgodnienia')"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ubomuu8crmny2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ubomuu8crmny2-PL/image;s=2048x1365"
    ],
    "hist_preco": [],
    "id": 1106472443,
@@ -8736,8 +8736,8 @@
    "conta_desde": "2026-08-21",
    "conta_nome": "Wiktor Dębski",
    "coord": [
-    50.09829265,
-    19.95998479
+    50.098293,
+    19.959986
    ],
    "cor": "D9D9D9",
    "cozinha": "equipada",
@@ -8755,7 +8755,7 @@
     "máquina de lavar"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/3g3qf12oym3e3-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/3g3qf12oym3e3-PL/image;s=2000x1500"
    ],
    "hist_preco": [],
    "id": 1110110474,
@@ -8923,7 +8923,7 @@
    "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "localização aproximada (só o bairro) – confirma a rua",
-    "⚠ conta criada há 69 dias"
+    "⚠ conta criada há 70 dias"
    ],
    "aquecimento": "não diz",
    "base": true,
@@ -9060,71 +9060,6 @@
   },
   {
    "alertas": [
-    "contrato longo ('umowa na 12 mies')"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 236,
-   "cama": "larga",
-   "categoria": 11,
-   "conta_desde": "2020-04-27",
-   "conta_nome": "Aleksandra",
-   "coord": [
-    50.0698585,
-    19.9763676
-   ],
-   "cor": "808080",
-   "cozinha": "não diz",
-   "criado": "2026-09-30",
-   "curto": "",
-   "czynsz": null,
-   "distrito": "Grzegórzki",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (316 €)",
-    "elétrico a 252 m",
-    "Żabka a 36 m",
-    "cama larga"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9owfr59fl4421-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1101614172,
-   "kaucja": null,
-   "local_exato": true,
-   "loja_m": 36,
-   "loja_nome": "Żabka",
-   "lojas_500m": 12,
-   "longo": "umowa na 12 mies",
-   "m_pk": 3505,
-   "marco": false,
-   "media": 300,
-   "min_pk": 46,
-   "min_rynek": 47,
-   "n_quartos": null,
-   "pessoas": null,
-   "pontos": 53,
-   "preco": 1090,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "rua": "Ostatnia 2D",
-   "tipo_quarto": "one",
-   "titulo": "Przytulna jedynka blisko Tauron Areny | Rondo Mogilskie | Ostatnia 2D | Bez prowizji",
-   "total": 1390,
-   "total_base": "o anúncio diz",
-   "tram_m": 252,
-   "tram_nome": "Białucha 01",
-   "url": "https://www.olx.pl/d/oferta/przytulna-jedynka-blisko-tauron-areny-rondo-mogilskie-ostatnia-2d-bez-prowizji-CID3-ID1cygav.html"
-  },
-  {
-   "alertas": [
     "localização aproximada (só o bairro) – confirma a rua",
     "despesas pagas pelo consumo (sobem no inverno)",
     "contrato longo ('Umowa na 9-10 mies')"
@@ -9193,6 +9128,71 @@
    "tram_m": 63,
    "tram_nome": "Gałczyńskiego 01",
    "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-czyzyny-akf-pk-dobry-dojazd-do-centrum-bezplatny-parking-CID3-ID1dxYn7.html"
+  },
+  {
+   "alertas": [
+    "contrato longo ('umowa na 12 mies')"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 236,
+   "cama": "larga",
+   "categoria": 11,
+   "conta_desde": "2020-04-27",
+   "conta_nome": "Aleksandra",
+   "coord": [
+    50.0698585,
+    19.9763676
+   ],
+   "cor": "808080",
+   "cozinha": "não diz",
+   "criado": "2026-09-30",
+   "curto": "",
+   "czynsz": null,
+   "distrito": "Grzegórzki",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (316 €)",
+    "elétrico a 252 m",
+    "Żabka a 36 m",
+    "cama larga"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9owfr59fl4421-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1101614172,
+   "kaucja": null,
+   "local_exato": true,
+   "loja_m": 36,
+   "loja_nome": "Żabka",
+   "lojas_500m": 12,
+   "longo": "umowa na 12 mies",
+   "m_pk": 3505,
+   "marco": false,
+   "media": 300,
+   "min_pk": 46,
+   "min_rynek": 47,
+   "n_quartos": null,
+   "pessoas": null,
+   "pontos": 53,
+   "preco": 1090,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "rua": "Ostatnia 2D",
+   "tipo_quarto": "one",
+   "titulo": "Przytulna jedynka blisko Tauron Areny | Rondo Mogilskie | Ostatnia 2D | Bez prowizji",
+   "total": 1390,
+   "total_base": "o anúncio diz",
+   "tram_m": 252,
+   "tram_nome": "Białucha 01",
+   "url": "https://www.olx.pl/d/oferta/przytulna-jedynka-blisko-tauron-areny-rondo-mogilskie-ostatnia-2d-bez-prowizji-CID3-ID1cygav.html"
   },
   {
    "alertas": [
@@ -9272,8 +9272,8 @@
    "conta_desde": "2014-01-17",
    "conta_nome": "Janusz",
    "coord": [
-    50.08298058,
-    19.97308932
+    50.08298,
+    19.97309
    ],
    "cor": "808080",
    "cozinha": "tem cozinha",
@@ -9289,7 +9289,7 @@
     "bom aquecimento/isolamento"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/vjjd1za121qa2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/vjjd1za121qa2-PL/image;s=1766x1766"
    ],
    "hist_preco": [],
    "id": 1108467289,
@@ -9398,8 +9398,8 @@
    "conta_desde": "2025-09-16",
    "conta_nome": "Kameliowa",
    "coord": [
-    50.08851753,
-    19.97202225
+    50.088516,
+    19.972023
    ],
    "cor": "808080",
    "cozinha": "tem cozinha",
@@ -9416,7 +9416,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/6ixdfqk5dzkr1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/6ixdfqk5dzkr1-PL/image;s=750x1000"
    ],
    "hist_preco": [],
    "id": 1113835341,
@@ -9479,7 +9479,7 @@
     "Żabka a 129 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/5xsv5lkdlvwu-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/5xsv5lkdlvwu-PL/image;s=5712x4284"
    ],
    "hist_preco": [],
    "id": 1102947378,
@@ -9612,7 +9612,7 @@
     "Carrefour Express a 296 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/qbz2xb7cwbo91-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/qbz2xb7cwbo91-PL/image;s=1000x667"
    ],
    "hist_preco": [],
    "id": 1111742938,
@@ -9856,7 +9856,7 @@
    "conta_nome": "Albin Nowak",
    "coord": [
     50.046654,
-    19.9566907
+    19.95669
    ],
    "cor": "808080",
    "cozinha": "equipada",
@@ -9873,7 +9873,7 @@
     "máquina de lavar"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/m37dbe3je41u-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/m37dbe3je41u-PL/image;s=1280x960"
    ],
    "hist_preco": [],
    "id": 1105379842,
@@ -10009,7 +10009,7 @@
     "Carrefour Express a 296 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/7hus12ljj6pe3-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/7hus12ljj6pe3-PL/image;s=750x1000"
    ],
    "hist_preco": [],
    "id": 1092691398,
@@ -10080,7 +10080,7 @@
     "aceita poucos meses ('do końca czerwca')"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/rbmp9309vcxl-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/rbmp9309vcxl-PL/image;s=2048x1365"
    ],
    "hist_preco": [],
    "id": 1097649837,
@@ -10580,7 +10580,7 @@
   {
    "alertas": [
     "despesas não indicadas (estimei 300 zł)",
-    "⚠ conta criada há 72 dias"
+    "⚠ conta criada há 73 dias"
    ],
    "aquecimento": "não diz",
    "base": true,
@@ -10910,7 +10910,7 @@
   {
    "alertas": [
     "localização aproximada (só o bairro) – confirma a rua",
-    "⚠ conta criada há 5 dias",
+    "⚠ conta criada há 6 dias",
     "apartamento inteiro: precisas de 3 pessoas"
    ],
    "aquecimento": "não diz",
@@ -10939,7 +10939,7 @@
     "cozinha equipada"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1m2i2s3ldfgi2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1m2i2s3ldfgi2-PL/image;s=1000x750"
    ],
    "hist_preco": [],
    "id": 1115414462,
@@ -11003,7 +11003,7 @@
     "Nasz Sklep a 48 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1axf6ijv1ofi2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1axf6ijv1ofi2-PL/image;s=1536x2048"
    ],
    "hist_preco": [],
    "id": 1113773040,
@@ -11202,7 +11202,7 @@
     "bom aquecimento/isolamento"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/adp7mad5xpv51-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/adp7mad5xpv51-PL/image;s=4032x2268"
    ],
    "hist_preco": [],
    "id": 1109860540,
@@ -11669,7 +11669,7 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/8ses4stcabae2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/8ses4stcabae2-PL/image;s=900x600"
    ],
    "hist_preco": [],
    "id": 1115258729,
@@ -11736,7 +11736,7 @@
     "Natur House a 65 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ktyqxx81fqca1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ktyqxx81fqca1-PL/image;s=933x700"
    ],
    "hist_preco": [],
    "id": 1113060635,
@@ -11931,7 +11931,7 @@
     "máquina de lavar"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/oyw0w3rtqe2x2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/oyw0w3rtqe2x2-PL/image;s=1384x805"
    ],
    "hist_preco": [],
    "id": 1099119903,
@@ -12101,7 +12101,7 @@
     "despesas pagas pelo consumo (sobem no inverno)",
     "⚠ fotos iguais às de outra conta: 1113060635 (AleksandraB)",
     "⚠ o mesmo texto noutra conta: 1113060635 (AleksandraB)",
-    "⚠ conta criada há 24 dias",
+    "⚠ conta criada há 25 dias",
     "apartamento inteiro: precisas de 3 pessoas"
    ],
    "aquecimento": "não diz",
@@ -12129,7 +12129,7 @@
     "Natur House a 65 m"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/wo0iwws5yk453-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/wo0iwws5yk453-PL/image;s=933x700"
    ],
    "hist_preco": [],
    "id": 1110840996,
@@ -12187,7 +12187,7 @@
   "quarto_min_m2": 9,
   "tram_perto_m": 450
  },
- "gerado_em": "2026-12-03",
+ "gerado_em": "2026-12-04",
  "manuais": [],
  "promocoes": [
   {
