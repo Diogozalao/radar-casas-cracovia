@@ -156,6 +156,21 @@ def obter_dados():
         idade_h = (AGORA - dt.datetime.fromisoformat(nuvem["quando"])).total_seconds() / 3600
     except Exception:
         idade_h = 999
+    if idade_h > 2.4:                              # o GitHub às vezes salta pesquisas agendadas: o PC dá um empurrão
+        marca = os.path.join(LOCAL, "ultimo_empurrao.txt")
+        try:
+            ultimo = dt.datetime.fromisoformat(open(marca).read().strip())
+        except Exception:
+            ultimo = dt.datetime(2000, 1, 1)
+        if (AGORA - ultimo).total_seconds() > 2 * 3600:
+            try:
+                r = subprocess.run(["gh", "workflow", "run", "radar.yml"], cwd=PASTA, capture_output=True, text=True,
+                                   timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                open(marca, "w").write(AGORA.isoformat(timespec="minutes"))
+                log(f"A nuvem não pesquisa há {idade_h:.1f} h – pedi uma pesquisa nova ao GitHub"
+                    + ("." if r.returncode == 0 else f" (falhou: {(r.stderr or '')[-150:]})"))
+            except Exception as e:
+                log(f"Não consegui pedir pesquisa ao GitHub: {e}")
     pasta = "dados"
     if not nuvem.get("ok") or idade_h > 6:
         local = ler(os.path.join(LOCAL, "execucao.json"), {})

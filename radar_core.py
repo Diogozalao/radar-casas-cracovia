@@ -1436,12 +1436,43 @@ def executar():
             telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
                      silencioso=sil, para="grupo")
     est["tg_grupo"] = TG.get("grupo")
+    resumo_diario(est, cand, bons)
     est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
     est["ultima_execucao"] = AGORA_ISO
     gravar_json(F_ESTADO, est, compacto=True)
     execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos))
     gravar_json(F_EXEC, execucao)
     log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
+
+
+def resumo_diario(est, cand, bons):
+    """Uma vez por dia (primeira pesquisa depois das 19h): resumo no grupo, mesmo sem novidades."""
+    hoje = AGORA.strftime("%Y-%m-%d")
+    d = est.setdefault("dia", {})
+    if d.get("data") != hoje:
+        d.clear()
+        d.update(data=hoje, pesquisas=0, novos=[], bons=[])
+    d["pesquisas"] += 1
+    d["novos"] = sorted(set(d["novos"]) | {str(a["id"]) for a in cand if (a.get("primeira_vez") or "").startswith(hoje)})
+    d["bons"] = sorted(set(d["bons"]) | {str(a["id"]) for a in bons})
+    if AGORA.hour < 19 or est.get("resumo_enviado") == hoje:
+        return
+    from collections import Counter
+    cores = Counter(a.get("cor") for a in cand)
+    novos = [a for a in cand if str(a["id"]) in set(d["novos"])]
+    cn = Counter(a.get("cor") for a in novos)
+    juntos = sum(1 for a in cand if (a.get("disponiveis") or 0) >= 2 and a.get("cor") in ("99FF33", "8DB4E2"))
+    txt = (f"📊 <b>Resumo de hoje ({AGORA:%d/%m})</b>\n"
+           f"🔎 {d['pesquisas']} pesquisas no OLX\n"
+           f"🆕 {len(novos)} anúncios novos dentro do teu preço: "
+           f"💚 {cn.get('99FF33', 0)} · 💙 {cn.get('8DB4E2', 0)} · ⚪ {cn.get('D9D9D9', 0)} · ⚫ {cn.get('808080', 0)} · "
+           f"🔴 {cn.get('C00000', 0)}\n"
+           f"🏠 Agora no radar: 💚 {cores.get('99FF33', 0)} verdes · 💙 {cores.get('8DB4E2', 0)} azuis · "
+           f"👥 {juntos} verdes/azuis com 2+ quartos livres\n")
+    txt += ("✅ Hoje houve novidades boas – vê as mensagens acima." if d["bons"] else
+            "😴 Hoje não apareceu nenhum quarto novo verde ou azul. O radar continua a procurar.")
+    if telegram(txt, silencioso=True, para="grupo"):
+        est["resumo_enviado"] = hoje
 
 
 def boas_vindas_grupo(cand, est, excluir=()):
