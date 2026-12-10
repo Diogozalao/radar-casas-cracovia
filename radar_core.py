@@ -306,9 +306,11 @@ def limpar(t):
 NUM = r"(\d[\d\s]{1,5})\s*(?:zł|zl|pln)"
 R = lambda p: re.compile(p, re.I)
 RX = {
-    "total": R(r"(?:łącznie|razem|w sumie|całość|calosc|łączny koszt|wszystko|z mediami|all|total)\D{0,40}?" + NUM),
+    "total": R(r"(?:łącznie|razem|w sumie|całość|calosc|łączny koszt|wszystko|z mediami|\ball\b|\btotal)"
+               r"(?:(?!kaucj|deposit|depozyt|zwrotn)\D){0,40}?" + NUM),
     "total2": R(r"(\d[\d\s]{2,5})\s*(?:zł|zl|pln)?\s*(?:za\s+)?(?:\ball\b|całość|calosc|z mediami|ze wszystkim)"),
-    "media": R(r"(?:media|opłat[ay]? stał|oplaty|opłaty|czynsz administracyjny|rachunki|utilities|bills)\D{0,40}?" + NUM),
+    "media": R(r"(?:media|opłat[ay]? stał|oplaty|opłaty|czynsz administracyjny|rachunki|utilities|bills)"
+               r"(?:(?!kaucj|deposit|depozyt|zwrotn|czynsz najmu)\D){0,40}?" + NUM),
     "media2": R(r"\+\s*(\d{2,3})\s*(?:zł|zl|pln)?\s*(?:stał\w*\s+)?(?:media|mediów|opłat|oplat|za media|rachunk|utilities)"),
     "incl": R(r"całość|calosc|z mediami|wszystko w cenie|media w cenie|ze wszystkimi|all inclusive|\bALL\b|wliczone|niezależnie od zużycia|bills included"),
     "kaucja": R(r"(?:kaucj\w*|deposit)\D{0,40}?" + NUM),
@@ -353,6 +355,8 @@ RX = {
     "internet": R(r"internet|wi-?fi|światłowód|swiatlowod"),
     "festas": R(r"zakaz (?:organizowania )?imprez|bez imprez|nie wolno (?:robić |organizować )?imprez|imprezy (?:są )?zabronione|no parties"),
     "estudantes": R(r"student"),
+    "so_mulheres": R(r"tylko dla (?:kobiet|pań|pani|dziewczyn|studentek)|wyłącznie dla (?:kobiet|pań|pani|dziewczyn|studentek)|"
+                     r"dla (?:studentki|pani|dziewczyny)\b|only (?:for )?(?:females?|girls|women|ladies)|(?:female|girls?|women) only"),
 }
 
 
@@ -483,6 +487,7 @@ def analisar(a):
         reservado=bool(RX["reservado"].search(a["titulo"])),
         taxa_agencia=bool(RX["taxa"].search(t)) and not RX["sem_taxa"].search(t),
         suspeito=g("suspeito"),
+        so_mulheres=bool(RX["so_mulheres"].search(t)),
         cama=("larga" if RX["cama_larga"].search(tl) else "estreita/beliche" if RX["cama_estreita"].search(tl)
               else "sofá-cama" if (sofa and not tem_cama) else "cama" if tem_cama else "não diz"),
         quarto_m2=quarto_m2,
@@ -515,6 +520,11 @@ NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Polit
 
 
 def extrair_rua(titulo, texto):
+    r = _extrair_rua(titulo, texto)
+    return re.sub(r"\s+", " ", r).strip() or None if r else None
+
+
+def _extrair_rua(titulo, texto):
     for fonte in (titulo, texto[:1500]):
         for m in RUA_TIT.finditer(fonte):
             nome = m.group(1).strip()
@@ -529,7 +539,11 @@ def extrair_rua(titulo, texto):
 
 def variantes_rua(rua):
     """Formas declinadas → nominativo (ul. Długiej → Długa)."""
-    nome, num = (re.match(r"(.+?)(?:\s+(\d{1,3}[a-zA-Z]?))?$", rua).groups())
+    rua = re.sub(r"\s+", " ", rua or "").strip()
+    m = re.match(r"(.+?)(?:\s+(\d{1,3}[a-zA-Z]?))?$", rua)
+    if not m:
+        return [rua] if rua else []
+    nome, num = m.groups()
     vs = [nome]
     for suf, novo in (("iej", "a"), ("ej", "a"), ("ą", "a"), ("ym", "y"), ("im", "i")):
         if nome.endswith(suf):
@@ -792,6 +806,18 @@ def avaliar(a, ofertas_todas):
 SESSAO = {"s": None}
 
 
+def cambio_do_dia(s):
+    """Taxa oficial EUR→PLN do Banco Nacional da Polónia (NBP). Se falhar, fica a do ficheiro."""
+    try:
+        r = s.get("https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json", timeout=15)
+        v = float(r.json()["rates"][0]["mid"])
+        if 3.5 < v < 5.5:
+            CRITERIOS["cambio"] = round(v, 4)
+            log(f"Câmbio do dia (NBP): 1 € = {v} zł")
+    except Exception as e:
+        log(f"Câmbio do NBP indisponível ({e}); uso {CRITERIOS['cambio']} zł/€.")
+
+
 CORES = {"99FF33": "💚 verde – excelente", "8DB4E2": "💙 azul – muito interessante",
          "D9D9D9": "⚪ cinzento claro – não é má, há melhor", "808080": "⚫ cinzento escuro – fora dos critérios",
          "C00000": "🔴 vermelho – fora de questão"}
@@ -858,7 +884,7 @@ def classificar(a):
 
 def passa_filtros(a):
     C = CRITERIOS
-    if not a.get("preco") or a.get("pref") == "women" or a.get("passagem"):
+    if not a.get("preco") or a.get("pref") == "women" or a.get("so_mulheres") or a.get("passagem"):
         return False
     if a["distrito"] and a["distrito"] not in DISTRITOS:
         return False
@@ -1363,6 +1389,7 @@ def executar():
     INICIO = time.time()
     s = sessao()
     SESSAO["s"] = s
+    cambio_do_dia(s)
     est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
     TG.update(grupo=est.get("tg_grupo"), novo=False, membros={})
     geo = ler_json(F_GEO, {})
@@ -1439,12 +1466,16 @@ def executar():
     assin, repetidos = {}, []
     for k, a in todos.items():
         sig = a.get("assinatura") or ""
-        if a.get("plataforma") == "Residência" or len(sig) <= 80:
+        if a.get("plataforma") == "Residência" or (len(sig) <= 80 and not re.search(r"\d", a.get("rua") or "")):
             continue
-        if sig in assin and (assin[sig].get("plataforma") or "OLX") != (a.get("plataforma") or "OLX"):
+        chave_rp = (a.get("categoria"), (a.get("rua") or "").lower(), a.get("preco")) if re.search(r"\d", a.get("rua") or "") else None
+        outro = assin.get(sig) or (assin.get(chave_rp) if chave_rp else None)
+        if outro is not None and (outro.get("plataforma") or "OLX") != (a.get("plataforma") or "OLX"):
             repetidos.append(k)
         else:
             assin.setdefault(sig, a)
+            if chave_rp:
+                assin.setdefault(chave_rp, a)
     for k in repetidos:
         del todos[k]
     if repetidos:
@@ -1453,7 +1484,7 @@ def executar():
     # pré-filtro barato (preço/bairro/preferências) antes dos pedidos de mapas
     # (as residências entram sempre, para saberes o preço e os minutos a pé de todas)
     pre = [a for a in todos.values() if a.get("plataforma") == "Residência" or (
-           a.get("preco") and a.get("pref") != "women" and not a.get("passagem")
+           a.get("preco") and a.get("pref") != "women" and not a.get("so_mulheres") and not a.get("passagem")
            and (not a["distrito"] or a["distrito"] in DISTRITOS)
            and 350 <= a["total"] <= CRITERIOS["max_eur"] * CRITERIOS["cambio"])]
     # geocodificar as ruas (só as novas; cache)
@@ -1462,7 +1493,11 @@ def executar():
         # orçamento de tempo: o resto das moradas fica para as próximas pesquisas
         if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 24 * 60)):
             novos_geo += a["rua"] not in geo
-            c = geocodificar(s, geo, a["rua"])
+            try:
+                c = geocodificar(s, geo, a["rua"])
+            except Exception as e:
+                log(f"Morada '{a['rua']}' deu erro no mapa ({e}) – ignoro.")
+                c = None
             if c and longe_do_mapa(c, a):
                 log(f"Morada '{a['rua']}' não bate certo com o mapa do OLX ({a['titulo'][:40]}) – uso o mapa do OLX.")
                 c = None
@@ -1576,6 +1611,9 @@ def executar():
 
     # Telegram
     notif = set(est.get("notificados", []))
+    if not est.get("avisos_v2"):      # nova versão: as casas que já existiam vão na lista completa, não uma a uma
+        notif |= {str(a["id"]) for a in cand}
+        est["avisos_v2"] = AGORA_ISO
     avisar = CRITERIOS.get("cores_avisar") or ("99FF33", "8DB4E2")
     bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in avisar]
     bons.sort(key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
@@ -1672,7 +1710,7 @@ def resumo_diario(est, cand, bons):
            f"🛡 inspetor: {sum(1 for a in novos if a.get('risco') == 'alto')} anúncios novos de hoje marcados como golpe provável "
            f"(ficam a vermelho e não te são enviados)\n")
     txt += ("✅ Hoje houve novidades boas – vê as mensagens acima." if d["bons"] else
-            "😴 Hoje não apareceu nenhum quarto novo verde ou azul. O radar continua a procurar.")
+            "😴 Hoje não apareceu nenhuma casa nova dentro dos teus critérios. O radar continua a procurar.")
     if telegram(txt, silencioso=True, para="grupo"):
         est["resumo_enviado"] = hoje
 

@@ -267,6 +267,20 @@ def _morada_de(d):
     return partes[0] if partes else ""
 
 
+QUARTOS_PAL = {"ONE": "one", "TWO": "two", "THREE": "three", "FOUR": "four", "FIVE": "five", "1": "one", "2": "two",
+               "3": "three", "4": "four", "5": "five"}
+
+
+def _quartos_de(d):
+    for k in ("roomsNumber", "rooms", "numberOfRooms", "roomCount", "bedrooms"):
+        v = d.get(k)
+        if isinstance(v, dict):
+            v = v.get("value")
+        if v is not None and not isinstance(v, (list, dict)):
+            return QUARTOS_PAL.get(str(v).upper().replace("_", ""))
+    return None
+
+
 def anuncios_de_json(blobs, base, link_rx):
     """Procura em qualquer JSON objetos com cara de anúncio: título + preço + link/id."""
     vistos = {}
@@ -294,7 +308,8 @@ def anuncios_de_json(blobs, base, link_rx):
             desc = d.get("description") or d.get("shortDescription") or ""
             vistos[url] = {"url": url, "titulo": tit.strip(), "preco": preco, "descricao": _txt(desc) if isinstance(desc, str) else "",
                            "fotos": _fotos_de(d), "lat": la, "lon": lo, "morada": _morada_de(d),
-                           "pid": str(d.get("id") or d.get("listingId") or d.get("externalId") or "")}
+                           "pid": str(d.get("id") or d.get("listingId") or d.get("externalId") or ""),
+                           "quartos": _quartos_de(d)}
     return list(vistos.values())
 
 
@@ -346,6 +361,12 @@ def _id_curto(url):
     return m[-1] if m else re.sub(r"\W+", "", urlparse(url).path)[-40:]
 
 
+def _quartos_txt(t):
+    m = re.search(r"\b([2-5])[- ]?(?:pokojow\w*|pok\.|rooms?\b|bedrooms?)|\b([2-5])\s*pokoje", t, re.I)
+    n = (m.group(1) or m.group(2)) if m else None
+    return QUARTOS_PAL.get(n) if n else None
+
+
 def montar(plat, cat, moeda, cambio, x):
     preco = x.get("preco")
     if preco and moeda == "EUR":
@@ -359,7 +380,7 @@ def montar(plat, cat, moeda, cambio, x):
         "categoria": cat, "preco": int(preco) if preco else None, "czynsz": None, "pref": None,
         "tipo_quarto": "two" if re.search(r"shared room|twin|dwuosobow|2-osobow|miejsce w pokoju|bed in",
                                           (x.get("titulo") or "").lower()) else None,
-        "quartos_apto": None, "m2_apto": None, "construcao": None, "mobilado": None, "distrito": "",
+        "quartos_apto": x.get("quartos") or _quartos_txt(x.get("titulo", "") + " " + desc) if cat == 15 else None, "m2_apto": None, "construcao": None, "mobilado": None, "distrito": "",
         "lat": x.get("lat"), "lon": x.get("lon"), "mapa_exato": False, "fotos": x.get("fotos") or [],
         "conta_id": f"{plat}:{pid}", "conta_nome": f"{plat} · anúncio {pid}", "conta_desde": "", "empresa": None,
         "criado": "", "estado": "active", "plataforma": plat,

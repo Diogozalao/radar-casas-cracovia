@@ -37,7 +37,9 @@ OFICIAIS = {
 MARCAS = ("olx", "otodom", "airbnb", "booking", "housinganywhere", "spotahome", "uniplaces", "erasmusu", "revolut",
           "paypal", "pkobp", "mbank", "santander", "ing", "dhl", "inpost", "poczta")
 ENCURTADORES = {"bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "is.gd", "shorturl.at", "rb.gy", "ow.ly", "tiny.cc", "s.id"}
-URL_RX = re.compile(r"(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})(/[^\s<>\"]*)?", re.I)
+TLDS = ("pl", "com", "eu", "net", "org", "info", "io", "me", "co", "uk", "de", "online", "site", "xyz", "top", "shop", "store",
+        "app", "live", "click", "link", "biz", "pro", "website", "space", "fun", "ru", "cn", "es", "pt", "it", "fr", "nl", "cz")
+URL_RX = re.compile(r"(?:(https?://|www\.)|\b)((?:[a-z0-9-]+\.)+[a-z]{2,})(/[^\s<>\"]*)?", re.I)
 
 R = lambda p: re.compile(p, re.I | re.S)
 FORTES = [  # (expressão, explicação) – cada uma sozinha já é muito suspeita
@@ -125,7 +127,10 @@ def idade_dominio(s, dom, pasta, log=print):
 def dominios_no_texto(txt):
     out = set()
     for m in URL_RX.finditer(txt or ""):
-        d = m.group(1).lower().strip(".")
+        d = m.group(2).lower().strip(".")
+        explicito = bool(m.group(1))
+        if not explicito and (d.split(".")[-1] not in TLDS or len(d.split(".")[-2]) < 3):
+            continue                                   # "ul.Mogilska", "os.Ruczaj", "m.in." não são sites
         if "." not in d or re.fullmatch(r"[\d.]+", d) or len(d) < 5:
             continue
         if re.search(r"\.(?:jpg|png|jpeg|webp|gif|pdf)$", d):
@@ -183,8 +188,8 @@ def inspecionar(a, todos, s=None, pasta=".", log=print):
     for x in a.get("fotos_outro_site") or []:
         fortes.append(f"as mesmas fotos aparecem noutro anúncio com outro preço ou outra rua ({x})")
     # sinais fracos já calculados pelo radar
-    if not a.get("rua") and not a.get("mapa_exato"):
-        fracos.append("não diz a rua")
+    if not a.get("rua") and not a.get("lat") and not a.get("coord"):
+        fracos.append("não diz onde fica (nem rua nem mapa)")
     if a.get("plataforma") == "Reddit" and re.search(r"(?:deposit|kaucj|zaliczk)", t, re.I):
         fracos.append("post do Reddit a falar de caução – nunca pagues antes de ver e de assinar contrato")
     nivel = "alto" if fortes or len(fracos) >= 3 else ("médio" if fracos else "baixo")
