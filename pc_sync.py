@@ -446,7 +446,9 @@ def estado_de(a, ids_cand, ativos):
 def valores_casa(a, estado=None, cor=None):
     """Valores das colunas de entrada do Orçamento para uma casa do radar."""
     media = (a["total"] - a["preco"]) if a.get("total") and a.get("preco") and a.get("categoria") != 15 else 0
-    v = {"nome": (a.get("rua") or a.get("distrito") or ("Facebook" if a.get("fonte") else "OLX")) + " – " + a["titulo"][:55],
+    site = a.get("plataforma") or ("Facebook" if a.get("fonte") else "OLX")
+    v = {"nome": (f"[{site}] " if site not in ("OLX", "Facebook") else "") +
+                 (a.get("rua") or a.get("distrito") or site) + " – " + a["titulo"][:55],
          "tipo": "Apartamento inteiro (grupo)" if a.get("categoria") == 15 else
                  ("Cama em quarto duplo" if a.get("tipo_quarto") == "two" else "Quarto em apartamento"),
          "morada": ", ".join(x for x in (a.get("rua"), a.get("distrito")) if x),
