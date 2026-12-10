@@ -1,6 +1,24 @@
 {
- "erro": "\n  File \"/home/runner/work/radar-casas-cracovia/radar-casas-cracovia/radar_core.py\", line 557, in geocodificar\n    for v in variantes_rua(rua):\n             ^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/radar-casas-cracovia/radar-casas-cracovia/radar_core.py\", line 532, in variantes_rua\n    nome, num = (re.match(r\"(.+?)(?:\\s+(\\d{1,3}[a-zA-Z]?))?$\", rua).groups())\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'groups'\n",
+ "candidatos": 264,
+ "fontes": {
+  "Domiporta": 2,
+  "ErasmusPlay": 2,
+  "Erasmusu": 0,
+  "Gratka": 0,
+  "HousingAnywhere": 6,
+  "Morizon": 30,
+  "Nieruchomosci-online": 40,
+  "OLX": 1487,
+  "Otodom": 87,
+  "Pepehousing": 0,
+  "Reddit": 0,
+  "Residência": 13,
+  "Spotahome": 15,
+  "Uniplaces": 0
+ },
  "local": false,
- "ok": false,
- "quando": "2026-12-10T20:45"
+ "novos_avisados": 0,
+ "ok": true,
+ "quando": "2026-12-10T21:04",
+ "quartos": 743
 }
