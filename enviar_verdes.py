@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Telegram (grupo): todas as casas VERDES + top 6 AZUIS + top 5 casas com 2 ou mais quartos livres.
+"""Reenvia para o GRUPO do Telegram as casas boas que o radar tem agora:
+   💚 VERDES – álbum com as fotos do anúncio + toda a informação + link
+   💙 AZUIS  – toda a informação + link (o Telegram mostra a pré-visualização do anúncio)
+   As cinzentas não são enviadas.
    python enviar_verdes.py --limpar   -> apaga primeiro as mensagens antigas do bot no grupo (últimas 48 h)."""
-import json, os, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 os.chdir(PASTA)
@@ -23,47 +26,57 @@ quando = (ler(os.path.join("dados", "execucao.json"), {}).get("quando") or "?").
 cand = radar.get("candidatos", [])
 rc.calcular_disponiveis(cand)
 for a in cand:
-    a["cor"] = rc.classificar(a)                    # regras atuais (verde ≤ 20 min a pé, azul ≤ 25)
-CAMBIO = rc.CRITERIOS["cambio"]
-eur = lambda a: a["total"] / CAMBIO if a.get("total") else 9e9
-pior = lambda a: max(a.get("min_pk") or 0, a.get("min_rynek") or 0)
-ordem = lambda a: (-(a.get("pontos") or 0), eur(a))
-por_id = {a["id"]: a for a in cand}
-
-
-def casa(a):                                        # mesma casa = mesmo senhorio + mesma rua (ou o próprio anúncio)
-    return tuple(sorted([a["id"]] + list(a.get("mesma_casa") or [])))
-
-
-def sem_repetidos(lista):
-    vistos, out = set(), []
-    for a in lista:
-        if casa(a) not in vistos:
-            vistos.add(casa(a))
-            out.append(a)
-    return out
-
-
-def texto(a, titulo):
-    t = rc.mensagem(a, titulo)
-    outros = [por_id[i] for i in (a.get("mesma_casa") or []) if i in por_id]
-    if outros:
-        t += "\n\n<b>Outros quartos do mesmo senhorio nesta rua:</b>"
-        for b in sorted(outros, key=eur)[:5]:
-            t += f"\n• {b['total']} zł ≈ {rc.EUR(b['total'])} € – {b['url']}"
-    return t
-
-
-verdes = sem_repetidos(sorted([a for a in cand if a["cor"] == "99FF33"], key=ordem))
-azuis = sem_repetidos(sorted([a for a in cand if a["cor"] == "8DB4E2"], key=ordem))[:6]
-juntos = sem_repetidos(sorted([a for a in cand if (a.get("disponiveis") or 0) >= 2 and a["cor"] in ("99FF33", "8DB4E2")
-                               and not a.get("longo") and eur(a) <= rc.CRITERIOS["max_eur"]
-                               and (not a.get("local_exato") or pior(a) <= rc.CRITERIOS["min_a_pe_azul"])],
-                              key=ordem))[:5]
+    a["cor"] = rc.classificar(a)
+ordem = lambda a: (-(a.get("pontos") or 0), a.get("total") or 9e9)
+verdes = sorted([a for a in cand if a["cor"] == "99FF33"], key=ordem)
+azuis = sorted([a for a in cand if a["cor"] == "8DB4E2"], key=ordem)
 
 tok, chat = rc._tg_cfg()
 base = f"https://api.telegram.org/bot{tok}/"
 destino = rc.TG.get("grupo") or chat
+S = rc.sessao()
+
+
+def fotos(a, n=6):
+    """Fotos do anúncio: no OLX vou buscá-las todas ao próprio anúncio; nos outros sites uso as que o radar guardou."""
+    lista = list(a.get("fotos") or [])
+    if not a.get("plataforma") and re.fullmatch(r"\d+", str(a.get("id"))):
+        try:
+            r = S.get(f"https://www.olx.pl/api/v1/offers/{a['id']}/", timeout=20)
+            lista = [p.get("link", "") for p in r.json()["data"].get("photos", [])] or lista
+        except Exception:
+            pass
+    out = []
+    for f in lista:
+        if f:
+            out.append(re.sub(r";s=\d+x\d+", ";s=1000x750", f.replace("{width}", "1000").replace("{height}", "750")))
+    return out[:n]
+
+
+def album(a, legenda):
+    fs = fotos(a)
+    if len(fs) >= 2:
+        media = [{"type": "photo", "media": f} for f in fs]
+        media[0].update(caption=legenda if len(legenda) <= 1024 else legenda.split("\n")[0], parse_mode="HTML")
+        try:
+            r = requests.post(base + "sendMediaGroup", data={"chat_id": destino, "media": json.dumps(media),
+                                                             "disable_notification": True}, timeout=60)
+            if r.ok:
+                return True
+        except Exception:
+            pass
+    return rc.telegram(legenda if len(legenda) <= 1024 else legenda.split("\n")[0], fs[0] if fs else None,
+                       silencioso=True, para="grupo") if fs else True
+
+
+def texto_com_preview(t):
+    try:
+        r = requests.post(base + "sendMessage", data={"chat_id": destino, "text": t[:4000], "parse_mode": "HTML",
+                                                      "disable_notification": True}, timeout=30)   # com pré-visualização
+        return r.ok
+    except Exception:
+        return False
+
 
 if "--limpar" in sys.argv:
     print("A apagar as mensagens antigas do bot no grupo...")
@@ -78,23 +91,25 @@ if "--limpar" in sys.argv:
     except Exception as e:
         print("Não consegui apagar tudo:", e)
 
-ok = rc.telegram(
-    f"🏠 <b>Radar de casas – lista atualizada</b> (pesquisa de {quando} UTC)\n\n"
-    f"💚 {len(verdes)} verdes · 💙 top {len(azuis)} azuis · 👥 top {len(juntos)} para irem juntos\n\n"
-    "Como ler:\n"
-    "💶 o que pagas por mês, POR PESSOA (renda + despesas). “despesas estimadas” = o anúncio não diz\n"
-    "🚶 minutos a pé até à PK e ao Rynek (verde ≤ 20 min, azul ≤ 25 min)\n"
-    "🚪 quartos que te alugam / quartos da casa (o OLX conta a sala como “pokój” – já descontei)\n"
-    "👥 quartos livres na mesma casa (2+ = dá para ti e para o Gabriel)\n"
-    "📄 contrato – precisas de 1 março a 30 junho (4 meses; 5 no máximo)\n\n"
-    "Antes de pagar caução ou reserva: ver o quarto (ao vivo ou videochamada) e ler o contrato.", para="grupo")
-for titulo, lista, emoji in (("💚 <b>VERDES</b> – excelentes", verdes, "💚"),
-                             ("💙 <b>TOP 6 AZUIS</b> – muito interessantes", azuis, "💙"),
-                             ("👥 <b>TOP 5 PARA IREM JUNTOS</b> – 2 ou mais quartos livres na mesma casa", juntos, "👥")):
-    rc.telegram(titulo + ("" if lista else "\n(nenhuma neste momento)"), silencioso=True, para="grupo")
-    for i, a in enumerate(lista, 1):
-        ok &= rc.telegram(texto(a, f"{emoji} {i}/{len(lista)}"), rc.foto_url(a), silencioso=True, para="grupo")
-        time.sleep(1.5)
-rc.telegram("✅ Fim. Para afastar uma casa, pinta-a de vermelho no Radar_Casas_Cracovia.xlsx.", silencioso=True, para="grupo")
-print(f"Enviadas: {len(verdes)} verdes, {len(azuis)} azuis, {len(juntos)} para irem juntos." if ok
-      else "Alguma mensagem falhou – vê o Telegram.")
+rc.telegram(
+    f"🏠 <b>Radar de casas – as melhores de agora</b> (pesquisa de {quando})\n"
+    f"💚 {len(verdes)} verdes (com fotos) · 💙 {len(azuis)} azuis\n\n"
+    "💶 = o que pagas por mês POR PESSOA (renda + despesas) · 🚶 = minutos a pé até à PK e ao Rynek · "
+    "🛡 = risco de burla · 📄 = contrato (precisas de 1/03 a 30/06).\n"
+    "Antes de pagar seja o que for: ver a casa (ao vivo ou videochamada) e ler o contrato.", para="grupo")
+ok = True
+if verdes:
+    rc.telegram("💚 <b>VERDES – excelentes</b>", silencioso=True, para="grupo")
+for i, a in enumerate(verdes, 1):
+    msg = rc.mensagem(a, f"💚 Verde {i}/{len(verdes)}")
+    ok &= album(a, msg)
+    if len(msg) > 1024 or not fotos(a):           # a legenda do álbum só leva o título: informação completa a seguir
+        ok &= texto_com_preview(msg)
+    time.sleep(3)
+if azuis:
+    rc.telegram("💙 <b>AZUIS – muito interessantes</b>", silencioso=True, para="grupo")
+for i, a in enumerate(azuis, 1):
+    ok &= texto_com_preview(rc.mensagem(a, f"💙 Azul {i}/{len(azuis)}"))
+    time.sleep(1.5)
+rc.telegram("✅ Fim da lista. Daqui para a frente as casas novas chegam sozinhas, de hora a hora.", silencioso=True, para="grupo")
+print(f"Enviadas: {len(verdes)} verdes e {len(azuis)} azuis." if ok else "Alguma mensagem falhou – vê o Telegram.")
