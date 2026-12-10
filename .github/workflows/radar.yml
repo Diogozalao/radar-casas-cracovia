@@ -2,7 +2,7 @@ name: Radar casas Cracovia
 
 on:
   schedule:
-    - cron: "23 */2 * * *"     # de 2 em 2 horas (UTC)
+    - cron: "23 * * * *"       # de hora a hora (UTC)
   workflow_dispatch:           # botão "Run workflow" / gh workflow run
 
 permissions:

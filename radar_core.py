@@ -893,7 +893,7 @@ def passa_filtros(a):
     if a.get("categoria") == 15 and (a.get("n_quartos", 0) < 3 or a.get("mobilado") == "no"):
         return False
     mp, mr = a.get("min_pk"), a.get("min_rynek")
-    if mp is not None and a.get("local_exato"):
+    if mp is not None and (a.get("local_exato") or a.get("plataforma")):   # nos outros sites o mapa do anúncio conta
         pior = max(mp, mr)
         if pior > C["min_a_pe_max"]:
             return False
@@ -1391,7 +1391,10 @@ def executar():
     SESSAO["s"] = s
     cambio_do_dia(s)
     est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
-    TG.update(grupo=est.get("tg_grupo"), novo=False, membros={})
+    grupo = est.get("tg_grupo")
+    if LOCAL and not grupo:   # pesquisa de reserva no PC: usa o mesmo grupo da nuvem (para o Gabriel também ver)
+        grupo = ler_json(os.path.join(PASTA, "dados", "estado.json"), {}).get("tg_grupo")
+    TG.update(grupo=grupo, novo=False, membros={})
     geo = ler_json(F_GEO, {})
     primeira = not est.get("ultima_execucao")
     execucao = {"quando": AGORA_ISO, "ok": False, "local": LOCAL}
@@ -1549,8 +1552,9 @@ def executar():
             if iguais and plat(a) != plat(b):          # o mesmo quarto noutro site: normal, a não ser que mude o preço/rua
                 vistos_dup.add(b["id"])
                 pa, pb = a.get("preco") or 0, b.get("preco") or 0
-                ruas = _rua_base(a.get("rua")), _rua_base(b.get("rua"))
-                if (pa and pb and abs(pa - pb) > 0.2 * max(pa, pb)) or (all(ruas) and ruas[0] != ruas[1]):
+                ra, rb = (set(re.findall(r"[a-ząćęłńóśźż]{4,}", _rua_base(x.get("rua")))) for x in (a, b))
+                rua_diferente = bool(ra and rb and not (ra & rb))
+                if (pa and pb and abs(pa - pb) > 0.35 * max(pa, pb)) or rua_diferente:
                     a["fotos_outro_site"].append(f"{plat(b)}: {pb or '?'} zł, {b.get('rua') or 'rua ?'}")
                 continue
             if iguais:

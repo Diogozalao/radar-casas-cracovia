@@ -30,9 +30,9 @@ PORTAIS = [
      "urls": ["https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/malopolskie/krakow/krakow/krakow?limit=72"
               "&roomsNumber=%5BTHREE%2CFOUR%5D&priceMax=6200&by=LATEST&direction=DESC"],
      "link": r"/pl/oferta/[\w\-]+"},
-    {"nome": "Gratka", "moeda": "PLN", "cat": 11,
-     "urls": ["https://gratka.pl/nieruchomosci/pokoje/krakow/wynajem?sort=newest"],
-     "link": r"/nieruchomosci/[\w\-]+/ob/\d+"},
+    {"nome": "Adresowo", "moeda": "PLN", "cat": 11,
+     "urls": ["https://adresowo.pl/pokoje-wynajem/krakow/"],
+     "link": r"adresowo\.pl/o/[\w\-]+|/[^\"\s]*pok[^\"\s]*\d{5,}"},
     {"nome": "Morizon", "moeda": "PLN", "cat": 11,
      "urls": ["https://www.morizon.pl/do-wynajecia/pokoje/krakow/?ps%5Bsort%5D=date_desc"],
      "link": r"/oferta/wynajem-pokoju?-[\w\-]+"},
@@ -62,9 +62,6 @@ PORTAIS = [
      "urls": ["https://erasmusplay.com/en/krakow/flatshare-in-krakow.html",
               "https://erasmusplay.com/en/krakow/student-residence-in-krakow.html"],
      "link": r"/en/krakow/(?:room|studio|residence|apartment)/[\w\-]+-\d+"},
-    {"nome": "Pepehousing", "moeda": "EUR", "cat": 11,
-     "urls": ["https://pepehousing.com/en/krakow"],
-     "link": r"/en/krakow/[\w\-]+-\d+"},
 ]
 
 # Reddit: posts recentes de quem oferece ou passa quarto (subarrendamento de Erasmus que saem em fevereiro, etc.)
@@ -306,10 +303,12 @@ def anuncios_de_json(blobs, base, link_rx):
                 continue
             la, lo = _coord_de(d)
             desc = d.get("description") or d.get("shortDescription") or ""
+            bruto = json.dumps(d, ensure_ascii=False)[:3000]
+            moeda = "PLN" if re.search(r'"PLN"|zł|"pln"', bruto) else ("EUR" if re.search(r'"EUR"|€', bruto) else None)
             vistos[url] = {"url": url, "titulo": tit.strip(), "preco": preco, "descricao": _txt(desc) if isinstance(desc, str) else "",
                            "fotos": _fotos_de(d), "lat": la, "lon": lo, "morada": _morada_de(d),
                            "pid": str(d.get("id") or d.get("listingId") or d.get("externalId") or ""),
-                           "quartos": _quartos_de(d)}
+                           "quartos": _quartos_de(d), "moeda": moeda}
     return list(vistos.values())
 
 
@@ -349,10 +348,13 @@ def detalhe(s, url, moeda):
     if len(out["descricao"]) < 200:      # pouca descrição nos dados: junta o texto principal da página
         out["descricao"] = (out["descricao"] + "\n" + corpo[:4000]).strip()
     if not out["preco"]:
-        rx = (r"(\d[\d\s]{2,5})\s*(?:zł|zl|pln)" if moeda == "PLN" else r"(?:€\s?(\d[\d\s,.]{2,6})|(\d[\d\s,.]{2,6})\s?(?:€|eur))")
-        m = re.search(rx, out["titulo"] + " " + corpo[:6000], re.I)
-        if m:
-            out["preco"] = _num(next(g for g in m.groups() if g))
+        txt = out["titulo"] + " " + corpo[:6000]
+        m_zl = re.search(r"(\d[\d\s]{2,5})\s*(?:zł|zl\b|pln)", txt, re.I)
+        m_eu = re.search(r"(?:€\s?(\d[\d\s,.]{2,6})|(\d[\d\s,.]{2,6})\s?(?:€|eur\b))", txt, re.I)
+        if m_zl and (not m_eu or m_zl.start() < m_eu.start()):
+            out["preco"], out["moeda"] = _num(m_zl.group(1)), "PLN"
+        elif m_eu:
+            out["preco"], out["moeda"] = _num(next(g for g in m_eu.groups() if g)), "EUR"
     return out
 
 
@@ -369,12 +371,13 @@ def _quartos_txt(t):
 
 def montar(plat, cat, moeda, cambio, x):
     preco = x.get("preco")
-    if preco and moeda == "EUR":
+    if preco and (x.get("moeda") or moeda) == "EUR":
         preco = round(preco * cambio)
     pid = x.get("pid") or _id_curto(x["url"])
     desc = x.get("descricao") or ""
-    if x.get("morada") and x["morada"].lower() not in desc.lower():
-        desc = f"ul. {x['morada']}\n" + desc
+    morada = re.sub(r"\s+", " ", x.get("morada") or "").strip(" ,.")
+    if morada.lower() in ("kraków", "krakow", "polska", "poland"):
+        morada = ""
     return {
         "id": f"{plat.lower()}:{pid}", "url": x["url"], "titulo": (x.get("titulo") or "")[:200], "descricao": desc[:6000],
         "categoria": cat, "preco": int(preco) if preco else None, "czynsz": None, "pref": None,
@@ -383,7 +386,7 @@ def montar(plat, cat, moeda, cambio, x):
         "quartos_apto": x.get("quartos") or _quartos_txt(x.get("titulo", "") + " " + desc) if cat == 15 else None, "m2_apto": None, "construcao": None, "mobilado": None, "distrito": "",
         "lat": x.get("lat"), "lon": x.get("lon"), "mapa_exato": False, "fotos": x.get("fotos") or [],
         "conta_id": f"{plat}:{pid}", "conta_nome": f"{plat} · anúncio {pid}", "conta_desde": "", "empresa": None,
-        "criado": "", "estado": "active", "plataforma": plat,
+        "criado": "", "estado": "active", "plataforma": plat, **({"rua_fixa": morada} if morada else {}),
     }
 
 
@@ -401,7 +404,7 @@ def recolher_portal(s, p, cambio, cache_det, log):
             achados = anuncios_de_json(blobs_json(h), u, p["link"])
             for x in achados:
                 itens.setdefault(x["url"], x)
-            if not achados:   # plano B: links de anúncios na página
+            if True:          # plano B: links de anúncios na página (junta-se aos dados JSON)
                 for m in re.finditer(r'href="([^"]+)"', h):
                     link = urljoin(u, html.unescape(m.group(1)).split("#")[0])
                     if re.search(p["link"], link) and urlparse(link).netloc.endswith(urlparse(u).netloc.split(".", 1)[-1]):
@@ -427,7 +430,7 @@ def recolher_portal(s, p, cambio, cache_det, log):
             d = detalhe(s, url, p["moeda"])
             abertos += 1
             if d:
-                guardar = {k: d[k] for k in ("titulo", "descricao", "preco", "fotos", "lat", "lon", "morada") if d.get(k)}
+                guardar = {k: d[k] for k in ("titulo", "descricao", "preco", "fotos", "lat", "lon", "morada", "moeda") if d.get(k)}
                 guardar["descricao"] = (guardar.get("descricao") or "")[:3000]
                 cache_det[url] = guardar
                 for k, v in guardar.items():
@@ -440,6 +443,10 @@ def recolher_portal(s, p, cambio, cache_det, log):
     for x in itens.values():
         if not x.get("titulo"):
             continue
+        if not x.get("morada") and p["nome"] == "Morizon":     # a rua vem no fim do título
+            ult = x["titulo"].rsplit(",", 1)[-1].strip()
+            if 3 <= len(ult) <= 40 and ult.lower() not in ("kraków", "krakow"):
+                x["morada"] = ult
         a = montar(p["nome"], p["cat"], p["moeda"], cambio, x)
         res[a["id"]] = a
     log(f"{p['nome']} ({'quartos' if p['cat'] == 11 else 'apartamentos'}): {len(res)} anúncios "
@@ -528,7 +535,8 @@ def recolher_tudo(s, cambio, est, log):
     except Exception as e:
         r, cods = {}, [f"erro {type(e).__name__}"]
     todos.update(r)
-    estado["Reddit"] = {"n": len(r), "codigos": cods}
+    if r:                     # o Reddit costuma bloquear servidores da nuvem: nesse caso quem lê o Reddit é o PC
+        estado["Reddit"] = {"n": len(r), "codigos": cods}
     r = residencias(cambio)
     todos.update(r)
     estado["Residência"] = {"n": len(r), "codigos": ["lista própria"]}

@@ -1154,6 +1154,10 @@ def main():
     else:
         log("O Excel do radar está aberto – não o reescrevo agora (as tuas cores serão lidas da próxima vez).")
     gravar(F_DEC, dec); gravar(F_CACHE, cache)
+    try:
+        reddit_pelo_pc()
+    except Exception as e:
+        log(f"Reddit pelo PC falhou: {e}")
     if avisos:
         try:
             import radar_core
@@ -1161,6 +1165,35 @@ def main():
                                 "\n".join("• " + radar_core.esc(x) for x in avisos))
         except Exception as e:
             log(f"Aviso Telegram falhou: {e}")
+
+
+def reddit_pelo_pc():
+    """O Reddit bloqueia os servidores do GitHub, mas não a ligação de casa: o PC lê os posts de quem oferece
+    quarto e manda-os para o grupo (com a inspeção de burlas)."""
+    import radar_core as rc
+    import fontes_extra
+    f = os.path.join(LOCAL, "reddit_vistos.json")
+    vistos = ler(f, None)
+    s = rc.sessao()
+    rc.SESSAO["s"] = s
+    rc.cambio_do_dia(s)
+    posts, cods = fontes_extra.recolher_reddit(s, rc.CRITERIOS["cambio"], log)
+    if not posts:
+        return
+    primeira = vistos is None
+    vistos = set(vistos or [])
+    novos = {k: a for k, a in posts.items() if k not in vistos}
+    if primeira:                                   # primeira vez: só os 5 mais recentes, os outros ficam como vistos
+        novos = dict(list(novos.items())[:5])
+    for a in novos.values():
+        rc.analisar(a)
+        a["base"] = False
+    rc.TG["grupo"] = ler(os.path.join(PASTA, "dados", "estado.json"), {}).get("tg_grupo")
+    est = {"reddit_avisados": []}
+    rc.avisar_reddit(novos, [], set(), est, rc.silencio())
+    gravar(f, sorted(vistos | set(posts)))
+    if novos:
+        log(f"Reddit: {len(novos)} posts novos enviados para o grupo.")
 
 
 if __name__ == "__main__":
