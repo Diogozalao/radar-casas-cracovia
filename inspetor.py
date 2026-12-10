@@ -31,7 +31,8 @@ OFICIAIS = {
     "facebook.com", "fb.com", "instagram.com", "google.com", "goo.gl", "maps.app.goo.gl", "youtube.com", "youtu.be",
     "triokrakow.pl", "uken.krakow.pl", "pk.edu.pl", "shedcoliving.com", "studentdepot.pl", "studentspace.pl",
     "basecampstudent.com", "xior.eu", "otouczelnie.pl", "airbnb.com", "airbnb.pl", "booking.com", "olxcdn.com",
-    "matterport.com", "imgur.com", "wa.me",
+    "matterport.com", "imgur.com", "wa.me", "jakdojade.pl", "mpk.krakow.pl", "ztp.krakow.pl", "krakow.pl", "gov.pl",
+    "wikipedia.org", "adresowo.pl", "morizon.pl", "gumtree.pl", "messenger.com", "t.me", "whatsapp.com",
 }
 # marcas que os burlões imitam em domínios falsos
 MARCAS = ("olx", "otodom", "airbnb", "booking", "housinganywhere", "spotahome", "uniplaces", "erasmusu", "revolut",
@@ -144,8 +145,10 @@ def dominios_no_texto(txt):
 def _mediana(todos, cat, partilhado):
     chave = (id(todos), cat, partilhado)
     if chave not in _MED:
-        vs = [a.get("total") for a in todos.values() if a.get("total") and a.get("categoria") == cat
-              and (a.get("tipo_quarto") == "two") == partilhado and a.get("plataforma") != "Residência"]
+        # só anúncios do OLX (dados mais fiáveis) e só quartos: nos apartamentos o preço por pessoa é uma estimativa
+        vs = [a.get("total") for a in todos.values() if a.get("total") and a.get("categoria") == 11 == cat
+              and (a.get("tipo_quarto") == "two") == partilhado and not a.get("plataforma")
+              and "estimadas" not in (a.get("total_base") or "")]
         _MED[chave] = statistics.median(vs) if len(vs) >= 15 else None
     return _MED[chave]
 
@@ -185,8 +188,8 @@ def inspecionar(a, todos, s=None, pasta=".", log=print):
         (fortes if a["total"] < 0.45 * med else fracos).append(
             f"preço muito abaixo do normal ({a['total']} zł; quartos parecidos custam ~{round(med)} zł)")
     # fotos iguais noutro site com outro preço/morada
-    for x in a.get("fotos_outro_site") or []:
-        fortes.append(f"as mesmas fotos aparecem noutro anúncio com outro preço ou outra rua ({x})")
+    for x in a.get("fotos_outro_site") or []:   # muitas vezes é o mesmo senhorio com preços diferentes: só alerta
+        fracos.append(f"as mesmas fotos aparecem noutro site com outro preço ou outra rua ({x}) – confirma que é o mesmo senhorio")
     # sinais fracos já calculados pelo radar
     if not a.get("rua") and not a.get("lat") and not a.get("coord"):
         fracos.append("não diz onde fica (nem rua nem mapa)")
