@@ -41,7 +41,10 @@ CRITERIOS = {
     "quarto_min_m2": 9,
     "max_pessoas": 5,             # 6 aceitável se 2 casas de banho
     "pontos_alerta": 60,          # pontuação mínima para avisar no Telegram
-    "max_alertas_por_execucao": 6,
+    "max_alertas_por_execucao": 15,
+    # cores que geram mensagem no Telegram quando aparece uma casa nova (verde, azul e cinzento claro)
+    "cores_avisar": ("99FF33", "8DB4E2", "D9D9D9"),
+    "fontes_extra": True,         # Otodom, Gratka, Morizon, HousingAnywhere, Spotahome, Uniplaces, Erasmusu, Reddit, residências...
     "horas_silenciosas": (0, 8),  # notificações sem som entre estas horas (Lisboa)
 }
 PK = (50.07143, 19.94328)        # Politechnika Krakowska, Warszawska 24
@@ -57,7 +60,8 @@ RESIDENCIAS = {  # páginas onde procurar promoções / ofertas de grupo
     "StudentSpace": "https://studentspace.pl/",
     "Trio Kraków": "https://triokrakow.pl/",
     "Student Depot": "https://studentdepot.pl/",
-    "SHED Living": "https://shedliving.pl/",
+    "SHED Co-living": "https://shedcoliving.com/krakow/pl/",
+    "Za Kolumnami (UKEN)": "https://zakolumnami.uken.krakow.pl/en/main-page/",
     "myerasmus.pl": "https://www.myerasmus.pl/",
 }
 # ==============================================================================
@@ -744,7 +748,8 @@ def avaliar(a, ofertas_todas):
     elif a.get("prefere_longo") and not a.get("curto"):
         al.append("prefere contrato longo – pergunta se aceita março–junho"); pts -= 8
     # fachada
-    if a.get("suspeito"):
+    so_contacto = a.get("plataforma") and re.fullmatch(r"(?i)whats ?app|telegram", (a.get("suspeito") or "").strip())
+    if a.get("suspeito") and not so_contacto:     # fora do OLX, falar de WhatsApp é normal; pagar antes não
         al.append(f"⚠ pede contacto/pagamento fora do OLX ('{a['suspeito']}')"); pts -= 40
     if a.get("dup_fotos"):
         al.append("⚠ fotos iguais às de outra conta: " + ", ".join(a["dup_fotos"][:2])); pts -= 25
@@ -754,14 +759,14 @@ def avaliar(a, ofertas_todas):
     if a.get("dup_texto"):
         al.append("⚠ o mesmo texto noutra conta: " + ", ".join(a["dup_texto"][:2])); pts -= 15
     try:
-        if a.get("fonte"):
-            raise ValueError  # post enviado por ti: não há dados da conta
+        if a.get("fonte") or a.get("plataforma"):
+            raise ValueError  # post enviado por ti / outro site: não há dados da conta
         idade = (AGORA.date() - dt.date.fromisoformat(a["conta_desde"])).days
         if idade < 90:
             al.append(f"⚠ conta criada há {idade} dias"); pts -= 10
     except Exception:
         pass
-    if len(a.get("fotos") or []) < 3 and not a.get("fonte"):
+    if len(a.get("fotos") or []) < 3 and not a.get("fonte") and not a.get("plataforma"):
         al.append("⚠ poucas fotos"); pts -= 8
     if a.get("reservado"):
         al.append("o título diz reservado/arrendado"); pts -= 30
@@ -769,13 +774,28 @@ def avaliar(a, ofertas_todas):
         al.append("taxa de agência"); pts -= 5
     if a.get("categoria") == 15:
         al.append(f"apartamento inteiro: precisas de {a.get('n_quartos', '?')} pessoas")
+    # inspetor de burlas (todas as fontes)
+    try:
+        import inspetor
+        nivel, fz, fr = inspetor.inspecionar(a, ofertas_todas, SESSAO.get("s"), DADOS, log)
+    except Exception as e:
+        log(f"Inspetor falhou em {a.get('id')}: {e}")
+        nivel, fz, fr = "?", [], []
+    a["risco"], a["inspecao"] = nivel, fz + fr
+    for x in reversed(fz):
+        al.insert(0, "🚨 golpe provável: " + x); pts -= 40
+    for x in fr:
+        al.append("🔎 " + x); pts -= 5
     return al, fortes, max(0, min(100, pts))
+
+
+SESSAO = {"s": None}
 
 
 CORES = {"99FF33": "💚 verde – excelente", "8DB4E2": "💙 azul – muito interessante",
          "D9D9D9": "⚪ cinzento claro – não é má, há melhor", "808080": "⚫ cinzento escuro – fora dos critérios",
          "C00000": "🔴 vermelho – fora de questão"}
-ALERTAS_FORTES = ("fora do OLX", "fotos iguais", "mesmo texto", "quarto de passagem")
+ALERTAS_FORTES = ("fora do OLX", "fotos iguais", "mesmo texto", "quarto de passagem", "golpe provável")
 
 
 def _rua_base(r):
@@ -881,11 +901,14 @@ def telegram(texto, foto=None, silencioso=False, para=None):
     for _ in range(2):
         try:
             if foto:
-                r = requests.post(base + "sendPhoto", data={"chat_id": destino, "photo": foto, "caption": texto[:1024],
+                curto = len(texto) <= 1024        # legenda da foto: máx. 1024 letras; se for maior, foto + texto à parte
+                legenda = texto if curto else texto.split("\n")[0]
+                r = requests.post(base + "sendPhoto", data={"chat_id": destino, "photo": foto, "caption": legenda,
                                                             "parse_mode": "HTML", "disable_notification": silencioso},
                                   timeout=30)
-                if _ok(r):
+                if _ok(r) and curto:
                     return True
+                foto = None
             r = requests.post(base + "sendMessage", data={"chat_id": destino, "text": texto[:4000], "parse_mode": "HTML",
                                                           "disable_web_page_preview": True,
                                                           "disable_notification": silencioso}, timeout=30)
@@ -941,8 +964,100 @@ def esc(t):
     return html.escape(str(t or ""), quote=False)
 
 
+ORDEM_AVISO = {"99FF33": 0, "8DB4E2": 1, "D9D9D9": 2, "808080": 3, "C00000": 4}
+BOLAS = {"99FF33": "💚", "8DB4E2": "💙", "D9D9D9": "⚪", "808080": "⚫", "C00000": "🔴"}
+
+
+def linha_curta(a):
+    preco = f"{a['total']} zł ({EUR(a['total'])} €)" if a.get("total") else "preço ?"
+    pk = f"PK {a['min_pk']} min" if a.get("min_pk") is not None else "PK ?"
+    return (f"{BOLAS.get(a.get('cor'), '•')} {preco} · {pk} · {esc(a.get('plataforma') or 'OLX')} · "
+            f"{esc(a['titulo'][:55])}\n  {a['url']}")
+
+
+def resumo_fontes(fontes):
+    ok = [f"{p} {e.get('n', 0)}" for p, e in fontes.items() if e.get("n")]
+    mal = [p for p, e in fontes.items() if not e.get("n")]
+    return ", ".join(ok) + (f" · ❌ sem resposta: {', '.join(mal)}" if mal else "")
+
+
+def avisar_fontes_novas(fontes, iniciadas, todos, cand, sil):
+    """Primeira vez que uma fonte nova responde: um resumo com o que lá está (sem encher o grupo)."""
+    novas = [p for p, e in fontes.items() if e.get("n") and p not in iniciadas]
+    if not novas:
+        return
+    linhas = ["🔎 <b>O radar passou a procurar em mais sítios.</b>", "Anúncios lidos agora por fonte:"]
+    for p, e in fontes.items():
+        estado = f"{e.get('n', 0)}" if e.get("n") else f"❌ sem resposta ({', '.join(map(str, e.get('codigos', [])[:3]))})"
+        linhas.append(f"• {esc(p)}: {estado}")
+    linhas.append("A partir de agora recebes cada casa nova destas fontes com toda a informação, como as do OLX.")
+    telegram("\n".join(linhas), silencioso=sil, para="grupo")
+    for p in novas:
+        if p == "Residência":
+            continue
+        doP = sorted([a for a in cand if (a.get("plataforma") or "OLX") == p and a.get("cor") in ("99FF33", "8DB4E2", "D9D9D9")],
+                     key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
+        if doP:
+            txt = [f"🆕 <b>{esc(p)}</b>: {len(doP)} casas dentro dos teus critérios. As melhores:"]
+            txt += [linha_curta(a) for a in doP[:12]]
+            telegram("\n".join(txt), silencioso=sil, para="grupo")
+    if "Residência" in novas:
+        res = sorted([a for a in todos.values() if a.get("plataforma") == "Residência"], key=lambda a: a.get("total") or 9e9)
+        txt = ["🏢 <b>Residências de estudantes em Cracóvia</b> (preço público 2026/27 por pessoa, despesas incluídas – "
+               "confirma no site):"]
+        for a in res:
+            pk = f"PK {a['min_pk']} min a pé" if a.get("min_pk") is not None else "PK ?"
+            txt.append(f"• <b>{esc(a['titulo'])}</b>: {a['preco']} zł ≈ {EUR(a['preco'])} € · {pk}\n  {a['url']}")
+        txt.append("As camas em quarto duplo ficam no máximo a cinzento claro (partilhas o quarto).")
+        telegram("\n".join(txt), silencioso=sil, para="grupo")
+
+
+def avisar_reddit(todos, cand, notif, est, sil):
+    """Todos os posts novos do Reddit de quem oferece casa, mesmo sem preço ou fora dos filtros."""
+    ids_cand = {a["id"] for a in cand}
+    vistos = set(est.get("reddit_avisados", []))
+    novos = [a for a in todos.values() if a.get("plataforma") == "Reddit" and not a.get("base")
+             and (a["id"] not in ids_cand or a.get("cor") not in (CRITERIOS.get("cores_avisar") or ()))
+             and a["id"] not in vistos and str(a["id"]) not in notif]
+    try:
+        import inspetor
+    except Exception:
+        inspetor = None
+    for a in novos[:8]:
+        nivel, fz, fr = inspetor.inspecionar(a, todos, SESSAO.get("s"), DADOS, log) if inspetor else ("?", [], [])
+        preco = f"{a['total']} zł ≈ {EUR(a['total'])} €/mês ({esc(a.get('total_base'))})" if a.get("preco") else "preço não indicado"
+        risco = {"baixo": "🟢 baixo", "médio": "🟡 médio", "alto": "🔴 ALTO – não pagues nada"}.get(nivel, "?")
+        txt = [f"<b>📣 Post no Reddit de quem oferece casa</b> ({esc(a.get('conta_nome', '').split(' · ')[0])})",
+               esc(a["titulo"][:150]), f"💶 {preco}"]
+        if a.get("rua"):
+            txt.append(f"📍 {esc(a['rua'])}")
+        txt.append("📝 " + esc(re.sub(r"\s+", " ", a.get("descricao") or "")[:450]))
+        txt.append(f"🛡 inspeção: risco {risco}" + (": " + esc("; ".join((fz + fr)[:3])) if fz or fr else ""))
+        txt.append(f"🔗 {a['url']}")
+        telegram("\n".join(txt), silencioso=sil, para="grupo")
+        vistos.add(a["id"])
+    est["reddit_avisados"] = sorted(vistos)[-500:]
+
+
+def lista_completa(cand):
+    """Uma vez: todas as casas atuais dentro dos critérios (verdes, azuis e cinzento claro), em listas curtas."""
+    boas = sorted([a for a in cand if a.get("cor") in ("99FF33", "8DB4E2", "D9D9D9")],
+                  key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
+    if not boas:
+        return
+    telegram(f"📋 <b>Todas as casas que o radar tem agora dentro dos teus critérios: {len(boas)}</b> "
+             f"(💚 {sum(a['cor'] == '99FF33' for a in boas)} · 💙 {sum(a['cor'] == '8DB4E2' for a in boas)} · "
+             f"⚪ {sum(a['cor'] == 'D9D9D9' for a in boas)}). Vão em listas de 10.", silencioso=True, para="grupo")
+    for i in range(0, len(boas), 10):
+        telegram("\n".join(linha_curta(a) for a in boas[i:i + 10]), silencioso=True, para="grupo")
+        time.sleep(1.5)
+
+
 def mensagem(a, titulo="🏠 Quarto novo"):
-    linhas = [f"<b>{titulo} · {a['pontos']} pts</b>", esc(a["titulo"][:120])]
+    linhas = [f"<b>{titulo} · {a['pontos']} pts</b>", f"🌐 {esc(a.get('plataforma') or 'OLX')}", esc(a["titulo"][:120])]
+    onde = ", ".join(x for x in (a.get("rua"), a.get("distrito")) if x)
+    if onde:
+        linhas.append(f"📍 {esc(onde)}")
     if a.get("total"):
         linhas.append(f"💶 <b>{a['total']} zł ≈ {EUR(a['total'])} €/mês</b> ({esc(a['total_base'])})")
     else:
@@ -976,8 +1091,26 @@ def mensagem(a, titulo="🏠 Quarto novo"):
         linhas.append(f"📄 contrato: LONGO – “{esc(a['longo'][:60])}”")
     else:
         linhas.append("📄 contrato: o anúncio não diz a duração – pergunta se aceita 1 março – 30 junho (4 meses)")
+    extra = []
+    if a.get("quarto_m2"):
+        extra.append(f"quarto {a['quarto_m2']:g} m²")
+    if a.get("pessoas") or a.get("quartos_casa"):
+        extra.append(f"casa de {a.get('pessoas') or a.get('quartos_casa')} pessoas/quartos")
+    for k, t in (("lavar", "máquina de lavar"), ("internet", "internet"), ("fechadura", "quarto com chave")):
+        if a.get(k):
+            extra.append(t)
+    if extra:
+        linhas.append("ℹ️ " + esc(" · ".join(extra)))
+    if a.get("fortes"):
+        linhas.append("✅ " + esc("; ".join(a["fortes"][:5])))
+    risco = {"baixo": "🟢 baixo", "médio": "🟡 médio – lê os motivos", "alto": "🔴 ALTO – não pagues nada"}.get(a.get("risco"))
+    if risco:
+        linhas.append(f"🛡 inspeção: risco {risco}")
     if a["alertas"]:
-        linhas.append("⚠️ " + esc("; ".join(a["alertas"][:3])))
+        linhas.append("⚠️ " + esc("; ".join(a["alertas"][:5])))
+    if a.get("coord"):
+        linhas.append(f"🗺 https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
+                      "&destination=Politechnika+Krakowska,+Warszawska+24,+Krak%C3%B3w&travelmode=walking")
     if a.get("url"):
         linhas.append(f"🔗 {a['url']}")
     return "\n".join(linhas)
@@ -1229,6 +1362,7 @@ def executar():
     global INICIO
     INICIO = time.time()
     s = sessao()
+    SESSAO["s"] = s
     est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
     TG.update(grupo=est.get("tg_grupo"), novo=False, membros={})
     geo = ler_json(F_GEO, {})
@@ -1252,6 +1386,7 @@ def executar():
                              "filter_enum_rooms[1]": "four"}, max_ofertas=1000)
     log(f"OLX: {len(quartos)} quartos e {len(apts)} apartamentos de 3+ quartos.")
     todos = {**quartos, **apts}
+    fontes = {"OLX": {"n": len(todos), "codigos": [cod]}}
 
     # ofertas.json: todos os quartos ativos (para o PC rever a tua tabela)
     ofertas = {re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"]).group(1): {"id": a["id"], "preco": a["preco"],
@@ -1263,13 +1398,26 @@ def executar():
     gravar_json(F_OFERTAS, {"varredura_ok": True, "quando": AGORA_ISO, "ofertas": ofertas,
                             "completas": {"11": len(quartos) < 950, "15": len(apts) < 950}}, compacto=True)
 
+    if CRITERIOS.get("fontes_extra"):
+        try:
+            import fontes_extra
+            extras, ef = fontes_extra.recolher_tudo(s, CRITERIOS["cambio"], est, log)
+            fontes.update(ef)
+            for k, a in extras.items():
+                todos.setdefault(k, a)
+        except Exception:
+            log("Fontes extra falharam:\n" + traceback.format_exc()[-800:])
+    iniciadas = set(est.get("fontes_iniciadas") or ["OLX"])
+
     mem = est["anuncios"]
     for a in todos.values():
         analisar(a)
+        if a.get("rua_fixa"):
+            a["rua"] = a["rua_fixa"]
         k = str(a["id"])
         old = mem.get(k, {})
         a["primeira_vez"] = old.get("primeira_vez", AGORA_ISO)
-        a["base"] = old.get("base", primeira)
+        a["base"] = old.get("base", primeira or (a.get("plataforma") or "OLX") not in iniciadas)
         a["hashes"] = old.get("hashes")
         a["hist_preco"] = old.get("hist_preco", [])
         if old.get("preco") and a["preco"] and old["preco"] != a["preco"]:
@@ -1287,15 +1435,32 @@ def executar():
         a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
         a["m_pk"] = old.get("m_pk")
 
+    # o mesmo anúncio publicado em vários sites: fica só o primeiro (o OLX vem primeiro)
+    assin, repetidos = {}, []
+    for k, a in todos.items():
+        sig = a.get("assinatura") or ""
+        if a.get("plataforma") == "Residência" or len(sig) <= 80:
+            continue
+        if sig in assin and (assin[sig].get("plataforma") or "OLX") != (a.get("plataforma") or "OLX"):
+            repetidos.append(k)
+        else:
+            assin.setdefault(sig, a)
+    for k in repetidos:
+        del todos[k]
+    if repetidos:
+        log(f"{len(repetidos)} anúncios repetidos noutros sites (já estavam no radar) – ignorados.")
+
     # pré-filtro barato (preço/bairro/preferências) antes dos pedidos de mapas
-    pre = [a for a in todos.values() if a.get("preco") and a.get("pref") != "women" and not a.get("passagem")
+    # (as residências entram sempre, para saberes o preço e os minutos a pé de todas)
+    pre = [a for a in todos.values() if a.get("plataforma") == "Residência" or (
+           a.get("preco") and a.get("pref") != "women" and not a.get("passagem")
            and (not a["distrito"] or a["distrito"] in DISTRITOS)
-           and 350 <= a["total"] <= CRITERIOS["max_eur"] * CRITERIOS["cambio"]]
+           and 350 <= a["total"] <= CRITERIOS["max_eur"] * CRITERIOS["cambio"])]
     # geocodificar as ruas (só as novas; cache)
     novos_geo = 0
     for a in pre:
         # orçamento de tempo: o resto das moradas fica para as próximas pesquisas
-        if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 14 * 60)):
+        if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 24 * 60)):
             novos_geo += a["rua"] not in geo
             c = geocodificar(s, geo, a["rua"])
             if c and longe_do_mapa(c, a):
@@ -1336,14 +1501,24 @@ def executar():
                 pass
             time.sleep(0.25)
         a["hashes"] = hs
-    com_hash = [b for b in list(cand) + [m for k, m in mem.items() if m.get("hashes") and int(k) not in todos] if b.get("hashes")]
+    chaves = {str(k) for k in todos}
+    com_hash = [b for b in list(cand) + [m for k, m in mem.items() if m.get("hashes") and k not in chaves] if b.get("hashes")]
+    plat = lambda x: x.get("plataforma") or "OLX"
     for a in cand:
-        a["dup_fotos"], a["dup_texto"], a["copiado_por"] = [], [], []
+        a["dup_fotos"], a["dup_texto"], a["copiado_por"], a["fotos_outro_site"] = [], [], [], []
         vistos_dup = set()
         for b in com_hash:
             if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
                 continue
-            if any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"]):
+            iguais = any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"])
+            if iguais and plat(a) != plat(b):          # o mesmo quarto noutro site: normal, a não ser que mude o preço/rua
+                vistos_dup.add(b["id"])
+                pa, pb = a.get("preco") or 0, b.get("preco") or 0
+                ruas = _rua_base(a.get("rua")), _rua_base(b.get("rua"))
+                if (pa and pb and abs(pa - pb) > 0.2 * max(pa, pb)) or (all(ruas) and ruas[0] != ruas[1]):
+                    a["fotos_outro_site"].append(f"{plat(b)}: {pb or '?'} zł, {b.get('rua') or 'rua ?'}")
+                continue
+            if iguais:
                 vistos_dup.add(b["id"])
                 # quem publicou primeiro (e tem conta mais antiga) é provavelmente o original
                 b_primeiro = (mem.get(str(b["id"]), {}).get("primeira_vez") or b.get("primeira_vez") or "9") 
@@ -1354,7 +1529,7 @@ def executar():
                 else:
                     a["dup_fotos"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
         for b in todos.values():
-            if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 \
+            if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 and plat(a) == plat(b) \
                     and b.get("assinatura") == a["assinatura"]:
                 a["dup_texto"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
         a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
@@ -1365,7 +1540,7 @@ def executar():
 
     # memória (só o necessário)
     guardar = ("preco", "primeira_vez", "base", "hashes", "hist_preco", "coord", "local_exato", "rua", "min_pk",
-               "min_rynek", "m_pk", "conta_id", "conta_nome", "id")
+               "min_rynek", "m_pk", "conta_id", "conta_nome", "id", "plataforma")
     vistos = set()
     for a in todos.values():
         k = str(a["id"]); vistos.add(k)
@@ -1381,7 +1556,8 @@ def executar():
               "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
               "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
-              "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor")
+              "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor",
+              "plataforma", "residencia", "risco", "inspecao")
     cand.sort(key=lambda a: -a["pontos"])
     if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
         est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True
@@ -1390,7 +1566,7 @@ def executar():
         primeira_promos = False
     promos_novas = promocoes(s, est)
     est["promos"] = (promos_novas + est.get("promos", []))[:30]
-    radar = {"gerado_em": AGORA_ISO[:10], "criterios": CRITERIOS,
+    radar = {"gerado_em": AGORA_ISO[:10], "criterios": CRITERIOS, "fontes": fontes,
              "candidatos": [{c: a.get(c) for c in campos} for a in cand], "promocoes": est["promos"],
              "manuais": est.get("manuais", [])}
     for c in radar["candidatos"]:
@@ -1400,8 +1576,9 @@ def executar():
 
     # Telegram
     notif = set(est.get("notificados", []))
-    bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in ("99FF33", "8DB4E2")]
-    bons.sort(key=lambda a: (a["cor"] != "99FF33", -a["pontos"]))
+    avisar = CRITERIOS.get("cores_avisar") or ("99FF33", "8DB4E2")
+    bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in avisar]
+    bons.sort(key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
     ja_quedas = set(est.get("quedas_avisadas", []))
     quedas = [a for a in cand if a.get("hist_preco") and a["hist_preco"][-1][2] < a["hist_preco"][-1][1]
               and f"{a['id']}:{a['preco']}" not in ja_quedas and a.get("cor") in ("99FF33", "8DB4E2")]
@@ -1422,25 +1599,48 @@ def executar():
     if TG.get("novo") and TG.get("grupo"):          # acabaste de criar o grupo: apresentação + melhores atuais
         boas_vindas_grupo(cand, est, excluir={a["id"] for a in bons[:CRITERIOS["max_alertas_por_execucao"]]})
     if not primeira:
-        for a in bons[:CRITERIOS["max_alertas_por_execucao"]]:
-            tit = "💚 Quarto novo VERDE (excelente)" if a["cor"] == "99FF33" else "💙 Quarto novo AZUL (muito interessante)"
+        mx = CRITERIOS["max_alertas_por_execucao"]
+        for a in bons[:mx]:
+            tit = {"99FF33": "💚 Quarto novo VERDE (excelente)", "8DB4E2": "💙 Quarto novo AZUL (muito interessante)",
+                   "D9D9D9": "⚪ Quarto novo (razoável – há melhores)"}.get(a["cor"], "🏠 Quarto novo")
             if a.get("categoria") == 15:
-                tit = "💙 Apartamento para grupo (azul)"
+                tit = tit.replace("Quarto novo", "Apartamento para grupo")
             telegram(mensagem(a, tit), foto_url(a), silencioso=sil, para="grupo")
-        if len(bons) > CRITERIOS["max_alertas_por_execucao"]:
-            telegram(f"… e mais {len(bons) - CRITERIOS['max_alertas_por_execucao']} quartos novos bons. "
-                     "Lista completa no GitHub / Excel do radar.", silencioso=sil, para="grupo")
+            time.sleep(1)
+        if len(bons) > mx:
+            resto = ["… e mais estes anúncios novos (sem foto, para não encher o grupo):"]
+            for a in bons[mx:mx + 40]:
+                resto.append(linha_curta(a))
+            telegram("\n".join(resto), silencioso=sil, para="grupo")
         for a in quedas[:3]:
             telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil, para="grupo")
         for p in promos_novas[:6]:
             telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
                      silencioso=sil, para="grupo")
+    if not primeira:
+        avisar_reddit(todos, cand, notif, est, sil)
+        if not est.get("dicas_seguranca_v1"):
+            import inspetor
+            if telegram(inspetor.DICAS_SEGURANCA, para="grupo"):
+                est["dicas_seguranca_v1"] = AGORA_ISO
+        avisar_fontes_novas(fontes, iniciadas, todos, cand, sil)
+        if not est.get("lista_completa_v2"):
+            lista_completa(cand)
+            est["lista_completa_v2"] = AGORA_ISO
+    est["fontes_iniciadas"] = sorted(iniciadas | {p for p, e in fontes.items() if e.get("n")})
+    est["fontes_ultimas"] = fontes
     est["tg_grupo"] = TG.get("grupo")
     resumo_diario(est, cand, bons)
     est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
     est["ultima_execucao"] = AGORA_ISO
+    try:
+        import inspetor
+        inspetor.gravar(DADOS)
+    except Exception:
+        pass
     gravar_json(F_ESTADO, est, compacto=True)
-    execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos))
+    execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos),
+                    fontes={p: e.get("n", 0) for p, e in fontes.items()})
     gravar_json(F_EXEC, execucao)
     log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
 
@@ -1463,12 +1663,14 @@ def resumo_diario(est, cand, bons):
     cn = Counter(a.get("cor") for a in novos)
     juntos = sum(1 for a in cand if (a.get("disponiveis") or 0) >= 2 and a.get("cor") in ("99FF33", "8DB4E2"))
     txt = (f"📊 <b>Resumo de hoje ({AGORA:%d/%m})</b>\n"
-           f"🔎 {d['pesquisas']} pesquisas no OLX\n"
+           f"🔎 {d['pesquisas']} pesquisas · fontes: {resumo_fontes(est.get('fontes_ultimas') or {})}\n"
            f"🆕 {len(novos)} anúncios novos dentro do teu preço: "
            f"💚 {cn.get('99FF33', 0)} · 💙 {cn.get('8DB4E2', 0)} · ⚪ {cn.get('D9D9D9', 0)} · ⚫ {cn.get('808080', 0)} · "
            f"🔴 {cn.get('C00000', 0)}\n"
            f"🏠 Agora no radar: 💚 {cores.get('99FF33', 0)} verdes · 💙 {cores.get('8DB4E2', 0)} azuis · "
-           f"👥 {juntos} verdes/azuis com 2+ quartos livres\n")
+           f"👥 {juntos} verdes/azuis com 2+ quartos livres\n"
+           f"🛡 inspetor: {sum(1 for a in novos if a.get('risco') == 'alto')} anúncios novos de hoje marcados como golpe provável "
+           f"(ficam a vermelho e não te são enviados)\n")
     txt += ("✅ Hoje houve novidades boas – vê as mensagens acima." if d["bons"] else
             "😴 Hoje não apareceu nenhum quarto novo verde ou azul. O radar continua a procurar.")
     if telegram(txt, silencioso=True, para="grupo"):

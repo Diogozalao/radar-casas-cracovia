@@ -6,6 +6,16 @@ COMO FUNCIONA
 NUVEM (GitHub Actions, grátis, de 2 em 2 horas, mesmo com o PC desligado)
   - Percorre todos os quartos de Cracóvia no OLX e os apartamentos inteiros de 3+ quartos
     (para dividir com amigos – o preço é calculado por pessoa).
+  - (NOVO, 10/12) Procura também no Otodom, Gratka, Morizon, Nieruchomosci-online, Domiporta,
+    HousingAnywhere, Spotahome, Uniplaces, Erasmusu, ErasmusPlay, Pepehousing e no Reddit
+    (r/krakow, r/Erasmus, r/poland), e compara 13 tipos de quarto de residências (Trio, Za Kolumnami,
+    PK Balon/Leon, SHED, Student Depot, StudentSpace, Basecamp) com preço e minutos a pé.
+    Tudo está no ficheiro fontes_extra.py; para juntar um site, acrescenta uma entrada a PORTAIS.
+    O mesmo anúncio em dois sites só aparece uma vez. Se um site bloquear, os outros continuam e o
+    resumo diário diz quais não responderam.
+  - (NOVO) O Telegram manda TODAS as casas novas dentro dos critérios: verdes, azuis e cinzento claro
+    (até 15 com foto por pesquisa; as restantes numa lista). Cada mensagem diz o site, a morada, o preço
+    total, minutos a pé, caução, contrato, cama, cozinha, m², pontos fortes, alertas e o trajeto no mapa.
   - Lê cada anúncio em polaco e aplica os teus critérios (ver abaixo).
   - Mede o caminho A PÉ até à PK e ao Rynek (OpenStreetMap), a paragem de elétrico e o
     supermercado mais perto.
@@ -111,3 +121,14 @@ LIMITES
     marca "localização aproximada".
   - O radar marca suspeitas, mas não substitui veres o quarto (ao vivo ou por videochamada).
     Nunca pagues caução nem "rezerwacja" antes disso.
+
+INSPETOR DE BURLAS (NOVO, 10/12 – ficheiro inspetor.py)
+--------------------------------------------------------
+Todos os anúncios, de todos os sites (e os que mandas ao bot), passam por um inspetor que dá um risco:
+  🟢 baixo · 🟡 médio (lê os motivos) · 🔴 ALTO = golpe provável → fica vermelho e não te é enviado.
+Verifica: senhorio "no estrangeiro", chaves pelo correio, pagar antes de ver, Western Union/cripto/
+cartões-presente, "pagar pelo Airbnb/Booking", links para sites falsos que imitam o OLX/Otodom/Airbnb/bancos,
+links encurtados, sites registados há menos de 6 meses (registo público RDAP), preço muito abaixo do normal,
+as mesmas fotos noutro site com outro preço ou outra rua, pedido de passaporte antes de ver, pressa,
+e contacto só por email/WhatsApp. O resumo diário diz quantos anúncios foram travados.
+Os posts do Reddit de quem oferece casa chegam todos ao grupo (mesmo sem preço), com a inspeção.
