@@ -1,24 +1,22 @@
 {
- "candidatos": 264,
+ "candidatos": 239,
  "fontes": {
+  "Adresowo": 15,
   "Domiporta": 2,
   "ErasmusPlay": 2,
   "Erasmusu": 0,
-  "Gratka": 0,
   "HousingAnywhere": 6,
   "Morizon": 30,
   "Nieruchomosci-online": 40,
-  "OLX": 1487,
-  "Otodom": 87,
-  "Pepehousing": 0,
-  "Reddit": 0,
+  "OLX": 1486,
+  "Otodom": 102,
   "Residência": 13,
-  "Spotahome": 15,
+  "Spotahome": 27,
   "Uniplaces": 0
  },
  "local": false,
  "novos_avisados": 0,
  "ok": true,
- "quando": "2026-12-10T21:04",
- "quartos": 743
+ "quando": "2026-12-10T21:22",
+ "quartos": 742
 }
