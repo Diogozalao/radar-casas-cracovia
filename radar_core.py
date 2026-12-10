@@ -1609,7 +1609,7 @@ def executar():
              "candidatos": [{c: a.get(c) for c in campos} for a in cand], "promocoes": est["promos"],
              "manuais": est.get("manuais", [])}
     for c in radar["candidatos"]:
-        c["fotos"] = (c.get("fotos") or [])[:1]
+        c["fotos"] = (c.get("fotos") or [])[:6]
     gravar_json(F_RADAR, radar)
     escrever_readme(radar)
 
