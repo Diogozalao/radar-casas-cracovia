@@ -1,7 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Leitura e escrita dos ficheiros de dados (JSON)."""
+"""Leitura e escrita dos dados: ficheiros JSON (o que o PC lê) e base SQLite com o histórico.
+
+Base de dados dados/radar.db (escrita em paralelo com os JSON). Tabelas:
+  anuncios          – um registo por anúncio visto (último estado, 1.ª e última vez, quando desapareceu)
+  historico_precos  – uma linha sempre que o preço de um anúncio muda (e a 1.ª vez que é visto)
+  execucoes         – uma linha por pesquisa (ok/erro, nº de quartos, candidatos, avisos, duração)
+  fontes_estado     – por pesquisa e por fonte: quantos anúncios deu e os códigos HTTP
+A base é pequena de propósito (sem descrições nem fotos): é commitada pelo robô em cada pesquisa.
+"""
 import json
 import os
+import sqlite3
+
+from .config import DADOS
 
 
 def ler_json(p, padrao):
@@ -20,3 +31,129 @@ def gravar_json(p, obj, compacto=False):
         else:
             json.dump(obj, f, ensure_ascii=False, indent=1, sort_keys=True)
     os.replace(tmp, p)
+
+
+# ============================================================================ SQLite
+
+F_DB = os.path.join(DADOS, "radar.db")
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS anuncios (
+    id TEXT PRIMARY KEY,
+    plataforma TEXT NOT NULL,
+    url TEXT,
+    titulo TEXT,
+    categoria INTEGER,
+    distrito TEXT,
+    rua TEXT,
+    conta_nome TEXT,
+    preco INTEGER,
+    total INTEGER,
+    cor TEXT,
+    pontos INTEGER,
+    risco TEXT,
+    min_pk INTEGER,
+    min_rynek INTEGER,
+    primeira_vez TEXT,
+    ultima_vez TEXT,
+    removido_em TEXT
+);
+CREATE TABLE IF NOT EXISTS historico_precos (
+    anuncio_id TEXT NOT NULL,
+    quando TEXT NOT NULL,
+    preco INTEGER,
+    total INTEGER,
+    PRIMARY KEY (anuncio_id, quando)
+);
+CREATE TABLE IF NOT EXISTS execucoes (
+    quando TEXT PRIMARY KEY,
+    ok INTEGER NOT NULL,
+    local INTEGER NOT NULL,
+    quartos INTEGER,
+    candidatos INTEGER,
+    novos_avisados INTEGER,
+    duracao_s INTEGER,
+    erro TEXT
+);
+CREATE TABLE IF NOT EXISTS fontes_estado (
+    quando TEXT NOT NULL,
+    fonte TEXT NOT NULL,
+    n INTEGER NOT NULL,
+    codigos TEXT,
+    PRIMARY KEY (quando, fonte)
+);
+CREATE INDEX IF NOT EXISTS idx_fontes_fonte ON fontes_estado (fonte, quando);
+"""
+
+
+def ligar(caminho=None):
+    con = sqlite3.connect(caminho or F_DB)
+    con.executescript(ESQUEMA)
+    return con
+
+
+def _int(x):
+    try:
+        return int(x) if x is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def gravar_anuncios(con, todos, quando):
+    """Atualiza a tabela anuncios e o histórico de preços. todos: {id: anuncio} desta pesquisa."""
+    cur = con.cursor()
+    ultimo = dict(cur.execute(
+        "SELECT anuncio_id, preco FROM historico_precos h WHERE quando = "
+        "(SELECT MAX(quando) FROM historico_precos WHERE anuncio_id = h.anuncio_id)").fetchall())
+    for a in todos.values():
+        k = str(a["id"])
+        preco = _int(a.get("preco"))
+        cur.execute(
+            """INSERT INTO anuncios (id, plataforma, url, titulo, categoria, distrito, rua, conta_nome, preco, total,
+                                     cor, pontos, risco, min_pk, min_rynek, primeira_vez, ultima_vez, removido_em)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+               ON CONFLICT(id) DO UPDATE SET
+                 plataforma=excluded.plataforma, url=excluded.url, titulo=excluded.titulo,
+                 categoria=excluded.categoria, distrito=excluded.distrito, rua=excluded.rua,
+                 conta_nome=excluded.conta_nome, preco=excluded.preco, total=excluded.total, cor=excluded.cor,
+                 pontos=excluded.pontos, risco=excluded.risco, min_pk=excluded.min_pk, min_rynek=excluded.min_rynek,
+                 primeira_vez=COALESCE(anuncios.primeira_vez, excluded.primeira_vez),
+                 ultima_vez=excluded.ultima_vez, removido_em=NULL""",
+            (k, a.get("plataforma") or "OLX", a.get("url"), (a.get("titulo") or "")[:150], _int(a.get("categoria")),
+             a.get("distrito") or None, a.get("rua"), (a.get("conta_nome") or "")[:80] or None, preco,
+             _int(a.get("total")), a.get("cor"), _int(a.get("pontos")), a.get("risco"), _int(a.get("min_pk")),
+             _int(a.get("min_rynek")), a.get("primeira_vez") or quando, quando))
+        if preco is not None and (k not in ultimo or ultimo[k] != preco):
+            cur.execute("INSERT OR REPLACE INTO historico_precos VALUES (?, ?, ?, ?)",
+                        (k, quando, preco, _int(a.get("total"))))
+    # os que não apareceram nesta pesquisa: marca quando desapareceram
+    cur.execute("UPDATE anuncios SET removido_em = ? WHERE removido_em IS NULL AND ultima_vez < ?", (quando, quando))
+
+
+def gravar_execucao(con, execucao, fontes, duracao_s=None):
+    quando = execucao["quando"]
+    con.execute("INSERT OR REPLACE INTO execucoes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (quando, int(bool(execucao.get("ok"))), int(bool(execucao.get("local"))), _int(execucao.get("quartos")),
+                 _int(execucao.get("candidatos")), _int(execucao.get("novos_avisados")), _int(duracao_s),
+                 (execucao.get("erro") or None)))
+    for fonte, e in (fontes or {}).items():
+        con.execute("INSERT OR REPLACE INTO fontes_estado VALUES (?, ?, ?, ?)",
+                    (quando, fonte, int(e.get("n") or 0),
+                     json.dumps([str(c) for c in (e.get("codigos") or [])][:10], ensure_ascii=False)))
+
+
+def gravar_db(execucao, fontes=None, todos=None, cand=None, duracao_s=None, caminho=None):
+    """Grava uma pesquisa inteira numa só transação. cand (com cor/pontos) completa os dados de todos."""
+    if todos is not None and cand:
+        por_id = {str(c["id"]): c for c in cand}
+        todos = {k: ({**a, **{c: por_id[str(a["id"])].get(c) for c in ("cor", "pontos", "risco")}}
+                     if str(a["id"]) in por_id else a) for k, a in todos.items()}
+    con = ligar(caminho)
+    try:
+        with con:
+            if todos is not None:
+                gravar_anuncios(con, todos, execucao["quando"])
+            gravar_execucao(con, execucao, fontes, duracao_s)
+    finally:
+        con.close()
+
