@@ -1,0 +1,316 @@
+# -*- coding: utf-8 -*-
+"""Execução completa do radar: recolhe, analisa, avalia, guarda e avisa."""
+import datetime as dt
+import os
+import re
+import sys
+import time
+import traceback
+
+from . import saidas
+from .config import (
+    AGORA, AGORA_ISO, CRITERIOS, DADOS, DISTRITOS, EUR, F_ESTADO, F_EXEC, F_GEO, F_OFERTAS, F_RADAR, LOCAL,
+    PASTA, SESSAO, log,
+)
+from .armazenamento import gravar_json, ler_json
+from .limpeza import RX, analisar
+from .fontes import cambio_do_dia, promocoes, sessao, varrer
+from .localizacao import arredores, carregar_osm, geocodificar, longe_do_mapa, minutos_a_pe, precisao
+from .inspetor import detetar_duplicados, dhash
+from .avaliacao import avaliar, calcular_disponiveis, classificar, passa_filtros
+from .saidas import (
+    ORDEM_AVISO, TG, avisar_fontes_novas, avisar_reddit, boas_vindas_grupo, esc, escrever_readme, foto_url,
+    linha_curta, lista_completa, mensagem, processar_telegram, resumo_diario, silencio,
+)
+
+
+# ============================================================================ principal
+INICIO = time.time()
+
+
+def executar():
+    global INICIO
+    INICIO = time.time()
+    s = sessao()
+    SESSAO["s"] = s
+    cambio_do_dia(s)
+    est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
+    grupo = est.get("tg_grupo")
+    if LOCAL and not grupo:   # pesquisa de reserva no PC: usa o mesmo grupo da nuvem (para o Gabriel também ver)
+        grupo = ler_json(os.path.join(PASTA, "dados", "estado.json"), {}).get("tg_grupo")
+    TG.update(grupo=grupo, novo=False, membros={})
+    geo = ler_json(F_GEO, {})
+    primeira = not est.get("ultima_execucao")
+    execucao = {"quando": AGORA_ISO, "ok": False, "local": LOCAL}
+
+    quartos, cod = varrer(s, 11)
+    if len(quartos) < 50:
+        execucao["erro"] = f"OLX devolveu só {len(quartos)} quartos (código {cod}) – possível bloqueio"
+        log(execucao["erro"])
+        if not est.get("aviso_bloqueio"):
+            saidas.telegram("⚠️ O OLX não está a responder ao radar na nuvem (possível bloqueio). "
+                     "O PC vai assumir as pesquisas quando estiver ligado.")
+            est["aviso_bloqueio"] = AGORA_ISO
+        gravar_json(F_EXEC, execucao)
+        gravar_json(F_ESTADO, est, compacto=True)
+        escrever_readme(ler_json(F_RADAR, {}), "Na última pesquisa o OLX não respondeu à nuvem.")
+        return
+    est.pop("aviso_bloqueio", None)
+    apts, _ = varrer(s, 15, {"filter_float_price:to": 6200, "filter_enum_rooms[0]": "three",
+                             "filter_enum_rooms[1]": "four"}, max_ofertas=1000)
+    log(f"OLX: {len(quartos)} quartos e {len(apts)} apartamentos de 3+ quartos.")
+    todos = {**quartos, **apts}
+    fontes = {"OLX": {"n": len(todos), "codigos": [cod]}}
+
+    # ofertas.json: todos os quartos ativos (para o PC rever a tua tabela)
+    ofertas = {re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"]).group(1): {"id": a["id"], "preco": a["preco"],
+               "titulo": a["titulo"][:90], "reservado": bool(RX["reservado"].search(a["titulo"])),
+               "cat": a.get("categoria")}
+               for a in todos.values() if re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"])}
+    # "completas": a pesquisa chegou ao fim da lista? (o OLX só mostra 1000 por pesquisa) – o PC só tira do
+    # Orçamento os anúncios que faltam numa pesquisa completa
+    gravar_json(F_OFERTAS, {"varredura_ok": True, "quando": AGORA_ISO, "ofertas": ofertas,
+                            "completas": {"11": len(quartos) < 950, "15": len(apts) < 950}}, compacto=True)
+
+    if CRITERIOS.get("fontes_extra"):
+        try:
+            import fontes_extra
+            extras, ef = fontes_extra.recolher_tudo(s, CRITERIOS["cambio"], est, log)
+            fontes.update(ef)
+            for k, a in extras.items():
+                todos.setdefault(k, a)
+        except Exception:
+            log("Fontes extra falharam:\n" + traceback.format_exc()[-800:])
+    iniciadas = set(est.get("fontes_iniciadas") or ["OLX"])
+
+    mem = est["anuncios"]
+    for a in todos.values():
+        analisar(a)
+        if a.get("rua_fixa"):
+            a["rua"] = a["rua_fixa"]
+        k = str(a["id"])
+        old = mem.get(k, {})
+        a["primeira_vez"] = old.get("primeira_vez", AGORA_ISO)
+        a["base"] = old.get("base", primeira or (a.get("plataforma") or "OLX") not in iniciadas)
+        a["hashes"] = old.get("hashes")
+        a["hist_preco"] = old.get("hist_preco", [])
+        if old.get("preco") and a["preco"] and old["preco"] != a["preco"]:
+            a["hist_preco"].append([AGORA.strftime("%d/%m"), old["preco"], a["preco"]])
+        # localização
+        coord = None
+        if a.get("mapa_exato") and a.get("lat"):
+            coord, a["local_exato"] = [a["lat"], a["lon"]], True
+        else:
+            coord = old.get("coord") if old.get("rua") == a["rua"] and old.get("local_exato") else None
+            if coord and longe_do_mapa(coord, a):
+                coord = None
+            a["local_exato"] = bool(coord and old.get("local_exato"))
+        a["coord"] = coord
+        a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
+        a["m_pk"] = old.get("m_pk")
+
+    # o mesmo anúncio publicado em vários sites: fica só o primeiro (o OLX vem primeiro)
+    assin, repetidos = {}, []
+    for k, a in todos.items():
+        sig = a.get("assinatura") or ""
+        if a.get("plataforma") == "Residência" or (len(sig) <= 80 and not re.search(r"\d", a.get("rua") or "")):
+            continue
+        chave_rp = (a.get("categoria"), (a.get("rua") or "").lower(), a.get("preco")) if re.search(r"\d", a.get("rua") or "") else None
+        outro = assin.get(sig) or (assin.get(chave_rp) if chave_rp else None)
+        if outro is not None and (outro.get("plataforma") or "OLX") != (a.get("plataforma") or "OLX"):
+            repetidos.append(k)
+        else:
+            assin.setdefault(sig, a)
+            if chave_rp:
+                assin.setdefault(chave_rp, a)
+    for k in repetidos:
+        del todos[k]
+    if repetidos:
+        log(f"{len(repetidos)} anúncios repetidos noutros sites (já estavam no radar) – ignorados.")
+
+    # pré-filtro barato (preço/bairro/preferências) antes dos pedidos de mapas
+    # (as residências entram sempre, para saberes o preço e os minutos a pé de todas)
+    pre = [a for a in todos.values() if a.get("plataforma") == "Residência" or (
+           a.get("preco") and a.get("pref") != "women" and not a.get("so_mulheres") and not a.get("passagem")
+           and (not a["distrito"] or a["distrito"] in DISTRITOS)
+           and 350 <= a["total"] <= CRITERIOS["max_eur"] * CRITERIOS["cambio"])]
+    # geocodificar as ruas (só as novas; cache)
+    novos_geo = 0
+    for a in pre:
+        # orçamento de tempo: o resto das moradas fica para as próximas pesquisas
+        if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 24 * 60)):
+            novos_geo += a["rua"] not in geo
+            try:
+                c = geocodificar(s, geo, a["rua"])
+            except Exception as e:
+                log(f"Morada '{a['rua']}' deu erro no mapa ({e}) – ignoro.")
+                c = None
+            if c and longe_do_mapa(c, a):
+                log(f"Morada '{a['rua']}' não bate certo com o mapa do OLX ({a['titulo'][:40]}) – uso o mapa do OLX.")
+                c = None
+            if c:
+                a["coord"], a["local_exato"] = c, True
+        if a["coord"] is None and a.get("lat"):
+            a["coord"], a["local_exato"] = [a["lat"], a["lon"]], False
+    gravar_json(F_GEO, geo, compacto=True)
+    for a in todos.values():
+        a["precisao"] = precisao(a)
+    # minutos a pé (só para quem ainda não tem ou mudou de coordenadas)
+    precisa = [a for a in pre if a["coord"] and (a.get("min_pk") is None or mem.get(str(a["id"]), {}).get("coord") != a["coord"])]
+    if precisa:
+        log(f"A calcular caminhos a pé para {len(precisa)} anúncios...")
+        for a, (mp, dp, mr, dr) in zip(precisa, minutos_a_pe(s, [tuple(a["coord"]) for a in precisa])):
+            a["min_pk"], a["m_pk"], a["min_rynek"] = mp, dp, mr
+    osm = carregar_osm(s)
+    for a in pre:
+        if a["coord"]:
+            a.update(arredores(osm, a["coord"]))
+
+    cand = [a for a in pre if passa_filtros(a)]
+    calcular_disponiveis(cand)
+    manuais = processar_telegram(s, est, geo, osm, todos)
+    # fotos (só as novas)
+    falta = [a for a in cand if a.get("hashes") is None]
+    if falta:
+        log(f"A comparar fotos de {len(falta)} anúncios...")
+    for a in falta:
+        if time.time() - INICIO > 30 * 60:
+            log("Tempo de fotos esgotado nesta pesquisa – continuo na próxima.")
+            break
+        hs = []
+        for link in (a.get("fotos") or [])[:4]:
+            try:
+                hs.append(dhash(s, link))
+            except Exception:
+                pass
+            time.sleep(0.25)
+        a["hashes"] = hs
+    detetar_duplicados(cand, todos, mem)
+    for a in cand:
+        a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
+        if a.get("hist_preco"):
+            d, x, y = a["hist_preco"][-1]
+            a["alertas"].append(f"preço mudou a {d}: {x}→{y} zł")
+        a["cor"] = classificar(a)
+
+    # memória (só o necessário)
+    guardar = ("preco", "primeira_vez", "base", "hashes", "hist_preco", "coord", "local_exato", "rua", "min_pk",
+               "min_rynek", "m_pk", "conta_id", "conta_nome", "id", "plataforma")
+    vistos = set()
+    for a in todos.values():
+        k = str(a["id"]); vistos.add(k)
+        mem[k] = {c: a.get(c) for c in guardar if a.get(c) is not None}
+    for k in [k for k in mem if k not in vistos]:      # removidos: guardo 60 dias (fotos de fachadas voltam a aparecer)
+        mem[k].setdefault("removido_em", AGORA_ISO[:10])
+        if (AGORA.date() - dt.date.fromisoformat(mem[k]["removido_em"])).days > 60:
+            del mem[k]
+
+    # radar.json para o PC
+    campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "czynsz", "total",
+              "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "tram_nome", "bus_m", "loja_m",
+              "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
+              "quartos_txt", "quartos_oferecidos", "quartos_total",
+              "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
+              "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor",
+              "plataforma", "residencia", "risco", "inspecao", "telefones", "precisao", "mapa_exato", "lat", "lon")
+    cand.sort(key=lambda a: -a["pontos"])
+    if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
+        est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True
+        primeira_promos = True
+    else:
+        primeira_promos = False
+    promos_novas = promocoes(s, est)
+    est["promos"] = (promos_novas + est.get("promos", []))[:30]
+    radar = {"gerado_em": AGORA_ISO[:10], "criterios": CRITERIOS, "fontes": fontes,
+             "candidatos": [{c: a.get(c) for c in campos} for a in cand], "promocoes": est["promos"],
+             "manuais": est.get("manuais", [])}
+    for c in radar["candidatos"]:
+        c["fotos"] = (c.get("fotos") or [])[:6]
+    gravar_json(F_RADAR, radar)
+    escrever_readme(radar)
+
+    # Telegram
+    notif = set(est.get("notificados", []))
+    if not est.get("avisos_v2"):      # nova versão: as casas que já existiam vão na lista completa, não uma a uma
+        notif |= {str(a["id"]) for a in cand}
+        est["avisos_v2"] = AGORA_ISO
+    avisar = CRITERIOS.get("cores_avisar") or ("99FF33", "8DB4E2")
+    bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in avisar]
+    bons.sort(key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
+    ja_quedas = set(est.get("quedas_avisadas", []))
+    quedas = [a for a in cand if a.get("hist_preco") and a["hist_preco"][-1][2] < a["hist_preco"][-1][1]
+              and f"{a['id']}:{a['preco']}" not in ja_quedas and a.get("cor") in ("99FF33", "8DB4E2")]
+    est["quedas_avisadas"] = (list(ja_quedas) + [f"{a['id']}:{a['preco']}" for a in quedas])[-1000:]
+    sil = silencio()
+    if primeira:
+        top = [a for a in cand if not any("⚠" in x for x in a["alertas"])][:5]
+        txt = [f"✅ <b>Radar ligado.</b> Há <b>{len(cand)}</b> quartos dentro dos teus critérios em Cracóvia. Os 5 melhores agora:"]
+        for a in top:
+            txt.append(f"• {a['pontos']} pts · {a['total']} zł ({EUR(a['total'])} €) · "
+                       f"PK {a.get('min_pk', '?')} min · {esc(a['titulo'][:60])}\n  {a['url']}")
+        txt.append("A partir de agora aviso-te só dos novos. O Excel do radar atualiza-se quando ligares o PC.")
+        saidas.telegram("\n".join(txt), silencioso=sil, para="grupo")
+    if primeira and primeira_promos:
+        for p in promos_novas[:6]:
+            saidas.telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
+                     silencioso=sil, para="grupo")
+    if TG.get("novo") and TG.get("grupo"):          # acabaste de criar o grupo: apresentação + melhores atuais
+        boas_vindas_grupo(cand, est, excluir={a["id"] for a in bons[:CRITERIOS["max_alertas_por_execucao"]]})
+    if not primeira:
+        mx = CRITERIOS["max_alertas_por_execucao"]
+        for a in bons[:mx]:
+            tit = {"99FF33": "💚 Quarto novo VERDE (excelente)", "8DB4E2": "💙 Quarto novo AZUL (muito interessante)",
+                   "D9D9D9": "⚪ Quarto novo (razoável – há melhores)"}.get(a["cor"], "🏠 Quarto novo")
+            if a.get("categoria") == 15:
+                tit = tit.replace("Quarto novo", "Apartamento para grupo")
+            saidas.telegram(mensagem(a, tit), foto_url(a), silencioso=sil, para="grupo")
+            time.sleep(1)
+        if len(bons) > mx:
+            resto = ["… e mais estes anúncios novos (sem foto, para não encher o grupo):"]
+            for a in bons[mx:mx + 40]:
+                resto.append(linha_curta(a))
+            saidas.telegram("\n".join(resto), silencioso=sil, para="grupo")
+        for a in quedas[:3]:
+            saidas.telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil, para="grupo")
+        for p in promos_novas[:6]:
+            saidas.telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
+                     silencioso=sil, para="grupo")
+    if not primeira:
+        avisar_reddit(todos, cand, notif, est, sil)
+        if not est.get("dicas_seguranca_v1"):
+            from . import inspetor
+            if saidas.telegram(inspetor.DICAS_SEGURANCA, para="grupo"):
+                est["dicas_seguranca_v1"] = AGORA_ISO
+        avisar_fontes_novas(fontes, iniciadas, todos, cand, sil)
+        if not est.get("lista_completa_v2"):
+            lista_completa(cand)
+            est["lista_completa_v2"] = AGORA_ISO
+    est["fontes_iniciadas"] = sorted(iniciadas | {p for p, e in fontes.items() if e.get("n")})
+    est["fontes_ultimas"] = fontes
+    est["tg_grupo"] = TG.get("grupo")
+    resumo_diario(est, cand, bons)
+    est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
+    est["ultima_execucao"] = AGORA_ISO
+    try:
+        from . import inspetor
+        inspetor.gravar(DADOS)
+    except Exception:
+        pass
+    gravar_json(F_ESTADO, est, compacto=True)
+    execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos),
+                    fontes={p: e.get("n", 0) for p, e in fontes.items()})
+    gravar_json(F_EXEC, execucao)
+    log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
+
+
+def main():
+    if "--teste-telegram" in sys.argv:
+        ok = saidas.telegram("✅ Teste do radar de casas: as mensagens estão a chegar.")
+        print("Telegram OK" if ok else "Telegram FALHOU")
+        sys.exit(0 if ok else 1)
+    try:
+        executar()
+    except Exception:
+        log("ERRO:\n" + traceback.format_exc())
+        gravar_json(F_EXEC, {"quando": AGORA_ISO, "ok": False, "erro": traceback.format_exc()[-500:], "local": LOCAL})
+        raise
