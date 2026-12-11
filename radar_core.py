@@ -511,8 +511,8 @@ def analisar(a):
 
 RUA_RX = re.compile(
     r"(?:\bul\b\.?|\bulica|\bulicy|\bal\.|\baleja|\balei|\bos\.|\bosiedle|\bpl\.|\bplac[u]?|\bprzy)\s*"
-    r"((?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+\s?){1,3}?)\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
-RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+\s){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
+    r"((?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+[ \t]?){1,3}?)\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
+RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+[ \t]){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
 NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Politechnika", "Rynek", "Centrum", "AGH", "UEK", "UJ",
            "Galeria", "Dworzec", "Park", "Tramwaj", "Kampus", "Plac", "Rondo", "Mieszkanie", "Wynajmę", "Bez", "Pokoje",
            "Duży", "Mały", "Jasny", "Tanio", "Komfortowy", "Przytulny", "Do", "Od", "Na", "Dla", "Studio", "Room",
@@ -548,6 +548,7 @@ def variantes_rua(rua):
     for suf, novo in (("iej", "a"), ("ej", "a"), ("ą", "a"), ("ym", "y"), ("im", "i")):
         if nome.endswith(suf):
             vs.append(nome[: -len(suf)] + novo)
+            break                       # "Długiej" → só "Długa" (não também "Długia")
     return [(v + (" " + num if num else "")).strip() for v in vs]
 
 
@@ -672,6 +673,59 @@ def dhash(s, link):
         for x in range(8):
             bits = (bits << 1) | (1 if px[y * 9 + x] > px[y * 9 + x + 1] else 0)
     return bits
+
+
+def detetar_duplicados(cand, todos, mem):
+    """Fotos iguais entre contas diferentes (original vs. cópia), mesmo dono (mesmo telefone) e texto copiado.
+    Preenche em cada candidato: dup_fotos, copiado_por, mesmo_dono, fotos_outro_site e dup_texto."""
+    chaves = {str(k) for k in todos}
+    com_hash = [b for b in list(cand) + [m for k, m in mem.items() if m.get("hashes") and k not in chaves] if b.get("hashes")]
+    plat = lambda x: x.get("plataforma") or "OLX"
+    for a in cand:
+        a["dup_fotos"], a["dup_texto"], a["copiado_por"], a["fotos_outro_site"] = [], [], [], []
+        a["mesmo_dono"] = []
+        vistos_dup = set()
+        for b in com_hash:
+            if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
+                continue
+            iguais = any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"])
+            if iguais and plat(a) != plat(b):          # o mesmo quarto noutro site: normal, a não ser que mude o preço/rua
+                vistos_dup.add(b["id"])
+                pa, pb = a.get("preco") or 0, b.get("preco") or 0
+                ra, rb = (set(re.findall(r"[a-ząćęłńóśźż]{4,}", _rua_base(x.get("rua")))) for x in (a, b))
+                rua_diferente = bool(ra and rb and not (ra & rb))
+                if (pa and pb and abs(pa - pb) > 0.35 * max(pa, pb)) or rua_diferente:
+                    a["fotos_outro_site"].append(f"{plat(b)}: {pb or '?'} zł, {b.get('rua') or 'rua ?'}")
+                continue
+            if iguais:
+                vistos_dup.add(b["id"])
+                # Decisão única e coerente para o par (antes cada anúncio podia achar-se "o original").
+                # O original é o anúncio publicado primeiro (data de criação no OLX; senão, 1.ª vez que o vi).
+                def _chave(x):
+                    xt = todos.get(x["id"]) or {}
+                    return (xt.get("criado") or x.get("criado") or "9",
+                            (mem.get(str(x["id"]), {}).get("primeira_vez") or x.get("primeira_vez") or "9"), str(x["id"]))
+                n_iguais = sum(1 for h1 in (a.get("hashes") or []) for h2 in b["hashes"] if bin(h1 ^ h2).count("1") <= 6)
+                ref = f"{b['id']} ({b.get('conta_nome', '?')}, {n_iguais} foto{'s' if n_iguais > 1 else ''} em comum)"
+                try:
+                    import inspetor as _insp
+                    _tel = lambda x: set(_insp.telefones((x.get("titulo") or "") + " " + (x.get("descricao") or "")))
+                    tel_comum = _tel(a) & _tel(todos.get(b["id"]) or b)
+                except Exception:
+                    tel_comum = set()
+                if any({str(a["id"]), str(b["id"])} <= g for g in MESMO_DONO_CONFIRMADO):
+                    tel_comum = {"confirmado"}
+                if tel_comum:                          # o mesmo número nos dois = a mesma pessoa, não é cópia
+                    a.setdefault("mesmo_dono", []).append(f"{b['id']} ({b.get('conta_nome', '?')})")
+                    continue
+                if _chave(a) < _chave(b):
+                    a["copiado_por"].append(ref)
+                else:
+                    a["dup_fotos"].append(ref)
+        for b in todos.values():
+            if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 and plat(a) == plat(b) \
+                    and b.get("assinatura") == a["assinatura"]:
+                a["dup_texto"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
 
 
 # ============================================================================ avaliação
@@ -805,7 +859,7 @@ def avaliar(a, ofertas_todas):
         nivel, fz, fr = "?", [], []
     if (a.get("dup_fotos") or a.get("copiado_por")) and nivel in ("baixo", "?"):
         nivel = "médio"                      # fotos partilhadas entre contas: nunca "risco baixo"
-        fr = fr + ["fotos iguais noutra conta de OLX"]
+        fr = fr + ["as mesmas fotos aparecem noutra conta de OLX"]   # sem "fotos iguais": isso é só para a cópia (vermelho)
     try:
         if a.get("telefones"):
             g, txt = inspetor.avaliar_telefone(SESSAO.get("s"), a["telefones"][0], DADOS, log)
@@ -1626,54 +1680,8 @@ def executar():
                 pass
             time.sleep(0.25)
         a["hashes"] = hs
-    chaves = {str(k) for k in todos}
-    com_hash = [b for b in list(cand) + [m for k, m in mem.items() if m.get("hashes") and k not in chaves] if b.get("hashes")]
-    plat = lambda x: x.get("plataforma") or "OLX"
+    detetar_duplicados(cand, todos, mem)
     for a in cand:
-        a["dup_fotos"], a["dup_texto"], a["copiado_por"], a["fotos_outro_site"] = [], [], [], []
-        a["mesmo_dono"] = []
-        vistos_dup = set()
-        for b in com_hash:
-            if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
-                continue
-            iguais = any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"])
-            if iguais and plat(a) != plat(b):          # o mesmo quarto noutro site: normal, a não ser que mude o preço/rua
-                vistos_dup.add(b["id"])
-                pa, pb = a.get("preco") or 0, b.get("preco") or 0
-                ra, rb = (set(re.findall(r"[a-ząćęłńóśźż]{4,}", _rua_base(x.get("rua")))) for x in (a, b))
-                rua_diferente = bool(ra and rb and not (ra & rb))
-                if (pa and pb and abs(pa - pb) > 0.35 * max(pa, pb)) or rua_diferente:
-                    a["fotos_outro_site"].append(f"{plat(b)}: {pb or '?'} zł, {b.get('rua') or 'rua ?'}")
-                continue
-            if iguais:
-                vistos_dup.add(b["id"])
-                # Decisão única e coerente para o par (antes cada anúncio podia achar-se "o original").
-                # O original é o anúncio publicado primeiro (data de criação no OLX; senão, 1.ª vez que o vi).
-                def _chave(x):
-                    xt = todos.get(x["id"]) or {}
-                    return (xt.get("criado") or x.get("criado") or "9",
-                            (mem.get(str(x["id"]), {}).get("primeira_vez") or x.get("primeira_vez") or "9"), str(x["id"]))
-                n_iguais = sum(1 for h1 in (a.get("hashes") or []) for h2 in b["hashes"] if bin(h1 ^ h2).count("1") <= 6)
-                ref = f"{b['id']} ({b.get('conta_nome', '?')}, {n_iguais} foto{'s' if n_iguais > 1 else ''} em comum)"
-                try:
-                    import inspetor as _insp
-                    _tel = lambda x: set(_insp.telefones((x.get("titulo") or "") + " " + (x.get("descricao") or "")))
-                    tel_comum = _tel(a) & _tel(todos.get(b["id"]) or b)
-                except Exception:
-                    tel_comum = set()
-                if any({str(a["id"]), str(b["id"])} <= g for g in MESMO_DONO_CONFIRMADO):
-                    tel_comum = {"confirmado"}
-                if tel_comum:                          # o mesmo número nos dois = a mesma pessoa, não é cópia
-                    a.setdefault("mesmo_dono", []).append(f"{b['id']} ({b.get('conta_nome', '?')})")
-                    continue
-                if _chave(a) < _chave(b):
-                    a["copiado_por"].append(ref)
-                else:
-                    a["dup_fotos"].append(ref)
-        for b in todos.values():
-            if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 and plat(a) == plat(b) \
-                    and b.get("assinatura") == a["assinatura"]:
-                a["dup_texto"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
         a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
         if a.get("hist_preco"):
             d, x, y = a["hist_preco"][-1]
