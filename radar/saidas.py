@@ -242,6 +242,8 @@ def mensagem(a, titulo="🏠 Quarto novo"):
         linhas.append("💶 preço não indicado")
     if a.get("min_pk") is not None:
         aprox = {"exata": "", "rua": " (aprox.: algures na rua)", "zona": " (aprox.: só a zona)"}.get(p, " (aprox.)")
+        if a.get("min_aprox"):
+            aprox += " (estimativa em linha reta: o mapa de caminhos falhou)"
         linhas.append(f"🚶 PK {a['min_pk']} min · Rynek {a['min_rynek']} min{aprox}")
     viz = []
     if a.get("tram_m") is not None:
@@ -420,8 +422,8 @@ def processar_telegram(s, est, geo, osm, todos):
             a["coord"] = geocodificar(s, geo, a.get("rua")) if a.get("rua") else None
             a["local_exato"] = bool(a["coord"])
             if a["coord"]:
-                (mp, dp, mr, dr), = minutos_a_pe(s, [tuple(a["coord"])])
-                a["min_pk"], a["m_pk"], a["min_rynek"] = mp, dp, mr
+                (mp, dp, mr, dr, aprox), = minutos_a_pe(s, [tuple(a["coord"])])
+                a["min_pk"], a["m_pk"], a["min_rynek"], a["min_aprox"] = mp, dp, mr, aprox
                 a.update(arredores(osm, a["coord"]))
         a["primeira_vez"] = AGORA_ISO
         a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
