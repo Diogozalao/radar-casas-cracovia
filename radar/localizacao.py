@@ -43,27 +43,35 @@ def geocodificar(s, cache, rua):
     return res
 
 
-def minutos_a_pe(s, pontos):
-    """pontos: lista de (lat, lon). Devolve [(min_pk, m_pk, min_rynek, m_rynek)] via OSRM (perfil a pé)."""
-    out = []
+def minutos_a_pe(s, pontos, prazo=None):
+    """pontos: lista de (lat, lon). Devolve [(min_pk, m_pk, min_rynek, m_rynek, aprox)] via OSRM (perfil a pé).
+    aprox=True: o OSRM falhou (ou passou o prazo, em time.time()) e o valor é a distância em linha reta × 1,3 –
+    fica marcado para ser calculado outra vez na pesquisa seguinte. Depois da primeira falha não tento mais
+    lotes nesta chamada (cada falha custa 40 s e a pesquisa na nuvem tem 45 min)."""
+    out, falhou = [], False
     for i in range(0, len(pontos), 50):
         lote = pontos[i:i + 50]
-        coords = ";".join(f"{lo:.6f},{la:.6f}" for la, lo in lote) + f";{PK[1]},{PK[0]};{RYNEK[1]},{RYNEK[0]}"
         n = len(lote)
-        try:
-            r = s.get(OSRM + coords, params={"sources": ";".join(map(str, range(n))),
-                                              "destinations": f"{n};{n + 1}", "annotations": "duration,distance"},
-                      headers={"User-Agent": UA_OSM}, timeout=40)
-            j = r.json()
-            for k in range(n):
-                d, m = j["durations"][k], j["distances"][k]
-                out.append((round(d[0] / 60), round(m[0]), round(d[1] / 60), round(m[1])))
-        except Exception as e:
-            log(f"OSRM falhou ({e}); uso a distância em linha reta.")
-            for la, lo in lote:
-                dp, dr = haversine((la, lo), PK) * 1.3, haversine((la, lo), RYNEK) * 1.3
-                out.append((round(dp / 80), round(dp), round(dr / 80), round(dr)))
-        time.sleep(1)
+        if not falhou and (prazo is None or time.time() < prazo):
+            coords = ";".join(f"{lo:.6f},{la:.6f}" for la, lo in lote) + f";{PK[1]},{PK[0]};{RYNEK[1]},{RYNEK[0]}"
+            try:
+                r = s.get(OSRM + coords, params={"sources": ";".join(map(str, range(n))),
+                                                  "destinations": f"{n};{n + 1}", "annotations": "duration,distance"},
+                          headers={"User-Agent": UA_OSM}, timeout=40)
+                j = r.json()
+                res = []
+                for k in range(n):
+                    d, m = j["durations"][k], j["distances"][k]
+                    res.append((round(d[0] / 60), round(m[0]), round(d[1] / 60), round(m[1]), False))
+                out += res
+                time.sleep(1)
+                continue
+            except Exception as e:
+                falhou = True
+                log(f"OSRM falhou ({e}); uso a distância em linha reta (volto a tentar na próxima pesquisa).")
+        for la, lo in lote:
+            dp, dr = haversine((la, lo), PK) * 1.3, haversine((la, lo), RYNEK) * 1.3
+            out.append((round(dp / 80), round(dp), round(dr / 80), round(dr), True))
     return out
 
 

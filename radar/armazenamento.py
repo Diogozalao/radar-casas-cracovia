@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS anuncios (
     risco TEXT,
     min_pk INTEGER,
     min_rynek INTEGER,
+    nos_criterios INTEGER,
+    analise TEXT,
     primeira_vez TEXT,
     ultima_vez TEXT,
     removido_em TEXT
@@ -86,10 +88,35 @@ CREATE INDEX IF NOT EXISTS idx_fontes_fonte ON fontes_estado (fonte, quando);
 """
 
 
+# análise completa guardada (em JSON) para cada anúncio – a mesma informação do radar.json, para todos
+CAMPOS_ANALISE = (
+    "id", "url", "titulo", "plataforma", "categoria", "distrito", "rua", "coord", "local_exato", "precisao", "preco",
+    "czynsz", "total", "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "min_aprox", "tram_m", "tram_nome", "bus_m",
+    "loja_m", "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
+    "quartos_txt", "quartos_oferecidos", "quartos_total", "n_quartos", "curto", "longo", "prefere_longo",
+    "disponiveis", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez", "pontos", "alertas",
+    "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "cor", "risco", "inspecao", "residencia",
+    "taxa_agencia", "so_mulheres", "passagem", "fechadura", "lavar", "internet", "duas_wc", "mobilado",
+    "nos_criterios",
+)
+COLUNAS_NOVAS = {"nos_criterios": "INTEGER", "analise": "TEXT"}
+
+
 def ligar(caminho=None):
     con = sqlite3.connect(caminho or F_DB)
     con.executescript(ESQUEMA)
+    existentes = {r[1] for r in con.execute("PRAGMA table_info(anuncios)")}
+    for col, tipo in COLUNAS_NOVAS.items():           # bases criadas antes destas colunas
+        if col not in existentes:
+            con.execute(f"ALTER TABLE anuncios ADD COLUMN {col} {tipo}")
     return con
+
+
+def _analise(a):
+    d = {c: a.get(c) for c in CAMPOS_ANALISE if a.get(c) not in (None, "", [], {})}
+    if "fotos" in d:
+        d["fotos"] = d["fotos"][:6]
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"), default=str)
 
 
 def _int(x):
@@ -110,19 +137,23 @@ def gravar_anuncios(con, todos, quando):
         preco = _int(a.get("preco"))
         cur.execute(
             """INSERT INTO anuncios (id, plataforma, url, titulo, categoria, distrito, rua, conta_nome, preco, total,
-                                     cor, pontos, risco, min_pk, min_rynek, primeira_vez, ultima_vez, removido_em)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                                     cor, pontos, risco, min_pk, min_rynek, nos_criterios, analise, primeira_vez,
+                                     ultima_vez, removido_em)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
                ON CONFLICT(id) DO UPDATE SET
                  plataforma=excluded.plataforma, url=excluded.url, titulo=excluded.titulo,
                  categoria=excluded.categoria, distrito=excluded.distrito, rua=excluded.rua,
                  conta_nome=excluded.conta_nome, preco=excluded.preco, total=excluded.total, cor=excluded.cor,
                  pontos=excluded.pontos, risco=excluded.risco, min_pk=excluded.min_pk, min_rynek=excluded.min_rynek,
+                 nos_criterios=excluded.nos_criterios, analise=excluded.analise,
                  primeira_vez=COALESCE(anuncios.primeira_vez, excluded.primeira_vez),
                  ultima_vez=excluded.ultima_vez, removido_em=NULL""",
             (k, a.get("plataforma") or "OLX", a.get("url"), (a.get("titulo") or "")[:150], _int(a.get("categoria")),
              a.get("distrito") or None, a.get("rua"), (a.get("conta_nome") or "")[:80] or None, preco,
              _int(a.get("total")), a.get("cor"), _int(a.get("pontos")), a.get("risco"), _int(a.get("min_pk")),
-             _int(a.get("min_rynek")), a.get("primeira_vez") or quando, quando))
+             _int(a.get("min_rynek")),
+             None if a.get("nos_criterios") is None else int(bool(a["nos_criterios"])), _analise(a),
+             a.get("primeira_vez") or quando, quando))
         if preco is not None and (k not in ultimo or ultimo[k] != preco):
             cur.execute("INSERT OR REPLACE INTO historico_precos VALUES (?, ?, ?, ?)",
                         (k, quando, preco, _int(a.get("total"))))

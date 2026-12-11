@@ -108,7 +108,7 @@ def executar():
             a["local_exato"] = bool(coord and old.get("local_exato"))
         a["coord"] = coord
         a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
-        a["m_pk"] = old.get("m_pk")
+        a["m_pk"], a["min_aprox"] = old.get("m_pk"), old.get("min_aprox", False)
 
     # o mesmo anúncio publicado em vários sites: fica só o primeiro (o OLX vem primeiro)
     assin, repetidos = {}, []
@@ -157,11 +157,11 @@ def executar():
     for a in todos.values():
         a["precisao"] = precisao(a)
     # minutos a pé (só para quem ainda não tem ou mudou de coordenadas)
-    precisa = [a for a in pre if a["coord"] and (a.get("min_pk") is None or mem.get(str(a["id"]), {}).get("coord") != a["coord"])]
+    precisa = [a for a in pre if precisa_caminho(a, mem)]
     if precisa:
         log(f"A calcular caminhos a pé para {len(precisa)} anúncios...")
-        for a, (mp, dp, mr, dr) in zip(precisa, minutos_a_pe(s, [tuple(a["coord"]) for a in precisa])):
-            a["min_pk"], a["m_pk"], a["min_rynek"] = mp, dp, mr
+        for a, r in zip(precisa, minutos_a_pe(s, [tuple(a["coord"]) for a in precisa])):
+            a["min_pk"], a["m_pk"], a["min_rynek"], _, a["min_aprox"] = r
     osm = carregar_osm(s)
     for a in pre:
         if a["coord"]:
@@ -194,9 +194,17 @@ def executar():
             a["alertas"].append(f"preço mudou a {d}: {x}→{y} zł")
         a["cor"] = classificar(a)
 
+    # análise completa também dos anúncios fora dos teus critérios (para o site: outros critérios, outros sítios).
+    # Não mexe nos candidatos, nos avisos do Telegram nem no radar.json.
+    try:
+        analisar_resto(s, todos, cand, geo, osm, mem, novos_geo)
+    except Exception:
+        log("Análise dos anúncios fora dos critérios falhou (os candidatos não são afetados):\n" +
+            traceback.format_exc()[-800:])
+
     # memória (só o necessário)
     guardar = ("preco", "primeira_vez", "base", "hashes", "hist_preco", "coord", "local_exato", "rua", "min_pk",
-               "min_rynek", "m_pk", "conta_id", "conta_nome", "id", "plataforma")
+               "min_rynek", "m_pk", "min_aprox", "conta_id", "conta_nome", "id", "plataforma")
     vistos = set()
     for a in todos.values():
         k = str(a["id"]); vistos.add(k)
@@ -208,7 +216,7 @@ def executar():
 
     # radar.json para o PC
     campos = ("id", "url", "titulo", "categoria", "distrito", "rua", "coord", "local_exato", "preco", "czynsz", "total",
-              "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "tram_m", "tram_nome", "bus_m", "loja_m",
+              "total_base", "media", "kaucja", "min_pk", "m_pk", "min_rynek", "min_aprox", "tram_m", "tram_nome", "bus_m", "loja_m",
               "loja_nome", "lojas_500m", "cama", "quarto_m2", "cozinha", "aquecimento", "pessoas", "quartos_casa",
               "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
@@ -307,6 +315,71 @@ def executar():
     gravar_json(F_EXEC, execucao)
     guardar_na_base(execucao, fontes, todos, cand)
     log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
+
+
+MAX_CAMINHOS_RESTO = 300   # anúncios fora dos critérios com caminho a pé (OSRM) por pesquisa
+PRAZO_RESTO = 33           # minutos depois do início: a partir daqui nada de pedidos para os de fora
+
+
+def precisa_caminho(a, mem):
+    """Calcular os minutos a pé? Sim se ainda não há, se a localização mudou ou se o último valor foi uma
+    estimativa em linha reta (o OSRM tinha falhado)."""
+    return bool(a.get("coord")) and (a.get("min_pk") is None or a.get("min_aprox")
+                                     or mem.get(str(a["id"]), {}).get("coord") != a["coord"])
+
+
+def analisar_resto(s, todos, cand, geo, osm, mem, novos_geo=0, limite_geo=220):
+    """Dá a todos os anúncios que não são candidatos a mesma análise dos candidatos: localização (com o que sobrar
+    do orçamento de moradas desta pesquisa), minutos a pé, arredores, pontos e cor. O inspetor corre só com o
+    texto (sem pedidos à internet) e não há comparação de fotos. Marca cada anúncio com nos_criterios."""
+    ids_cand = {str(a["id"]) for a in cand}
+    for a in cand:
+        a["nos_criterios"] = True
+    outros = [a for a in todos.values() if str(a["id"]) not in ids_cand]
+    for a in outros:
+        a["nos_criterios"] = False
+    for a in outros:
+        if a.get("coord") is None and a.get("rua") and (a["rua"] in geo or (
+                novos_geo < limite_geo and time.time() - INICIO < 24 * 60)):
+            novos_geo += a["rua"] not in geo
+            try:
+                c = geocodificar(s, geo, a["rua"])
+            except Exception:
+                c = None
+            if c and not longe_do_mapa(c, a):
+                a["coord"], a["local_exato"] = c, True
+        if a.get("coord") is None and a.get("lat"):
+            a["coord"], a["local_exato"] = [a["lat"], a["lon"]], False
+        a["precisao"] = precisao(a)
+    gravar_json(F_GEO, geo, compacto=True)
+    # caminhos a pé: no máximo MAX_CAMINHOS_RESTO por pesquisa e só até PRAZO_RESTO minutos depois do início
+    # (a pesquisa na nuvem morre aos 45 min); os outros ficam com a estimativa em linha reta, marcada como
+    # aproximada, e são calculados nas pesquisas seguintes
+    precisa = [a for a in outros if precisa_caminho(a, mem)]
+    if precisa:
+        agora_osrm, depois = precisa[:MAX_CAMINHOS_RESTO], precisa[MAX_CAMINHOS_RESTO:]
+        log(f"Fora dos critérios: a calcular caminhos a pé para {len(agora_osrm)} anúncios"
+            + (f" (+{len(depois)} nas próximas pesquisas)..." if depois else "..."))
+        prazo = INICIO + PRAZO_RESTO * 60
+        for a, r in zip(agora_osrm, minutos_a_pe(s, [tuple(a["coord"]) for a in agora_osrm], prazo=prazo)):
+            a["min_pk"], a["m_pk"], a["min_rynek"], _, a["min_aprox"] = r
+        for a, r in zip(depois, minutos_a_pe(s, [tuple(a["coord"]) for a in depois], prazo=0)):
+            a["min_pk"], a["m_pk"], a["min_rynek"], _, a["min_aprox"] = r
+    sessao_antes = SESSAO.get("s")
+    SESSAO["s"] = None                     # inspetor só com o texto: sem RDAP nem ktoto.info para 1000+ anúncios
+    try:
+        for a in outros:
+            if a.get("coord"):
+                a.update(arredores(osm, a["coord"]))
+            a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
+            if a.get("hist_preco"):
+                d, x, y = a["hist_preco"][-1]
+                a["alertas"].append(f"preço mudou a {d}: {x}→{y} zł")
+            a["cor"] = classificar(a)
+    finally:
+        SESSAO["s"] = sessao_antes
+    log(f"Análise completa de {len(outros)} anúncios fora dos teus critérios.")
+    return outros
 
 
 def guardar_na_base(execucao, fontes, todos=None, cand=None):
