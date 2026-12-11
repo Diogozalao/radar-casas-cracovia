@@ -79,7 +79,8 @@ EUR = lambda zl: round(zl / CRITERIOS["cambio"])
 
 
 def log(msg):
-    linha = f"[{AGORA:%Y-%m-%d %H:%M}] {msg}"
+    agora = dt.datetime.now(TZ) if TZ else dt.datetime.now()   # hora real (antes ficava sempre a do início)
+    linha = f"[{agora:%Y-%m-%d %H:%M}] {msg}"
     print(linha, flush=True)
     if not F_LOG:
         return

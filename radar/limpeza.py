@@ -147,7 +147,7 @@ def quartos_reais(t, q):
 def analisar(a):
     t = limpar(a["titulo"] + "\n" + a["descricao"])
     tl = t.lower()
-    preco = a["preco"] or 0
+    preco = a.get("preco") or 0
     incl = bool(RX["incl"].search(t))
     # despesas e total
     media = None
@@ -159,7 +159,7 @@ def analisar(a):
     total = base = None
     for m in list(RX["total2"].finditer(t)) + list(RX["total"].finditer(t)):
         v = numero(m.group(1))
-        if v and (preco < v <= preco + 1000 or (v == preco and incl)):
+        if v and ((preco < v <= preco + 1000) if preco else 300 <= v <= 8000) or (v and v == preco and incl):
             total, base = v, "o anúncio diz"
             break
     if a.get("categoria") == 15:          # apartamento inteiro: dividir pelos quartos
@@ -179,6 +179,10 @@ def analisar(a):
             total, base = preco + media, "renda + despesas"
         else:
             total, base = preco + 300, "despesas estimadas em 300 zł"
+    if not preco and base != "o anúncio diz":
+        # sem preço no anúncio: não invento um total (antes ficava 0 + 300 zł de despesas = 300 zł, o que parecia
+        # uma pechincha e fazia o inspetor gritar "preço muito abaixo do normal")
+        total, base = None, "o anúncio não diz o preço"
     kau = RX["kaucja"].search(t)
     m2s = [float(x.replace(",", ".")) for x in RX["m2"].findall(t)]
     quarto_m2 = next((x for x in m2s if 5 <= x <= 35), None) if a.get("categoria") != 15 else None
