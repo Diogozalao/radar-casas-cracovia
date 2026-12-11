@@ -697,13 +697,15 @@ def avaliar(a, ofertas_todas):
     if mp is not None:
         pior = max(mp, mr)
         if pior <= C["min_a_pe_ideal"]:
-            pts += 20; fortes.append(f"a pé: PK {mp} min, Rynek {mr} min")
+            pts += 20; fortes.append(f"a pé: PK {mp} min, Rynek {mr} min" + ("" if precisao(a) == "exata" else " (aprox.)"))
         elif pior <= C["min_a_pe_aceitavel"]:
             pts += 8
         else:
             pts -= 5
         if not a.get("local_exato"):
             al.append("localização aproximada (só o bairro) – confirma a rua"); pts -= 4
+        elif precisao(a) == "rua":
+            al.append("o anúncio só diz a rua, sem número – pergunta a morada exata")
     if a.get("tram_m") is not None and a["tram_m"] <= C["tram_perto_m"]:
         pts += 5; fortes.append(f"elétrico a {a['tram_m']} m")
     elif a.get("bus_m") is not None and a["bus_m"] <= C["bus_perto_m"]:
@@ -766,10 +768,16 @@ def avaliar(a, ofertas_todas):
     if a.get("suspeito") and not so_contacto:     # fora do OLX, falar de WhatsApp é normal; pagar antes não
         al.append(f"⚠ pede contacto/pagamento fora do OLX ('{a['suspeito']}')"); pts -= 40
     if a.get("dup_fotos"):
-        al.append("⚠ fotos iguais às de outra conta: " + ", ".join(a["dup_fotos"][:2])); pts -= 25
+        al.append("⚠ fotos iguais às de outra conta, que publicou primeiro: " + ", ".join(a["dup_fotos"][:2]) +
+                  " – este pode ser cópia. Pergunta aos dois se são a mesma pessoa, "
+                  "compara o nº de telefone e só avança com visita/videochamada"); pts -= 25
     if a.get("copiado_por"):
-        al.append("as fotos deste anúncio aparecem noutra conta (" + ", ".join(a["copiado_por"][:2]) +
-                  ") – este parece o original, mas confirma por videochamada"); pts -= 4
+        al.append("⚠ CONTAS DIFERENTES com as mesmas fotos: " + ", ".join(a["copiado_por"][:2]) +
+                  " publicou depois – pode ser o mesmo senhorio com 2 contas ou alguém a copiar. "
+                  "Confirma por videochamada antes de pagar"); pts -= 6
+    if a.get("mesmo_dono"):
+        al.append("outra conta com as mesmas fotos e o MESMO telefone (" + ", ".join(a["mesmo_dono"][:2]) +
+                  ") – é o mesmo senhorio, não é cópia")
     if a.get("dup_texto"):
         al.append("⚠ o mesmo texto noutra conta: " + ", ".join(a["dup_texto"][:2])); pts -= 15
     try:
@@ -795,6 +803,16 @@ def avaliar(a, ofertas_todas):
     except Exception as e:
         log(f"Inspetor falhou em {a.get('id')}: {e}")
         nivel, fz, fr = "?", [], []
+    if (a.get("dup_fotos") or a.get("copiado_por")) and nivel in ("baixo", "?"):
+        nivel = "médio"                      # fotos partilhadas entre contas: nunca "risco baixo"
+        fr = fr + ["fotos iguais noutra conta de OLX"]
+    try:
+        if a.get("telefones"):
+            g, txt = inspetor.avaliar_telefone(SESSAO.get("s"), a["telefones"][0], DADOS, log)
+            if g == "ok":
+                fortes.append(txt)
+    except Exception:
+        pass
     a["risco"], a["inspecao"] = nivel, fz + fr
     for x in reversed(fz):
         al.insert(0, "🚨 golpe provável: " + x); pts -= 40
@@ -821,6 +839,9 @@ def cambio_do_dia(s):
 CORES = {"99FF33": "💚 verde – excelente", "8DB4E2": "💙 azul – muito interessante",
          "D9D9D9": "⚪ cinzento claro – não é má, há melhor", "808080": "⚫ cinzento escuro – fora dos critérios",
          "C00000": "🔴 vermelho – fora de questão"}
+# anúncios de contas diferentes que confirmaste serem do mesmo senhorio (mesmo telefone no "Pokaż numer")
+MESMO_DONO_CONFIRMADO = [{"1115936411", "1118034759"}]   # Szewska, Mateusz, 694 079 899
+
 ALERTAS_FORTES = ("fora do OLX", "fotos iguais", "mesmo texto", "quarto de passagem", "golpe provável")
 
 
@@ -1079,17 +1100,50 @@ def lista_completa(cand):
         time.sleep(1.5)
 
 
+def precisao(a):
+    """Quão certa é a localização: 'exata' (número da porta ou pino exato do anúncio), 'rua' (só o nome da rua:
+    o ponto é algures na rua), 'zona' (círculo aproximado do mapa do OLX) ou None (não sei)."""
+    if not a.get("coord"):
+        return None
+    if a.get("mapa_exato") and a.get("lat") and list(a["coord"]) == [a["lat"], a["lon"]]:
+        return "exata"
+    if a.get("local_exato"):
+        return "exata" if re.search(r"\d", a.get("rua") or "") else "rua"
+    return "zona"
+
+
+PRECISAO_TXT = {"exata": "morada exata",
+                "rua": "⚠ só sei a RUA, não o número – o ponto no mapa e os minutos são aproximados",
+                "zona": "⚠ NÃO sei a morada – só a zona aproximada do mapa do anúncio"}
+
+
+def link_maps(a):
+    """Link do Google Maps honesto: trajeto até à PK se a morada é exata; senão mostra a rua/zona."""
+    from urllib.parse import quote_plus
+    p = a.get("precisao") or precisao(a)
+    pk = "Politechnika+Krakowska,+Warszawska+24,+Krak%C3%B3w"
+    if p == "exata":
+        orig = quote_plus(f"{a['rua']}, Kraków") if re.search(r"\d", a.get("rua") or "") else f"{a['coord'][0]},{a['coord'][1]}"
+        return f"https://www.google.com/maps/dir/?api=1&origin={orig}&destination={pk}&travelmode=walking"
+    if p == "rua":
+        return f"https://www.google.com/maps/search/?api=1&query={quote_plus(a['rua'] + ', Kraków')}"
+    if p == "zona":
+        return f"https://www.google.com/maps/search/?api=1&query={a['coord'][0]},{a['coord'][1]}"
+    return None
+
+
 def mensagem(a, titulo="🏠 Quarto novo"):
     linhas = [f"<b>{titulo} · {a['pontos']} pts</b>", f"🌐 {esc(a.get('plataforma') or 'OLX')}", esc(a["titulo"][:120])]
     onde = ", ".join(x for x in (a.get("rua"), a.get("distrito")) if x)
-    if onde:
-        linhas.append(f"📍 {esc(onde)}")
+    p = a.get("precisao") or precisao(a)
+    if onde or p:
+        linhas.append(f"📍 {esc(onde or 'sem morada')}" + (f" – {esc(PRECISAO_TXT[p])}" if p else " – ⚠ sem localização"))
     if a.get("total"):
         linhas.append(f"💶 <b>{a['total']} zł ≈ {EUR(a['total'])} €/mês</b> ({esc(a['total_base'])})")
     else:
         linhas.append("💶 preço não indicado")
     if a.get("min_pk") is not None:
-        aprox = "" if a.get("local_exato") else " (aprox.)"
+        aprox = {"exata": "", "rua": " (aprox.: algures na rua)", "zona": " (aprox.: só a zona)"}.get(p, " (aprox.)")
         linhas.append(f"🚶 PK {a['min_pk']} min · Rynek {a['min_rynek']} min{aprox}")
     viz = []
     if a.get("tram_m") is not None:
@@ -1134,9 +1188,11 @@ def mensagem(a, titulo="🏠 Quarto novo"):
         linhas.append(f"🛡 inspeção: risco {risco}")
     if a["alertas"]:
         linhas.append("⚠️ " + esc("; ".join(a["alertas"][:5])))
-    if a.get("coord"):
-        linhas.append(f"🗺 https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
-                      "&destination=Politechnika+Krakowska,+Warszawska+24,+Krak%C3%B3w&travelmode=walking")
+    lm = link_maps(a)
+    if lm:
+        rot = {"exata": "trajeto a pé até à PK", "rua": "a rua no mapa (sem número da porta)",
+               "zona": "zona aproximada (não é a casa)"}.get(p, "mapa")
+        linhas.append(f'🗺 <a href="{lm}">{rot}</a>')
     if a.get("url"):
         linhas.append(f"🔗 {a['url']}")
     return "\n".join(linhas)
@@ -1190,6 +1246,31 @@ PRECO_EUR = re.compile(r"(?:€\s*(\d{3,4})|(\d{3,4})\s*(?:€|eur))", re.I)
 URL_RX = re.compile(r"https?://\S+")
 
 
+def responder_numero(s, texto, cid):
+    """Se a mensagem for só um número de telefone, verifica-o no ktoto.info e nos anúncios e responde."""
+    t = re.sub(r"^/(?:numero|número|tel)\s*", "", (texto or "").strip(), flags=re.I)
+    if not re.fullmatch(r"[+\d\s().-]{9,18}", t):
+        return False
+    try:
+        import inspetor
+        nums = inspetor.telefones(t)
+        if not nums:
+            return False
+        num = nums[0]
+        g, txt = inspetor.avaliar_telefone(s, num, DADOS, log)
+    except Exception as e:
+        log(f"Verificação de número falhou: {e}")
+        return False
+    icone = {"forte": "🔴", "fraco": "🟡", "ok": "🟢"}.get(g, "❔")
+    linhas = [f"📞 <b>{num[:3]} {num[3:6]} {num[6:]}</b>", f"{icone} {esc(txt)}",
+              f'🔗 <a href="https://www.ktoto.info/numer/{num}/">ktoto.info</a> · '
+              f'<a href="https://www.google.com/search?q=%22{num}%22">Google</a>']
+    if g == "ok":
+        linhas.append("Sem queixas não quer dizer seguro: nunca pagues antes de ver a casa e assinar contrato.")
+    telegram("\n".join(linhas), para=cid)
+    return True
+
+
 def processar_telegram(s, est, geo, osm, todos):
     """Lê as mensagens que mandaste ao bot (texto de posts do Facebook, links do OLX...) e analisa-as."""
     tok, chat = _tg_cfg()
@@ -1228,9 +1309,13 @@ def processar_telegram(s, est, geo, osm, todos):
                 TG["grupo"] = m["migrate_to_chat_id"]
             elif str(de.get("id")) == str(chat) and re.match(r"/(start|radar)\b", texto) and cid != str(TG.get("grupo")):
                 registar_grupo(c)                      # plano B: escreves /radar no grupo
+            if cid == str(TG.get("grupo")) and responder_numero(s, texto, cid):
+                continue
             continue                                   # conversa do grupo não é analisada
         if cid != str(chat) and not membro_do_grupo(s, tok, de.get("id")):
             continue                                   # desconhecidos são ignorados
+        if responder_numero(s, texto, cid):
+            continue
         quem = "ti" if cid == str(chat) else (de.get("first_name") or "alguém do grupo")
         if not texto or texto.startswith("/") or len(texto) < 15:
             if cid != str(chat) and texto.startswith("/start"):
@@ -1332,7 +1417,7 @@ def escrever_readme(radar, aviso=None):
         for a in lista:
             eur = f"**{round(a['total'] / C['cambio'])} €**<br>{a['total']} zł" if a.get("total") else "?"
             pe = f"{a['min_pk']} / {a['min_rynek']} min" if a.get("min_pk") is not None else "?"
-            if a.get("min_pk") is not None and not a.get("local_exato"):
+            if a.get("min_pk") is not None and precisao(a) != "exata":
                 pe += " (aprox.)"
             extra = []
             if a.get("tram_m") is not None:
@@ -1509,6 +1594,8 @@ def executar():
         if a["coord"] is None and a.get("lat"):
             a["coord"], a["local_exato"] = [a["lat"], a["lon"]], False
     gravar_json(F_GEO, geo, compacto=True)
+    for a in todos.values():
+        a["precisao"] = precisao(a)
     # minutos a pé (só para quem ainda não tem ou mudou de coordenadas)
     precisa = [a for a in pre if a["coord"] and (a.get("min_pk") is None or mem.get(str(a["id"]), {}).get("coord") != a["coord"])]
     if precisa:
@@ -1544,6 +1631,7 @@ def executar():
     plat = lambda x: x.get("plataforma") or "OLX"
     for a in cand:
         a["dup_fotos"], a["dup_texto"], a["copiado_por"], a["fotos_outro_site"] = [], [], [], []
+        a["mesmo_dono"] = []
         vistos_dup = set()
         for b in com_hash:
             if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
@@ -1559,14 +1647,29 @@ def executar():
                 continue
             if iguais:
                 vistos_dup.add(b["id"])
-                # quem publicou primeiro (e tem conta mais antiga) é provavelmente o original
-                b_primeiro = (mem.get(str(b["id"]), {}).get("primeira_vez") or b.get("primeira_vez") or "9") 
-                a_original = (a["primeira_vez"] < b_primeiro) or (a.get("conta_desde", "9") < "2026" and
-                              (todos.get(b["id"]) or {}).get("conta_desde", "0") > a.get("conta_desde", "9"))
-                if a_original:
-                    a["copiado_por"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
+                # Decisão única e coerente para o par (antes cada anúncio podia achar-se "o original").
+                # O original é o anúncio publicado primeiro (data de criação no OLX; senão, 1.ª vez que o vi).
+                def _chave(x):
+                    xt = todos.get(x["id"]) or {}
+                    return (xt.get("criado") or x.get("criado") or "9",
+                            (mem.get(str(x["id"]), {}).get("primeira_vez") or x.get("primeira_vez") or "9"), str(x["id"]))
+                n_iguais = sum(1 for h1 in (a.get("hashes") or []) for h2 in b["hashes"] if bin(h1 ^ h2).count("1") <= 6)
+                ref = f"{b['id']} ({b.get('conta_nome', '?')}, {n_iguais} foto{'s' if n_iguais > 1 else ''} em comum)"
+                try:
+                    import inspetor as _insp
+                    _tel = lambda x: set(_insp.telefones((x.get("titulo") or "") + " " + (x.get("descricao") or "")))
+                    tel_comum = _tel(a) & _tel(todos.get(b["id"]) or b)
+                except Exception:
+                    tel_comum = set()
+                if any({str(a["id"]), str(b["id"])} <= g for g in MESMO_DONO_CONFIRMADO):
+                    tel_comum = {"confirmado"}
+                if tel_comum:                          # o mesmo número nos dois = a mesma pessoa, não é cópia
+                    a.setdefault("mesmo_dono", []).append(f"{b['id']} ({b.get('conta_nome', '?')})")
+                    continue
+                if _chave(a) < _chave(b):
+                    a["copiado_por"].append(ref)
                 else:
-                    a["dup_fotos"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
+                    a["dup_fotos"].append(ref)
         for b in todos.values():
             if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 and plat(a) == plat(b) \
                     and b.get("assinatura") == a["assinatura"]:
@@ -1596,7 +1699,7 @@ def executar():
               "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
               "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor",
-              "plataforma", "residencia", "risco", "inspecao")
+              "plataforma", "residencia", "risco", "inspecao", "telefones", "precisao", "mapa_exato", "lat", "lon")
     cand.sort(key=lambda a: -a["pontos"])
     if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
         est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True

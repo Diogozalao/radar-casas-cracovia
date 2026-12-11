@@ -195,6 +195,14 @@ def inspecionar(a, todos, s=None, pasta=".", log=print):
         fracos.append("não diz onde fica (nem rua nem mapa)")
     if a.get("plataforma") == "Reddit" and re.search(r"(?:deposit|kaucj|zaliczk)", t, re.I):
         fracos.append("post do Reddit a falar de caução – nunca pagues antes de ver e de assinar contrato")
+    # telefone escrito no anúncio: há queixas dele na internet?
+    a["telefones"] = telefones(t)
+    for num in a["telefones"][:2]:
+        g, txt = avaliar_telefone(s, num, pasta, log)
+        if g == "forte":
+            fortes.append(txt)
+        elif g == "fraco":
+            fracos.append(txt)
     nivel = "alto" if fortes or len(fracos) >= 3 else ("médio" if fracos else "baixo")
     return nivel, fortes, fracos
 
@@ -209,3 +217,57 @@ DICAS_SEGURANCA = (
     "6. Pesquisa as fotos no Google Imagens / Google Lens: se aparecerem noutra cidade ou noutro site com outro nome, é falso.\n"
     "7. Se tiveres dúvidas, reencaminha o anúncio ao bot: ele faz a inspeção."
 )
+
+
+# ---------- telefones (ktoto.info: base pública polaca de queixas sobre números) ----------
+TEL_RX = re.compile(r"(?<![\d+])(?:\+?\s?48[\s.-]?)?((?:[4-8]\d|12)\d)[\s.-]?(\d{3})[\s.-]?(\d{3})(?![\d])")
+OPINIOES_MAS = ("negatywny", "drażniący", "drazniacy")
+
+
+def telefones(txt):
+    """Números polacos (9 dígitos) escritos no texto do anúncio."""
+    out = []
+    for m in TEL_RX.finditer(txt or ""):
+        n = "".join(m.groups())
+        if n not in out:
+            out.append(n)
+    return out[:3]
+
+
+def reputacao_telefone(s, num, pasta, log=print):
+    """{'ocen', 'komentarzy', 'opiniao'} do ktoto.info (cache 7 dias). None = não consegui ver."""
+    c = _cache_dominios(pasta)
+    k = "tel:" + num
+    if k in c and (c[k].get("visto") or "") > (dt.date.today() - dt.timedelta(days=7)).isoformat():
+        return c[k].get("rep")
+    rep = None
+    try:
+        r = s.get(f"https://www.ktoto.info/numer/{num}/", timeout=20)
+        if 200 <= r.status_code < 300:
+            t = r.text
+            mo = re.search(r"Liczba (?:ocen|opinii):\s*(\d+)\.?\s*Przeważająca opinia:\s*([\wąćęłńóśźż]+)\.?\s*"
+                           r"Liczba komentarzy:\s*(\d+)", t, re.I)
+            if mo:
+                rep = {"ocen": int(mo.group(1)), "opiniao": mo.group(2).lower(), "komentarzy": int(mo.group(3))}
+        time.sleep(0.7)
+    except Exception as e:
+        log(f"ktoto.info falhou para {num}: {e}")
+    if rep is not None:
+        c[k] = {"rep": rep, "visto": dt.date.today().isoformat()}
+    return rep
+
+
+def avaliar_telefone(s, num, pasta, log=print):
+    """(gravidade, texto): gravidade 'forte' | 'fraco' | 'ok' | '?'."""
+    rep = reputacao_telefone(s, num, pasta, log) if s is not None else None
+    fmt = f"{num[:3]} {num[3:6]} {num[6:]}"
+    if rep is None:
+        return "?", f"não consegui verificar o telefone {fmt}"
+    n = rep["ocen"] + rep["komentarzy"]
+    if n == 0:
+        return "ok", f"telefone {fmt}: sem queixas no ktoto.info"
+    if rep["opiniao"] in OPINIOES_MAS:
+        g = "forte" if n >= 3 else "fraco"
+        return g, (f"o telefone {fmt} tem {rep['ocen']} avaliações/{rep['komentarzy']} comentários NEGATIVOS no "
+                   f"ktoto.info – lê-os antes de ligar: https://www.ktoto.info/numer/{num}/")
+    return "ok", f"telefone {fmt}: opinião '{rep['opiniao']}' no ktoto.info ({n} avaliações)"
