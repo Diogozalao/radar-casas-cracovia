@@ -12,7 +12,7 @@ from .config import (
     AGORA, AGORA_ISO, CRITERIOS, DADOS, DISTRITOS, EUR, F_ESTADO, F_EXEC, F_GEO, F_OFERTAS, F_RADAR, LOCAL,
     PASTA, SESSAO, log,
 )
-from .armazenamento import gravar_json, ler_json
+from .armazenamento import gravar_db, gravar_json, ler_json
 from .limpeza import RX, analisar
 from .fontes import cambio_do_dia, promocoes, sessao, varrer
 from .localizacao import arredores, carregar_osm, geocodificar, longe_do_mapa, minutos_a_pe, precisao
@@ -52,6 +52,7 @@ def executar():
                      "O PC vai assumir as pesquisas quando estiver ligado.")
             est["aviso_bloqueio"] = AGORA_ISO
         gravar_json(F_EXEC, execucao)
+        guardar_na_base(execucao, {"OLX": {"n": len(quartos), "codigos": [cod]}})
         gravar_json(F_ESTADO, est, compacto=True)
         escrever_readme(ler_json(F_RADAR, {}), "Na última pesquisa o OLX não respondeu à nuvem.")
         return
@@ -300,7 +301,16 @@ def executar():
     execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos),
                     fontes={p: e.get("n", 0) for p, e in fontes.items()})
     gravar_json(F_EXEC, execucao)
+    guardar_na_base(execucao, fontes, todos, cand)
     log(f"Fim: {len(cand)} candidatos, {len(bons)} avisados.")
+
+
+def guardar_na_base(execucao, fontes, todos=None, cand=None):
+    """Histórico em SQLite (em paralelo com os JSON). Um erro aqui nunca estraga a pesquisa."""
+    try:
+        gravar_db(execucao, fontes, todos, cand, duracao_s=time.time() - INICIO)
+    except Exception as e:
+        log(f"Base de dados SQLite falhou ({e}); os JSON foram gravados normalmente.")
 
 
 def main():
