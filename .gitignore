@@ -7,3 +7,5 @@ __pycache__/
 *.tmp
 *.pdf
 .pytest_cache/
+rotulagem/Rotulagem_anuncios.xlsx
+rotulagem/resultados.md
