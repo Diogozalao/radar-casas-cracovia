@@ -476,9 +476,15 @@ def escrever_links(ws, r, C, a):
         lk = ws.cell(r, C["link"]); lk.value = "Abrir anúncio"; lk.hyperlink = a["url"]
         lk.font = Font(name="Arial", color="0563C1", underline="single")
     if a.get("coord"):
-        mp = ws.cell(r, C["maps"]); mp.value = "Ver trajeto"
-        mp.hyperlink = (f"https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
-                        f"&destination={quote_plus(DEST_PK)}&travelmode=walking")
+        try:
+            import radar_core as _rc
+            p, lk_maps = _rc.precisao(a) if not a.get("precisao") else a["precisao"], _rc.link_maps(a)
+        except Exception:
+            p, lk_maps = None, None
+        mp = ws.cell(r, C["maps"])
+        mp.value = {"exata": "Ver trajeto", "rua": "Só a rua (sem nº)", "zona": "Zona aprox."}.get(p, "Ver trajeto")
+        mp.hyperlink = lk_maps or (f"https://www.google.com/maps/dir/?api=1&origin={a['coord'][0]},{a['coord'][1]}"
+                                   f"&destination={quote_plus(DEST_PK)}&travelmode=walking")
         mp.font = Font(name="Arial", color="0563C1", underline="single")
 
 
