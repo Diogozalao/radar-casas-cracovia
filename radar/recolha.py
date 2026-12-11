@@ -246,10 +246,10 @@ def executar():
     avisar = CRITERIOS.get("cores_avisar") or ("99FF33", "8DB4E2")
     bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in avisar]
     bons.sort(key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
-    ja_quedas = set(est.get("quedas_avisadas", []))
+    ja_quedas = est.get("quedas_avisadas", [])
     quedas = [a for a in cand if a.get("hist_preco") and a["hist_preco"][-1][2] < a["hist_preco"][-1][1]
               and f"{a['id']}:{a['preco']}" not in ja_quedas and a.get("cor") in ("99FF33", "8DB4E2")]
-    est["quedas_avisadas"] = (list(ja_quedas) + [f"{a['id']}:{a['preco']}" for a in quedas])[-1000:]
+    est["quedas_avisadas"] = juntar_ordenado(ja_quedas, [f"{a['id']}:{a['preco']}" for a in quedas], maximo=1000)
     sil = silencio()
     if primeira:
         top = [a for a in cand if not any("⚠" in x for x in a["alertas"])][:5]
@@ -302,7 +302,8 @@ def executar():
         log(f"Verificação da saúde das fontes falhou: {e}")
     est["tg_grupo"] = TG.get("grupo")
     resumo_diario(est, cand, bons)
-    est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]
+    est["notificados"] = juntar_ordenado(est.get("notificados", []), sorted(notif), [str(a["id"]) for a in bons],
+                                         maximo=3000)
     est["ultima_execucao"] = AGORA_ISO
     try:
         from . import inspetor
@@ -380,6 +381,12 @@ def analisar_resto(s, todos, cand, geo, osm, mem, novos_geo=0, limite_geo=220):
         SESSAO["s"] = sessao_antes
     log(f"Análise completa de {len(outros)} anúncios fora dos teus critérios.")
     return outros
+
+
+def juntar_ordenado(*listas, maximo):
+    """Junta listas sem repetidos, pela ordem em que chegaram, e fica com as `maximo` mais recentes.
+    (Antes juntava-se um set: a ordem era ao acaso e, ao cortar, podiam sair ids recentes → avisos repetidos.)"""
+    return list(dict.fromkeys(x for lst in listas for x in lst))[-maximo:]
 
 
 def guardar_na_base(execucao, fontes, todos=None, cand=None):

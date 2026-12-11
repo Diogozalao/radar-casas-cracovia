@@ -26,6 +26,11 @@ def _tg_cfg():
     return tok, chat
 
 
+# erros do Telegram que querem dizer "o bot já não está no grupo" (um 400 qualquer, ex. HTML partido, não é isso)
+SAIU_DO_GRUPO = re.compile(r"chat not found|bot was kicked|not a member|bot is not a member|group chat was deactivated|"
+                           r"have no rights to send|need administrator rights|chat_write_forbidden|chat was deleted", re.I)
+
+
 def telegram(texto, foto=None, silencioso=False, para=None):
     """para=None -> o teu chat privado; para="grupo" -> o grupo (se existir); ou um chat_id."""
     tok, chat = _tg_cfg()
@@ -36,7 +41,8 @@ def telegram(texto, foto=None, silencioso=False, para=None):
     destino = (TG.get("grupo") or chat) if grupo else (para or chat)
     import requests
     base = f"https://api.telegram.org/bot{tok}/"
-    for _ in range(2):
+    sem_html = False
+    for _ in range(3):
         try:
             if foto:
                 curto = len(texto) <= 1024        # legenda da foto: máx. 1024 letras; se for maior, foto + texto à parte
@@ -47,9 +53,11 @@ def telegram(texto, foto=None, silencioso=False, para=None):
                 if _ok(r) and curto:
                     return True
                 foto = None
-            r = requests.post(base + "sendMessage", data={"chat_id": destino, "text": texto[:4000], "parse_mode": "HTML",
-                                                          "disable_web_page_preview": True,
-                                                          "disable_notification": silencioso}, timeout=30)
+            dados = {"chat_id": destino, "text": texto[:4000], "disable_web_page_preview": True,
+                     "disable_notification": silencioso}
+            if not sem_html:
+                dados["parse_mode"] = "HTML"
+            r = requests.post(base + "sendMessage", data=dados, timeout=30)
             if _ok(r):
                 return True
             try:
@@ -60,10 +68,18 @@ def telegram(texto, foto=None, silencioso=False, para=None):
             if grupo and novo_id:                       # o grupo passou a "supergrupo": muda de número
                 TG["grupo"] = destino = novo_id
                 continue
-            if grupo and destino != chat and r.status_code in (400, 403):   # bot saiu do grupo -> volta ao privado
-                log(f"Grupo do Telegram deixou de aceitar mensagens ({info.get('description')}); volto ao chat privado.")
+            desc = str(info.get("description") or "")
+            if r.status_code == 400 and "parse entities" in desc and not sem_html:
+                # HTML partido (ex.: texto cortado aos 4000 carateres a meio de uma etiqueta): vai como texto simples
+                log(f"Telegram recusou o HTML ({desc}); envio como texto simples.")
+                texto, sem_html = html.unescape(re.sub(r"<[^>]+>", "", texto)), True
+                continue
+            if grupo and destino != chat and (r.status_code == 403 or SAIU_DO_GRUPO.search(desc)):
+                # o bot foi tirado do grupo / o grupo deixou de existir -> volta ao privado
+                log(f"Grupo do Telegram deixou de aceitar mensagens ({desc}); volto ao chat privado.")
                 TG["grupo"], destino = None, chat
                 continue
+            log(f"Telegram recusou a mensagem ({r.status_code}: {desc[:150]}).")
             return False
         except Exception as e:
             log(f"Telegram falhou: {e}")

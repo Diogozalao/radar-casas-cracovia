@@ -35,6 +35,15 @@ def sessao():
 
 
 # ============================================================================ OLX
+def preco_em_zl(valor, moeda):
+    """O OLX deixa pôr o preço em euros: converto para zł (o radar trabalha sempre em zł). Outra moeda: sem preço."""
+    if valor is None or not moeda or str(moeda).upper() in ("PLN", "ZŁ", "ZL"):
+        return valor
+    if str(moeda).upper() == "EUR":
+        return round(valor * CRITERIOS["cambio"])
+    return None
+
+
 def normalizar(o):
     if "created_time" not in o:
         return normalizar_pagina(o)
@@ -46,7 +55,7 @@ def normalizar(o):
     return {
         "id": o["id"], "url": o["url"], "titulo": o.get("title", ""), "descricao": o.get("description", ""),
         "categoria": (o.get("category") or {}).get("id"),
-        "preco": v("price", "value"), "czynsz": _int(v("rent", "key")), "pref": v("preferences"),
+        "preco": preco_em_zl(v("price", "value"), v("price", "currency")), "czynsz": _int(v("rent", "key")), "pref": v("preferences"),
         "tipo_quarto": v("roomsize"), "quartos_apto": v("rooms"), "m2_apto": _int(v("m", "key")),
         "construcao": v("builttype"), "mobilado": v("furniture"),
         "distrito": (loc.get("district") or {}).get("name") or "",

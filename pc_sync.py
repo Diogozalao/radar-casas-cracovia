@@ -56,13 +56,26 @@ ALIAS = {  # cores parecidas da paleta do Excel que também aceito
     "FF0000": "C00000", "C0504D": "C00000", "E6B8B7": None,
 }
 AGORA = dt.datetime.now()
+
+
+def _agora_lisboa():
+    """Hora de Lisboa sem fuso: é a hora em que a nuvem escreve as datas (execucao.json, primeira_vez).
+    Usar a hora do PC dava 1 h de erro quando o PC está noutro fuso (ex.: em Cracóvia)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return dt.datetime.now(ZoneInfo("Europe/Lisbon")).replace(tzinfo=None)
+    except Exception:
+        return dt.datetime.now()
+
+
+AGORA_LX = _agora_lisboa()
 HOJE = AGORA.strftime("%d/%m %H:%M")
 PK = (50.07143, 19.94328)
 DEST_PK = "Politechnika Krakowska, Warszawska 24, Kraków"
 
 
 def log(msg):
-    linha = f"[{AGORA:%Y-%m-%d %H:%M}] {msg}"
+    linha = f"[{dt.datetime.now():%Y-%m-%d %H:%M:%S}] {msg}"
     if VERBOSE:
         print(linha, flush=True)
     try:
@@ -136,6 +149,24 @@ def slug(url):
 
 
 # ------------------------------------------------------------------ 1. dados da nuvem
+def copiar_memoria_da_nuvem():
+    """Antes da pesquisa de reserva no PC: se a memória da nuvem (dados/) é mais recente do que a do PC (local/),
+    copia-a. Antes só se copiava da primeira vez: numa segunda falha da nuvem o PC usava uma memória velha e
+    voltava a avisar no grupo casas que a nuvem já tinha avisado."""
+    nuvem, pc = os.path.join(PASTA, "dados", "estado.json"), os.path.join(LOCAL, "estado.json")
+    if not os.path.exists(nuvem):
+        return False
+    q_nuvem = ler(nuvem, {}).get("ultima_execucao") or ""
+    q_pc = ler(pc, {}).get("ultima_execucao") or "" if os.path.exists(pc) else ""
+    if os.path.exists(pc) and q_pc >= q_nuvem:
+        return False
+    for f in ("estado.json", "geocodificacao.json", "osm.json", "dominios.json"):
+        if os.path.exists(os.path.join(PASTA, "dados", f)):
+            shutil.copy2(os.path.join(PASTA, "dados", f), os.path.join(LOCAL, f))
+    log(f"Memória da nuvem ({q_nuvem}) copiada para o PC antes da pesquisa de reserva.")
+    return True
+
+
 def obter_dados():
     if os.path.isdir(os.path.join(PASTA, ".git")):
         try:
@@ -153,7 +184,7 @@ def obter_dados():
             log(f"git pull falhou: {e}")
     nuvem = ler(os.path.join(PASTA, "dados", "execucao.json"), {})
     try:
-        idade_h = (AGORA - dt.datetime.fromisoformat(nuvem["quando"])).total_seconds() / 3600
+        idade_h = (AGORA_LX - dt.datetime.fromisoformat(nuvem["quando"])).total_seconds() / 3600
     except Exception:
         idade_h = 999
     if idade_h > 2.4:                              # o GitHub às vezes salta pesquisas agendadas: o PC dá um empurrão
@@ -175,16 +206,13 @@ def obter_dados():
     if not nuvem.get("ok") or idade_h > 6:
         local = ler(os.path.join(LOCAL, "execucao.json"), {})
         try:
-            idade_local = (AGORA - dt.datetime.fromisoformat(local["quando"])).total_seconds() / 3600
+            idade_local = (AGORA_LX - dt.datetime.fromisoformat(local["quando"])).total_seconds() / 3600
         except Exception:
             idade_local = 999
         if idade_local > 1.9:
             log(f"A nuvem não está a funcionar (última execução há {idade_h:.0f} h, ok={nuvem.get('ok')}). "
                 "Vou pesquisar a partir do PC.")
-            if not os.path.exists(os.path.join(LOCAL, "estado.json")) and os.path.exists(os.path.join(PASTA, "dados", "estado.json")):
-                for f in ("estado.json", "geocodificacao.json", "osm.json"):
-                    if os.path.exists(os.path.join(PASTA, "dados", f)):
-                        shutil.copy2(os.path.join(PASTA, "dados", f), os.path.join(LOCAL, f))
+            copiar_memoria_da_nuvem()
             try:
                 subprocess.run([sys.executable, os.path.join(PASTA, "radar_core.py"), "--local"], cwd=PASTA,
                                timeout=2400, creationflags=0x08000000 if os.name == "nt" else 0)
@@ -437,7 +465,7 @@ def estado_de(a, ids_cand, ativos):
     if str(a["id"]) not in ids_cand:
         return "removido" if a["id"] not in ativos else "fora dos critérios agora"
     try:
-        novo = (AGORA - dt.datetime.fromisoformat(a["primeira_vez"])).total_seconds() < 48 * 3600 and not a.get("base")
+        novo = (AGORA_LX - dt.datetime.fromisoformat(a["primeira_vez"])).total_seconds() < 48 * 3600 and not a.get("base")
     except Exception:
         novo = False
     return "NOVO" if novo else ("reservado" if a.get("reservado") else "ativo")
@@ -1197,9 +1225,13 @@ def reddit_pelo_pc():
     rc.TG["grupo"] = ler(os.path.join(PASTA, "dados", "estado.json"), {}).get("tg_grupo")
     est = {"reddit_avisados": []}
     rc.avisar_reddit(novos, [], set(), est, rc.silencio())
-    gravar(f, sorted(vistos | set(posts)))
-    if novos:
-        log(f"Reddit: {len(novos)} posts novos enviados para o grupo.")
+    enviados = {k for k, a in novos.items() if a["id"] in set(est["reddit_avisados"])}
+    # na primeira vez os posts antigos ficam como vistos; depois, só os que foram mesmo enviados (o avisar_reddit
+    # manda no máximo 8 por vez: os outros ficam para a próxima sincronização em vez de se perderem)
+    gravar(f, sorted(vistos | (set(posts) if primeira else enviados)))
+    if enviados:
+        log(f"Reddit: {len(enviados)} posts novos enviados para o grupo"
+            + (f" ({len(novos) - len(enviados)} ficam para a próxima)." if len(novos) > len(enviados) else "."))
 
 
 if __name__ == "__main__":
