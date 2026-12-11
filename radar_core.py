@@ -26,7 +26,7 @@ from radar.config import (  # noqa: F401
     _int, _ok, haversine, log,
 )
 from radar.armazenamento import (  # noqa: F401
-    gravar_json, ler_json,
+    ESQUEMA, F_DB, gravar_anuncios, gravar_db, gravar_execucao, gravar_json, ler_json, ligar,
 )
 from radar.limpeza import (  # noqa: F401
     NAO_RUA, NUM, NUM_PL, R, RUA_RX, RUA_TIT, RX, RX_NIEZALEZNE, RX_OFERECE, RX_SALON, RX_SEM_SALON,
@@ -47,12 +47,14 @@ from radar.avaliacao import (  # noqa: F401
     ALERTAS_FORTES, CORES, avaliar, calcular_disponiveis, classificar, passa_filtros,
 )
 from radar.saidas import (  # noqa: F401
+    ZEROS_PARA_AVISO, verificar_saude_fontes,
     BOLAS, F_README, ORDEM_AVISO, PRECO_EUR, PRECO_TXT, TG, URL_RX, _md, _tg_cfg, avisar_fontes_novas,
     avisar_reddit, boas_vindas_grupo, esc, escrever_readme, foto_url, linha_curta, lista_completa,
     membro_do_grupo, mensagem, processar_telegram, registar_grupo, responder_numero, resumo_diario,
     resumo_fontes, silencio, telegram,
 )
 from radar.recolha import (  # noqa: F401
+    guardar_na_base,
     INICIO, executar, main,
 )
 from radar import inspetor  # noqa: F401,E402

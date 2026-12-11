@@ -20,7 +20,7 @@ from .inspetor import detetar_duplicados, dhash
 from .avaliacao import avaliar, calcular_disponiveis, classificar, passa_filtros
 from .saidas import (
     ORDEM_AVISO, TG, avisar_fontes_novas, avisar_reddit, boas_vindas_grupo, esc, escrever_readme, foto_url,
-    linha_curta, lista_completa, mensagem, processar_telegram, resumo_diario, silencio,
+    linha_curta, lista_completa, mensagem, processar_telegram, resumo_diario, silencio, verificar_saude_fontes,
 )
 
 
@@ -288,6 +288,10 @@ def executar():
             est["lista_completa_v2"] = AGORA_ISO
     est["fontes_iniciadas"] = sorted(iniciadas | {p for p, e in fontes.items() if e.get("n")})
     est["fontes_ultimas"] = fontes
+    try:
+        verificar_saude_fontes(fontes, est, silencio())
+    except Exception as e:
+        log(f"Verificação da saúde das fontes falhou: {e}")
     est["tg_grupo"] = TG.get("grupo")
     resumo_diario(est, cand, bons)
     est["notificados"] = (list(notif) + [str(a["id"]) for a in bons])[-3000:]

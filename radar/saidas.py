@@ -119,6 +119,45 @@ def resumo_fontes(fontes):
     return ", ".join(ok) + (f" · ❌ sem resposta: {', '.join(mal)}" if mal else "")
 
 
+ZEROS_PARA_AVISO = 3   # pesquisas seguidas com 0 anúncios até avisar que uma fonte deixou de funcionar
+
+
+def verificar_saude_fontes(fontes, est, sil=False):
+    """Guarda quantas pesquisas seguidas cada fonte deu 0 anúncios. À 3.ª seguida manda UM aviso para o teu
+    chat privado (nunca para o grupo) e não volta a avisar dessa fonte até ela voltar a dar resultados.
+    Devolve a lista das fontes avisadas agora."""
+    saude = est.setdefault("saude_fontes", {})
+    novas = []
+    for nome, e in fontes.items():
+        cods = e.get("codigos") or []
+        if cods and all(c == "sem tempo" for c in cods):
+            continue                                   # não foi pesquisada (falta de tempo): não conta
+        s = saude.setdefault(nome, {"zeros": 0, "avisado": False})
+        if e.get("n"):
+            if s.get("avisado"):
+                log(f"Fonte {nome} voltou a dar resultados ({e['n']}).")
+            s.update(zeros=0, avisado=False)
+            continue
+        s["zeros"] = s.get("zeros", 0) + 1
+        s["codigos"] = [str(c) for c in cods][:5]
+        if s["zeros"] >= ZEROS_PARA_AVISO and not s.get("avisado"):
+            novas.append(nome)
+    if novas:
+        linhas = ["🛠 <b>Uma fonte do radar deixou de dar resultados</b>" if len(novas) == 1 else
+                  f"🛠 <b>{len(novas)} fontes do radar deixaram de dar resultados</b>"]
+        for nome in novas:
+            s = saude[nome]
+            linhas.append(f"• {esc(nome)}: 0 anúncios nas últimas {s['zeros']} pesquisas "
+                          f"(respostas: {esc(', '.join(s['codigos']) or '?')})")
+        linhas.append("Provavelmente o site mudou ou bloqueou o radar. As outras fontes continuam a funcionar. "
+                      "Não volto a avisar destas até voltarem a dar resultados.")
+        if telegram("\n".join(linhas), silencioso=sil, para=None):      # só para o teu chat privado
+            for nome in novas:
+                saude[nome]["avisado"] = True
+            log(f"Aviso de fontes paradas enviado: {', '.join(novas)}.")
+    return novas
+
+
 def avisar_fontes_novas(fontes, iniciadas, todos, cand, sil):
     """Primeira vez que uma fonte nova responde: um resumo com o que lá está (sem encher o grupo)."""
     novas = [p for p, e in fontes.items() if e.get("n") and p not in iniciadas]
