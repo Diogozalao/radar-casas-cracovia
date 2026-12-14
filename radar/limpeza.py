@@ -223,7 +223,7 @@ def analisar(a):
 
 
 RUA_RX = re.compile(
-    r"(?:\b(?i:ul)\b\.?|\b(?i:ulica|ulicy|al\.|aleja|alei|os\.|osiedle|pl\.|plac[u]?)|\bprzy)\s*"
+    r"(?:\b(?i:ul)\b\.?|\b(?i:ulica|ulicy|al\.|aleja|alei|os\.|osiedle)|\bpl\.|\bplac[u]?|\bprzy)\s*"
     r"((?:(?:[Śś]w\.\s?)?(?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+[ \t]?){1,3}?))\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
 RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+[ \t]){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
 NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Politechnika", "Rynek", "Centrum", "AGH", "UEK", "UJ",

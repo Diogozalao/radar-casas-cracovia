@@ -22,6 +22,13 @@ def test_ruas_com_maiusculas_e_sw(titulo, rua):
     assert rc.extrair_rua(titulo, "") == rua
 
 
+def test_plac_com_maiuscula_no_titulo_e_so_referencia():
+    """"Plac Inwalidów" num título é um ponto de referência, não a morada: a rua vem da descrição.
+    (com "Plac" aceite em maiúsculas, 5 quartos da ul. Józefitów perderam a morada exata a 14/12)"""
+    tit = "Pokój jednoosobowy z balkonem Krowodrza Plac Inwalidów Królewska AGH"
+    assert rc.extrair_rua(tit, "Mieszkanie przy ul. Józefitów, blisko AGH.") == "Józefitów"
+
+
 @pytest.mark.parametrize("rua,esperada", [
     ("Alei Słowackiego", "Aleja Słowackiego"),
     ("Feliksa Wróbla", "Wróbla"),
