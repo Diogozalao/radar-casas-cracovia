@@ -31,6 +31,14 @@ SAIU_DO_GRUPO = re.compile(r"chat not found|bot was kicked|not a member|bot is n
                            r"have no rights to send|need administrator rights|chat_write_forbidden|chat was deleted", re.I)
 
 
+TOKEN_RX = re.compile(r"bot\d+:[\w-]+")
+
+
+def sem_token(texto):
+    """Tira o token do bot de mensagens de erro (o requests põe o endereço, com o token, no texto do erro)."""
+    return TOKEN_RX.sub("bot***", str(texto))
+
+
 def telegram(texto, foto=None, silencioso=False, para=None):
     """para=None -> o teu chat privado; para="grupo" -> o grupo (se existir); ou um chat_id."""
     tok, chat = _tg_cfg()
@@ -82,7 +90,7 @@ def telegram(texto, foto=None, silencioso=False, para=None):
             log(f"Telegram recusou a mensagem ({r.status_code}: {desc[:150]}).")
             return False
         except Exception as e:
-            log(f"Telegram falhou: {e}")
+            log(f"Telegram falhou: {sem_token(e)}")
             return False
     return False
 
@@ -360,7 +368,7 @@ def processar_telegram(s, est, geo, osm, todos):
                   params={"offset": est.get("tg_offset", 0), "timeout": 0}, timeout=30)
         updates = r.json().get("result", []) if _ok(r) else []
     except Exception as e:
-        log(f"Telegram getUpdates falhou: {e}")
+        log(f"Telegram getUpdates falhou: {sem_token(e)}")
         return []
     manuais = est.setdefault("manuais", [])
     novos = []
@@ -592,7 +600,7 @@ def boas_vindas_grupo(cand, est, excluir=()):
              "📉 descidas de preço desses quartos\n"
              "🎁 promoções nas residências privadas (ex.: grupos de 4 pessoas)\n\n"
              f"Para eu analisar um post do Facebook ou um link do OLX, reencaminha-o para mim em privado ({esc(nome)}). "
-             "Respondo na pesquisa seguinte (até 2 h).", para="grupo")
+             "Respondo na pesquisa seguinte (até 1 h).", para="grupo")
     melhores = [a for a in cand if a.get("cor") in ("99FF33", "8DB4E2") and a["id"] not in excluir]
     melhores.sort(key=lambda a: (a["cor"] != "99FF33", -a["pontos"]))
     if melhores:
