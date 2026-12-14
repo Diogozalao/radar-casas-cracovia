@@ -1225,6 +1225,8 @@ def reddit_pelo_pc():
     quarto e manda-os para o grupo (com a inspeção de burlas)."""
     import radar_core as rc
     import fontes_extra
+    if not fontes_extra.reddit_ligado():          # desligado por agora (precisa da API oficial do Reddit)
+        return
     f = os.path.join(LOCAL, "reddit_vistos.json")
     vistos = ler(f, None)
     s = rc.sessao()

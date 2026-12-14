@@ -478,7 +478,7 @@ def escrever_readme(radar, aviso=None):
         return
     C = CRITERIOS
     L = [f"# 🏠 Radar de casas em Cracóvia",
-         f"Atualizado a **{AGORA:%d/%m/%Y %H:%M}** (Lisboa) · nova pesquisa de 2 em 2 horas · "
+         f"Atualizado a **{AGORA:%d/%m/%Y %H:%M}** (Lisboa) · nova pesquisa de hora a hora · "
          f"máx. {C['max_eur']} €/mês com despesas (ideal {C['ideal_eur'][0]}–{C['ideal_eur'][1]} €) · "
          f"ideal ≤ {C['min_a_pe_ideal']} min a pé da PK e do Rynek.", ""]
     if aviso:
