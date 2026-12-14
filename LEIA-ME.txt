@@ -3,7 +3,7 @@ RADAR DE CASAS EM CRACÓVIA – versão nuvem + Telegram + Excel
 
 COMO FUNCIONA
 -------------
-NUVEM (GitHub Actions, grátis, de 2 em 2 horas, mesmo com o PC desligado)
+NUVEM (GitHub Actions, grátis, de hora a hora, mesmo com o PC desligado)
   - Percorre todos os quartos de Cracóvia no OLX e os apartamentos inteiros de 3+ quartos
     (para dividir com amigos – o preço é calculado por pessoa).
   - (NOVO, 10/12) Procura também no Otodom, Gratka, Morizon, Nieruchomosci-online, Domiporta,
@@ -131,4 +131,16 @@ cartões-presente, "pagar pelo Airbnb/Booking", links para sites falsos que imit
 links encurtados, sites registados há menos de 6 meses (registo público RDAP), preço muito abaixo do normal,
 as mesmas fotos noutro site com outro preço ou outra rua, pedido de passaporte antes de ver, pressa,
 e contacto só por email/WhatsApp. O resumo diário diz quantos anúncios foram travados.
-Os posts do Reddit de quem oferece casa chegam todos ao grupo (mesmo sem preço), com a inspeção.
+Reddit: desligado por agora (ver IDEIAS PARA O FUTURO).
+
+HORÁRIO DAS PESQUISAS (14/12)
+-----------------------------
+A nuvem pesquisa de hora a hora: o cron-job.org pede uma pesquisa ao GitHub ao minuto 53 de cada hora
+(chave do GitHub "radar-despertador", válida até 14/12/2027) e o agendamento do próprio GitHub (minuto 23)
+fica como reserva. Se o PC estiver ligado e a nuvem parada há mais de 2,4 h, o PC também pede uma pesquisa.
+
+IDEIAS PARA O FUTURO
+--------------------
+  - Reddit: voltar a ligar com a API oficial (criar uma "app" de programador no Reddit, grátis) e pôr
+    "reddit": True em radar/config.py. Foi desligado em 12/2026 porque o Reddit passou a bloquear o acesso
+    sem conta de programador.

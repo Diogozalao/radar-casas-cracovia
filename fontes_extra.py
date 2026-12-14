@@ -460,6 +460,15 @@ def recolher_portal(s, p, cambio, cache_det, log):
     return res, codigos
 
 
+def reddit_ligado():
+    """O Reddit está desligado por agora (ver CRITERIOS["reddit"] em radar/config.py)."""
+    try:
+        from radar.config import CRITERIOS
+        return bool(CRITERIOS.get("reddit"))
+    except Exception:
+        return False
+
+
 def recolher_reddit(s, cambio, log):
     res, codigos = {}, []
     ns = {"a": "http://www.w3.org/2005/Atom"}
@@ -536,10 +545,12 @@ def recolher_tudo(s, cambio, est, log):
         e = estado.setdefault(p["nome"], {"n": 0, "codigos": []})
         e["n"] += len(r)
         e["codigos"] += cods
-    try:
-        r, cods = recolher_reddit(s, cambio, log)
-    except Exception as e:
-        r, cods = {}, [f"erro {type(e).__name__}"]
+    r, cods = {}, []
+    if reddit_ligado():
+        try:
+            r, cods = recolher_reddit(s, cambio, log)
+        except Exception as e:
+            r, cods = {}, [f"erro {type(e).__name__}"]
     todos.update(r)
     if r:                     # o Reddit costuma bloquear servidores da nuvem: nesse caso quem lê o Reddit é o PC
         estado["Reddit"] = {"n": len(r), "codigos": cods}

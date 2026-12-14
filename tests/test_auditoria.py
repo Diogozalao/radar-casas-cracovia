@@ -129,6 +129,7 @@ def test_cortar_avisados_mantem_os_mais_recentes():
 def test_reddit_no_pc_nao_perde_posts(monkeypatch, tmp_path):
     import fontes_extra
     import pc_sync
+    monkeypatch.setitem(rc.CRITERIOS, "reddit", True)       # o Reddit está desligado; aqui testa-se como se estivesse
     monkeypatch.setattr(pc_sync, "LOCAL", str(tmp_path))
     (tmp_path / "reddit_vistos.json").write_text("[]", encoding="utf-8")
     posts = {f"reddit:{i}": {"id": f"reddit:{i}", "url": f"https://reddit.com/{i}", "titulo": f"Room {i}",
@@ -191,3 +192,19 @@ def test_titulo_sem_og_title_usa_h1(monkeypatch):
               '<h1>Quarto bonito<!-- --> (Kraków)</h1><p>' + "texto " * 50 + '</p></body></html>')
     d = fontes_extra.detalhe(SessaoFalsa({"erasmusu": Resposta(pagina)}), "https://erasmusu.com/x-1", "EUR")
     assert d["titulo"].startswith("Quarto bonito")
+
+
+def test_reddit_desligado_nao_faz_pedidos(monkeypatch, tmp_path):
+    """Reddit desligado (CRITERIOS["reddit"] = False): nem a nuvem nem o PC lhe fazem pedidos."""
+    import fontes_extra
+    import pc_sync
+    assert rc.CRITERIOS["reddit"] is False and not fontes_extra.reddit_ligado()
+    chamado = []
+    monkeypatch.setattr(fontes_extra, "recolher_reddit", lambda *a: chamado.append(1) or ({}, []))
+    monkeypatch.setattr(fontes_extra, "PORTAIS", [])
+    monkeypatch.setattr(fontes_extra, "residencias", lambda c: {})
+    todos, estado = fontes_extra.recolher_tudo(SessaoFalsa(), 4.3, {}, lambda m: None)
+    assert "Reddit" not in estado                      # não entra no aviso de "fonte parada"
+    monkeypatch.setattr(pc_sync, "LOCAL", str(tmp_path))
+    pc_sync.reddit_pelo_pc()
+    assert chamado == []
