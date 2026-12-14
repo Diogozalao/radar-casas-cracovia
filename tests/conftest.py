@@ -50,6 +50,14 @@ def telegram_falso(monkeypatch):
     return enviadas
 
 
+@pytest.fixture(autouse=True)
+def registo_temporario(monkeypatch, tmp_path):
+    """O registo do pc_sync vai para uma pasta temporária: os testes não escrevem no local/sync_log.txt verdadeiro
+    (antes apareciam lá linhas como "Reddit: 8 posts novos enviados para o grupo" que eram só dos testes)."""
+    import pc_sync
+    monkeypatch.setattr(pc_sync, "F_LOG", str(tmp_path / "sync_log_teste.txt"))
+
+
 @pytest.fixture
 def inspetor_limpo(monkeypatch, tmp_path):
     """Inspetor com a cache de domínios/telefones vazia numa pasta temporária (não toca em dados/)."""

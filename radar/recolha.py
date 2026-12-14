@@ -15,7 +15,7 @@ from .config import (
 from .armazenamento import gravar_db, gravar_json, ler_json
 from .limpeza import RX, analisar
 from .fontes import cambio_do_dia, promocoes, sessao, varrer
-from .localizacao import arredores, carregar_osm, geocodificar, longe_do_mapa, minutos_a_pe, precisao
+from .localizacao import arredores, carregar_osm, em_cache, geocodificar, longe_do_mapa, minutos_a_pe, precisao
 from .inspetor import detetar_duplicados, dhash
 from .avaliacao import avaliar, calcular_disponiveis, classificar, passa_filtros
 from .saidas import (
@@ -139,8 +139,8 @@ def executar():
     novos_geo = 0
     for a in pre:
         # orçamento de tempo: o resto das moradas fica para as próximas pesquisas
-        if a["coord"] is None and a.get("rua") and (a["rua"] in geo or (novos_geo < 220 and time.time() - INICIO < 24 * 60)):
-            novos_geo += a["rua"] not in geo
+        if a["coord"] is None and a.get("rua") and (em_cache(geo, a["rua"]) or (novos_geo < 220 and time.time() - INICIO < 24 * 60)):
+            novos_geo += not em_cache(geo, a["rua"])
             try:
                 c = geocodificar(s, geo, a["rua"])
             except Exception as e:
@@ -340,9 +340,9 @@ def analisar_resto(s, todos, cand, geo, osm, mem, novos_geo=0, limite_geo=220):
     for a in outros:
         a["nos_criterios"] = False
     for a in outros:
-        if a.get("coord") is None and a.get("rua") and (a["rua"] in geo or (
+        if a.get("coord") is None and a.get("rua") and (em_cache(geo, a["rua"]) or (
                 novos_geo < limite_geo and time.time() - INICIO < 24 * 60)):
-            novos_geo += a["rua"] not in geo
+            novos_geo += not em_cache(geo, a["rua"])
             try:
                 c = geocodificar(s, geo, a["rua"])
             except Exception:

@@ -24,11 +24,11 @@ CRITERIOS = {
     "max_alertas_por_execucao": 15,
     # cores que geram mensagem no Telegram quando aparece uma casa nova (verde, azul e cinzento claro)
     "cores_avisar": ("99FF33", "8DB4E2", "D9D9D9"),
-    "fontes_extra": True,
+    "fontes_extra": True,         # Otodom, Gratka, Morizon, HousingAnywhere, Spotahome, Uniplaces, Erasmusu, residências...
     # Reddit desligado (12/2026): o Reddit passou a bloquear o acesso sem conta de programador (dava sempre
     # 404/429). Para voltar a ligar é preciso a API oficial (criar uma "app" de programador no Reddit, grátis)
     # e mudar isto para True.
-    "reddit": False,         # Otodom, Gratka, Morizon, HousingAnywhere, Spotahome, Uniplaces, Erasmusu, Reddit, residências...
+    "reddit": False,
     "horas_silenciosas": (0, 8),  # notificações sem som entre estas horas (Lisboa)
 }
 PK = (50.07143, 19.94328)        # Politechnika Krakowska, Warszawska 24

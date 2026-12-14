@@ -223,8 +223,8 @@ def analisar(a):
 
 
 RUA_RX = re.compile(
-    r"(?:\bul\b\.?|\bulica|\bulicy|\bal\.|\baleja|\balei|\bos\.|\bosiedle|\bpl\.|\bplac[u]?|\bprzy)\s*"
-    r"((?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+[ \t]?){1,3}?)\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
+    r"(?:\b(?i:ul)\b\.?|\b(?i:ulica|ulicy|al\.|aleja|alei|os\.|osiedle|pl\.|plac[u]?)|\bprzy)\s*"
+    r"((?:(?:[Śś]w\.\s?)?(?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+[ \t]?){1,3}?))\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
 RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+[ \t]){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
 NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Politechnika", "Rynek", "Centrum", "AGH", "UEK", "UJ",
            "Galeria", "Dworzec", "Park", "Tramwaj", "Kampus", "Plac", "Rondo", "Mieszkanie", "Wynajmę", "Bez", "Pokoje",
@@ -244,8 +244,8 @@ def _extrair_rua(titulo, texto):
             if nome.split()[0] not in NAO_RUA and not re.match(r"\d", nome):
                 return f"{nome} {m.group(2)}"
         for m in RUA_RX.finditer(fonte):
-            nome = re.split(r"\.\s", m.group(1))[0].strip(" .-")
-            if nome and nome.split()[0] not in NAO_RUA and len(nome.split()[0]) >= 3:
+            nome = re.split(r"(?<![Śś]w)\.\s", m.group(1))[0].strip(" .-")
+            if nome and nome.split()[0] not in NAO_RUA and (len(nome.split()[0]) >= 3 or nome[:2] in ("Św", "św")):
                 return (nome + (" " + m.group(2) if m.group(2) else "")).strip()
     return None
 

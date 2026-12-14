@@ -58,7 +58,7 @@ O Facebook não deixa programas lerem os grupos (e tentar com a tua conta pode b
 Por isso, quando vires um post interessante:
   1. No post: ⋯ → "Copiar texto" (ou seleciona e copia).
   2. Cola no chat do teu bot do Telegram e, se puderes, junta o link do post.
-  3. Na pesquisa seguinte (até 2 h, ou já com pesquisar_agora_na_nuvem.bat) o bot responde com a
+  3. Na pesquisa seguinte (até 1 h, ou já com pesquisar_agora_na_nuvem.bat) o bot responde com a
      análise: preço total em €, minutos a pé até à PK e ao Rynek, elétrico, supermercado, cama,
      cozinha, aquecimento, contrato e alertas.
   4. O post aparece na folha "Facebook (enviados por ti)" do Radar_Casas_Cracovia.xlsx – pinta-o
@@ -70,7 +70,7 @@ GRUPO DO TELEGRAM (para partilhar com amigos)
 ---------------------------------------------
   1. No Telegram: lápis/✏️ → "Novo grupo" → adiciona os teus amigos e o bot do radar → Criar.
      Tem de ser TU a adicionar o bot (se for outra pessoa, o radar ignora o grupo).
-  2. Na pesquisa seguinte (até 2 h, ou já com pesquisar_agora_na_nuvem.bat) o bot apresenta-se
+  2. Na pesquisa seguinte (até 1 h, ou já com pesquisar_agora_na_nuvem.bat) o bot apresenta-se
      no grupo e manda os melhores quartos atuais e as promoções das residências.
   3. A partir daí, os avisos de quartos verdes/azuis, descidas de preço e promoções vão para o
      grupo. As mensagens sobre o TEU Orçamento (do PC) continuam só no teu chat privado.

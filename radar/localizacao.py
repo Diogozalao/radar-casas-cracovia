@@ -20,26 +20,79 @@ def longe_do_mapa(c, a, limite=2500):
         return False
 
 
+DIAS_REPETIR_MORADA = 14   # uma morada que o Nominatim não encontrou volta a ser tentada passados estes dias
+LIXO_FIM_RUA = re.compile(r"\s+(?:(?i:do|od|dla|na|w|z|blisko|okolica|przytulny|klimatyczny|posiadamy|dom|bezp\w*)|"
+                          r"[A-ZŁŚŻŹĆÓĘĄŃ]{2,})$")
+NOME_PROPRIO = re.compile(r"[A-ZŁŚŻŹĆÓĘĄŃ]\w+(?:a|ego)")      # Feliksa, Józefa, Walerego… (nome antes do apelido)
+
+
+def em_cache(cache, rua):
+    """A morada já tem resposta válida em cache? (as falhas antigas expiram, para serem tentadas outra vez)"""
+    if rua not in cache:
+        return False
+    v = cache[rua]
+    if isinstance(v, list):
+        return True
+    if isinstance(v, dict) and v.get("sem"):
+        try:
+            return (AGORA.date() - dt.date.fromisoformat(v["sem"])).days < DIAS_REPETIR_MORADA
+        except ValueError:
+            return False
+    return False            # None (formato antigo, sem data): tenta outra vez uma vez
+
+
+def variantes_geo(rua):
+    """Formas a pedir ao Nominatim: as de variantes_rua e, se falharem, sem o resto da frase nem palavras soltas
+    no fim ("Dąbska Do" → "Dąbska", "Aleja Pokoju. Doskonała" → "Aleja Pokoju"), "Alei X" → "Aleja X" e só o
+    apelido ("Feliksa Wróbla" → "Wróbla", "Eljasza Walerego Radzikowskiego" → "Radzikowskiego")."""
+    vs = list(variantes_rua(rua))
+    limpa = re.split(r"\.\s", (rua or "").strip())[0].strip(" .,")
+    while True:
+        mais_curta = LIXO_FIM_RUA.sub("", limpa).strip(" .,")
+        if mais_curta == limpa or not mais_curta:
+            break
+        limpa = mais_curta
+    if limpa and limpa != rua:
+        vs += variantes_rua(limpa)
+    for v in list(vs):
+        if re.match(r"(?i)alei\s", v):
+            vs.append(re.sub(r"(?i)^alei\s", "Aleja ", v))
+        m = re.match(r"((?:\S+\s+)+?)([A-ZŁŚŻŹĆÓĘĄŃ][\w-]+(?:\s+\d{1,3}[a-zA-Z]?)?)$", v)
+        if m and len(m.group(2).split()[0]) >= 4 and all(
+                NOME_PROPRIO.fullmatch(p) and p.lower() not in ("aleja", "ulica", "osiedla") for p in m.group(1).split()):
+            vs.append(m.group(2))
+    return list(dict.fromkeys(vs))
+
+
 def geocodificar(s, cache, rua):
     if not rua:
         return None
-    if rua in cache:
-        return cache[rua]
-    res = None
-    for v in variantes_rua(rua):
+    if em_cache(cache, rua):
+        return cache[rua] if isinstance(cache[rua], list) else None
+    res, falhou = None, False
+    for v in variantes_geo(rua):
         try:
             r = s.get(NOMINATIM, params={"q": f"{v}, Kraków, Polska", "format": "json", "limit": 1},
                       headers={"User-Agent": UA_OSM}, timeout=20)
             time.sleep(1.1)  # política do Nominatim: 1 pedido/segundo
-            j = r.json() if _ok(r) else []
+            if not _ok(r):
+                falhou = True
+                continue
+            j = r.json()
         except Exception:
-            j = []
+            falhou = True
+            continue
         if j:
             lat, lon = float(j[0]["lat"]), float(j[0]["lon"])
             if BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lon <= BBOX[3]:
                 res = [lat, lon]
                 break
-    cache[rua] = res
+    if res:
+        cache[rua] = res
+    elif not falhou:
+        # o Nominatim respondeu e não conhece a morada: não pergunto outra vez durante DIAS_REPETIR_MORADA dias.
+        # (antes, um erro de rede ou um 429 também ficava gravado como "não existe" para sempre)
+        cache[rua] = {"sem": AGORA.date().isoformat()}
     return res
 
 
