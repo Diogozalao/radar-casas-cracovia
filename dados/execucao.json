@@ -1,10 +1,10 @@
 {
- "candidatos": 233,
+ "candidatos": 228,
  "fontes": {
   "Adresowo": 39,
   "Domiporta": 2,
   "ErasmusPlay": 2,
-  "Erasmusu": 30,
+  "Erasmusu": 45,
   "HousingAnywhere": 6,
   "Morizon": 31,
   "Nieruchomosci-online": 41,
@@ -17,6 +17,6 @@
  "local": false,
  "novos_avisados": 0,
  "ok": true,
- "quando": "2026-12-14T04:03",
+ "quando": "2026-12-14T04:53",
  "quartos": 711
 }
