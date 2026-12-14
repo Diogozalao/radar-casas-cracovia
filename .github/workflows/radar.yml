@@ -40,6 +40,16 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python radar_core.py
+      # Envia as casas para o Supabase do site. Se falhar, a pesquisa, os avisos e o Excel já ficaram feitos;
+      # o que não foi enviado vai na pesquisa seguinte.
+      - name: Enviar para o Supabase
+        if: always() && hashFiles('dados/radar.db') != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python enviar_supabase.py
       - name: Guardar a base de dados para a próxima pesquisa
         if: always() && hashFiles('dados/radar.db') != ''
         uses: actions/cache/save@v4
