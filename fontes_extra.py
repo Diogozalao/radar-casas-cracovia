@@ -323,7 +323,13 @@ def detalhe(s, url, moeda):
     tit = meta("og:title")
     desc = meta("og:description") or meta("description")
     img = meta("og:image")
-    out = {"titulo": html.unescape(tit.group(1)) if tit else "", "descricao": "", "fotos": [img.group(1)] if img else [],
+    titulo = html.unescape(tit.group(1)) if tit else ""
+    if not titulo:          # sites sem og:title (ex.: Erasmusu): usa o <h1> ou o <title> da página
+        h1 = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", h)
+        tt = re.search(r"(?is)<title[^>]*>(.*?)</title>", h)
+        titulo = _txt(h1.group(1)) if h1 else (_txt(tt.group(1)).split(" | ")[0] if tt else "")
+        titulo = re.sub(r"\s+", " ", titulo).strip()[:200]
+    out = {"titulo": titulo, "descricao": "", "fotos": [img.group(1)] if img else [],
            "preco": None, "lat": None, "lon": None, "morada": ""}
     blobs = blobs_json(h)
     longa = ""

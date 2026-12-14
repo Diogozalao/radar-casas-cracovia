@@ -167,6 +167,18 @@ def copiar_memoria_da_nuvem():
     return True
 
 
+def pesquisar_no_pc(nuvem_ok, idade_h, pediu_agora, ultimo_pedido, quando_nuvem, agora):
+    """A pesquisa de reserva no PC só corre se a nuvem não responder. Antes, com a nuvem parada há mais de 6 h,
+    o PC pedia uma pesquisa ao GitHub E pesquisava ao mesmo tempo: as duas avisavam as mesmas casas no grupo.
+    Agora, se acabou de pedir (ou pediu há menos de 1,5 h e a nuvem ainda não respondeu), espera pela nuvem."""
+    if not nuvem_ok:                     # a nuvem correu mas falhou (ex.: OLX bloqueado): o PC pesquisa
+        return True
+    if idade_h <= 6:
+        return False
+    a_espera = pediu_agora or (ultimo_pedido > quando_nuvem and (agora - ultimo_pedido).total_seconds() < 1.5 * 3600)
+    return not a_espera
+
+
 def obter_dados():
     if os.path.isdir(os.path.join(PASTA, ".git")):
         try:
@@ -187,23 +199,30 @@ def obter_dados():
         idade_h = (AGORA_LX - dt.datetime.fromisoformat(nuvem["quando"])).total_seconds() / 3600
     except Exception:
         idade_h = 999
+    marca = os.path.join(LOCAL, "ultimo_empurrao.txt")
+    try:
+        ultimo = dt.datetime.fromisoformat(open(marca).read().strip())
+    except Exception:
+        ultimo = dt.datetime(2000, 1, 1)
+    pediu_agora = False
     if idade_h > 2.4:                              # o GitHub às vezes salta pesquisas agendadas: o PC dá um empurrão
-        marca = os.path.join(LOCAL, "ultimo_empurrao.txt")
-        try:
-            ultimo = dt.datetime.fromisoformat(open(marca).read().strip())
-        except Exception:
-            ultimo = dt.datetime(2000, 1, 1)
-        if (AGORA - ultimo).total_seconds() > 2 * 3600:
+        if (AGORA_LX - ultimo).total_seconds() > 2 * 3600:
             try:
                 r = subprocess.run(["gh", "workflow", "run", "radar.yml"], cwd=PASTA, capture_output=True, text=True,
                                    timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-                open(marca, "w").write(AGORA.isoformat(timespec="minutes"))
+                pediu_agora = r.returncode == 0
+                if pediu_agora:
+                    open(marca, "w").write(AGORA_LX.isoformat(timespec="minutes"))
                 log(f"A nuvem não pesquisa há {idade_h:.1f} h – pedi uma pesquisa nova ao GitHub"
-                    + ("." if r.returncode == 0 else f" (falhou: {(r.stderr or '')[-150:]})"))
+                    + ("." if pediu_agora else f" (falhou: {(r.stderr or '')[-150:]})"))
             except Exception as e:
                 log(f"Não consegui pedir pesquisa ao GitHub: {e}")
+    try:
+        quando_nuvem = dt.datetime.fromisoformat(nuvem["quando"])
+    except Exception:
+        quando_nuvem = dt.datetime(2000, 1, 1)
     pasta = "dados"
-    if not nuvem.get("ok") or idade_h > 6:
+    if pesquisar_no_pc(nuvem.get("ok"), idade_h, pediu_agora, ultimo, quando_nuvem, AGORA_LX):
         local = ler(os.path.join(LOCAL, "execucao.json"), {})
         try:
             idade_local = (AGORA_LX - dt.datetime.fromisoformat(local["quando"])).total_seconds() / 3600

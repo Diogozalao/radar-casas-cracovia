@@ -166,3 +166,28 @@ def test_pesquisa_de_reserva_usa_a_memoria_mais_recente(monkeypatch, tmp_path):
     assert pc_sync.copiar_memoria_da_nuvem() is True
     assert json.loads((tmp_path / "local" / "estado.json").read_text(encoding="utf-8"))["notificados"] == ["1", "2", "3"]
     assert pc_sync.copiar_memoria_da_nuvem() is False             # já está igual: não copia outra vez
+
+
+# ---------------------------------------------------------------- auditoria 2 (14/12)
+def test_pc_nao_pesquisa_ao_mesmo_tempo_que_a_nuvem():
+    """13/12 17:06: o PC pediu uma pesquisa à nuvem e fez outra no PC ao mesmo tempo (avisos em dobro)."""
+    import datetime as dt
+    import pc_sync
+    agora = dt.datetime(2026, 12, 13, 17, 6)
+    nuvem = dt.datetime(2026, 12, 13, 8, 43)
+    nunca = dt.datetime(2000, 1, 1)
+    assert pc_sync.pesquisar_no_pc(True, 8.4, True, nunca, nuvem, agora) is False        # acabou de pedir: espera
+    assert pc_sync.pesquisar_no_pc(True, 8.4, False, agora - dt.timedelta(hours=1), nuvem, agora) is False
+    assert pc_sync.pesquisar_no_pc(True, 10.4, False, agora - dt.timedelta(hours=2), nuvem, agora) is True   # ignorou
+    assert pc_sync.pesquisar_no_pc(True, 8.4, False, nunca, nuvem, agora) is True        # o pedido falhou
+    assert pc_sync.pesquisar_no_pc(False, 1, True, nunca, nuvem, agora) is True          # nuvem bloqueada
+    assert pc_sync.pesquisar_no_pc(True, 3, False, nunca, nuvem, agora) is False
+
+
+def test_titulo_sem_og_title_usa_h1(monkeypatch):
+    """Erasmusu: as páginas deixaram de ter og:title → 0 anúncios durante dias."""
+    import fontes_extra
+    pagina = ('<html><head><title>Quarto bonito | Accommodation in Krakow</title></head><body>'
+              '<h1>Quarto bonito<!-- --> (Kraków)</h1><p>' + "texto " * 50 + '</p></body></html>')
+    d = fontes_extra.detalhe(SessaoFalsa({"erasmusu": Resposta(pagina)}), "https://erasmusu.com/x-1", "EUR")
+    assert d["titulo"].startswith("Quarto bonito")
