@@ -1,5 +1,7 @@
 # 🏠 Radar de casas em Cracóvia
-Atualizado a **16/12/2026 15:53** (Lisboa) · nova pesquisa de hora a hora · máx. 350 €/mês com despesas (ideal 275–325 €) · ideal ≤ 20 min a pé da PK e do Rynek.
+Atualizado a **16/12/2026 16:53** (Lisboa) · nova pesquisa de hora a hora · máx. 350 €/mês com despesas (ideal 275–325 €) · ideal ≤ 20 min a pé da PK e do Rynek.
+
+> ⚠️ **Na última pesquisa o OLX não respondeu à nuvem.** A lista abaixo é a da última pesquisa que funcionou.
 
 Legenda: 💚 excelente · 💙 muito interessante · ⚪ não é má, há melhor · ⚫ fora dos critérios · 🔴 fora de questão · **Pts** = pontuação (0–100) · **A pé** = minutos até à PK / ao Rynek · 🚋 elétrico · 🛒 supermercado · ⚠ = possível fachada.
 
