@@ -1,22 +1,6 @@
 {
- "candidatos": 219,
- "fontes": {
-  "Adresowo": 39,
-  "Domiporta": 2,
-  "ErasmusPlay": 2,
-  "Erasmusu": 50,
-  "HousingAnywhere": 6,
-  "Morizon": 30,
-  "Nieruchomosci-online": 41,
-  "OLX": 1444,
-  "Otodom": 164,
-  "Residência": 13,
-  "Spotahome": 58,
-  "Uniplaces": 0
- },
+ "erro": "OLX devolveu só 0 quartos (código 202) – possível bloqueio",
  "local": false,
- "novos_avisados": 0,
- "ok": true,
- "quando": "2026-12-16T15:53",
- "quartos": 706
+ "ok": false,
+ "quando": "2026-12-16T16:53"
 }
