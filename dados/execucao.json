@@ -1,22 +1,22 @@
 {
- "candidatos": 206,
+ "candidatos": 207,
  "fontes": {
   "Adresowo": 39,
-  "Domiporta": 2,
+  "Domiporta": 0,
   "ErasmusPlay": 2,
   "Erasmusu": 50,
   "HousingAnywhere": 5,
   "Morizon": 30,
   "Nieruchomosci-online": 41,
-  "OLX": 1411,
+  "OLX": 1412,
   "Otodom": 165,
   "Residência": 13,
   "Spotahome": 58,
   "Uniplaces": 0
  },
  "local": false,
- "novos_avisados": 0,
+ "novos_avisados": 1,
  "ok": true,
- "quando": "2026-12-19T04:53",
+ "quando": "2026-12-19T05:53",
  "quartos": 682
 }
