@@ -53,9 +53,23 @@ def test_marca_removidos_e_volta_a_ativar(tmp_path):
     db = str(tmp_path / "radar.db")
     arm.gravar_db(_exec("2026-12-11T10:00"), {}, {1: _a(1, 1300), 2: _a(2, 1400)}, caminho=db)
     arm.gravar_db(_exec("2026-12-11T11:00"), {}, {1: _a(1, 1300)}, caminho=db)
-    assert dict(_q(db, "SELECT id, removido_em FROM anuncios")) == {"1": None, "2": "2026-12-11T11:00"}
-    arm.gravar_db(_exec("2026-12-11T12:00"), {}, {1: _a(1, 1300), 2: _a(2, 1400)}, caminho=db)
+    # falta há só 1 hora: ainda conta como ativo (pode ser o limite do OLX ou uma fonte lenta)
     assert dict(_q(db, "SELECT id, removido_em FROM anuncios")) == {"1": None, "2": None}
+    arm.gravar_db(_exec("2026-12-11T17:00"), {}, {1: _a(1, 1300)}, caminho=db)
+    assert dict(_q(db, "SELECT id, removido_em FROM anuncios")) == {"1": None, "2": "2026-12-11T17:00"}
+    arm.gravar_db(_exec("2026-12-11T18:00"), {}, {1: _a(1, 1300), 2: _a(2, 1400)}, caminho=db)
+    assert dict(_q(db, "SELECT id, removido_em FROM anuncios")) == {"1": None, "2": None}
+
+
+def test_fonte_em_baixo_nao_remove_as_casas_dela(tmp_path):
+    db = str(tmp_path / "radar.db")
+    arm.gravar_db(_exec("2026-12-11T10:00"), {"OLX": {"n": 2}}, {1: _a(1, 1300), 2: _a(2, 1400)}, caminho=db)
+    # 8 horas depois o OLX não trouxe nada (bloqueado): as casas dele não saem
+    arm.gravar_db(_exec("2026-12-11T18:00"), {"OLX": {"n": 0}, "Otodom": {"n": 5}}, {}, caminho=db)
+    assert dict(_q(db, "SELECT id, removido_em FROM anuncios")) == {"1": None, "2": None}
+    # o OLX volta a responder e a casa 2 já não está lá: agora sim, sai
+    arm.gravar_db(_exec("2026-12-11T19:00"), {"OLX": {"n": 1}}, {1: _a(1, 1300)}, caminho=db)
+    assert dict(_q(db, "SELECT id, removido_em FROM anuncios")) == {"1": None, "2": "2026-12-11T19:00"}
 
 
 def test_execucao_falhada_sem_anuncios(tmp_path):

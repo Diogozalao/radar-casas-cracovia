@@ -60,7 +60,9 @@ def casa(linha):
         "lat": coord[0],
         "lon": coord[1],
         "preco_zl": preco if preco and preco > 0 else None,
-        "despesas_zl": (total - preco) if preco and total and total >= preco else None,
+        # despesas estimadas pelo radar (300 zł) não são despesas do anúncio: vão vazias, como as não indicadas
+        "despesas_zl": (total - preco) if preco and total and total >= preco
+        and not (a.get("total_base") or "").startswith("despesas estimadas") else None,
         "caucao_zl": _int(a.get("kaucja")),
         "m2": a.get("quarto_m2") if isinstance(a.get("quarto_m2"), (int, float)) and a.get("quarto_m2") > 0 else None,
         "fotos": [f for f in (a.get("fotos") or []) if isinstance(f, str)],

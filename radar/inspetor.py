@@ -37,6 +37,28 @@ OFICIAIS = {
 # marcas que os burlões imitam em domínios falsos
 MARCAS = ("olx", "otodom", "airbnb", "booking", "housinganywhere", "spotahome", "uniplaces", "erasmusu", "revolut",
           "paypal", "pkobp", "mbank", "santander", "ing", "dhl", "inpost", "poczta")
+# marcas curtas ou palavras comuns ("ing" está em "housing", "poczta" em poczta.onet.pl): só contam como
+# parte inteira do domínio (ing-pl.com, poczta-polska.site), nunca dentro de outra palavra
+MARCAS_CURTAS = {"ing", "dhl", "poczta"}
+PROVEDORES_EMAIL = {"onet.pl", "wp.pl", "interia.pl", "o2.pl", "gmail.com", "outlook.com", "hotmail.com", "yahoo.com",
+                    "icloud.com", "gazeta.pl", "tlen.pl", "op.pl", "vp.pl", "proton.me", "protonmail.com"}
+
+
+def imita_marca(d):
+    """Que marca é que o domínio d parece imitar (ou None)."""
+    if _base(d) in PROVEDORES_EMAIL:
+        return None
+    partes = re.split(r"[.-]", d.lower())
+    junto = d.lower().replace("-", "").replace(".", "")
+    for m in MARCAS:
+        if m in MARCAS_CURTAS:
+            if m in partes:
+                return m
+        elif m in junto:
+            return m
+    return None
+
+
 ENCURTADORES = {"bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "is.gd", "shorturl.at", "rb.gy", "ow.ly", "tiny.cc", "s.id"}
 TLDS = ("pl", "com", "eu", "net", "org", "info", "io", "me", "co", "uk", "de", "online", "site", "xyz", "top", "shop", "store",
         "app", "live", "click", "link", "biz", "pro", "website", "space", "fun", "ru", "cn", "es", "pt", "it", "fr", "nl", "cz")
@@ -110,9 +132,10 @@ def idade_dominio(s, dom, pasta, log=print):
     b = _base(dom)
     if b in c and (c[b].get("visto") or "") > (dt.date.today() - dt.timedelta(days=30)).isoformat():
         return c[b].get("dias")
-    dias = None
+    dias, respondeu = None, False
     try:
         r = s.get(f"https://rdap.org/domain/{b}", timeout=20)
+        respondeu = 200 <= r.status_code < 300 or r.status_code == 404
         if 200 <= r.status_code < 300:
             for ev in r.json().get("events", []):
                 if ev.get("eventAction") == "registration":
@@ -121,7 +144,8 @@ def idade_dominio(s, dom, pasta, log=print):
         time.sleep(0.5)
     except Exception:
         pass
-    c[b] = {"dias": dias, "visto": dt.date.today().isoformat()}
+    if respondeu:          # um erro de rede ou um 429 não fica gravado: volta a perguntar na próxima pesquisa
+        c[b] = {"dias": dias, "visto": dt.date.today().isoformat()}
     return dias
 
 
@@ -173,7 +197,7 @@ def inspecionar(a, todos, s=None, pasta=".", log=print):
         if b in ENCURTADORES or d in ENCURTADORES:
             fortes.append(f"link escondido por um encurtador ({d}) – não cliques")
             continue
-        imita = next((m for m in MARCAS if m in d.replace("-", "").replace(".", "")), None)
+        imita = imita_marca(d)
         if imita:
             fortes.append(f"link para {d}, que imita '{imita}' mas não é o site verdadeiro")
             continue
@@ -304,7 +328,10 @@ def detetar_duplicados(cand, todos, mem):
         a["mesmo_dono"] = []
         vistos_dup = set()
         for b in com_hash:
-            if b["id"] == a["id"] or b.get("conta_id") == a.get("conta_id") or b["id"] in vistos_dup:
+            # mesma conta = mesmo dono; sem conta (portais fora do OLX) só se compara com outros sites,
+            # porque uma agência repete o mesmo apartamento no mesmo portal e não sabemos que é ela
+            mesma_conta = b.get("conta_id") == a.get("conta_id") and (a.get("conta_id") is not None or plat(a) == plat(b))
+            if b["id"] == a["id"] or mesma_conta or b["id"] in vistos_dup:
                 continue
             iguais = any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"])
             if iguais and plat(a) != plat(b):          # o mesmo quarto noutro site: normal, a não ser que mude o preço/rua

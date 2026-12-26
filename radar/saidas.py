@@ -39,6 +39,17 @@ def sem_token(texto):
     return TOKEN_RX.sub("bot***", str(texto))
 
 
+def _esperar_limite(r):
+    """O Telegram aceita ~20 mensagens por minuto num grupo; num 429 diz quantos segundos esperar."""
+    try:
+        espera = int((r.json().get("parameters") or {}).get("retry_after") or 5)
+    except Exception:
+        espera = 5
+    espera = max(1, min(espera, 60))
+    log(f"Telegram pediu para esperar {espera} s (demasiadas mensagens seguidas).")
+    time.sleep(espera)
+
+
 def telegram(texto, foto=None, silencioso=False, para=None):
     """para=None -> o teu chat privado; para="grupo" -> o grupo (se existir); ou um chat_id."""
     tok, chat = _tg_cfg()
@@ -50,7 +61,7 @@ def telegram(texto, foto=None, silencioso=False, para=None):
     import requests
     base = f"https://api.telegram.org/bot{tok}/"
     sem_html = False
-    for _ in range(3):
+    for _ in range(5):
         try:
             if foto:
                 curto = len(texto) <= 1024        # legenda da foto: máx. 1024 letras; se for maior, foto + texto à parte
@@ -60,6 +71,9 @@ def telegram(texto, foto=None, silencioso=False, para=None):
                                   timeout=30)
                 if _ok(r) and curto:
                     return True
+                if r.status_code == 429:                # demasiadas mensagens seguidas: espera e tenta outra vez
+                    _esperar_limite(r)
+                    continue
                 foto = None
             dados = {"chat_id": destino, "text": texto[:4000], "disable_web_page_preview": True,
                      "disable_notification": silencioso}
@@ -72,6 +86,9 @@ def telegram(texto, foto=None, silencioso=False, para=None):
                 info = r.json()
             except Exception:
                 info = {}
+            if r.status_code == 429:
+                _esperar_limite(r)
+                continue
             novo_id = (info.get("parameters") or {}).get("migrate_to_chat_id")
             if grupo and novo_id:                       # o grupo passou a "supergrupo": muda de número
                 TG["grupo"] = destino = novo_id
@@ -237,7 +254,9 @@ def avisar_reddit(todos, cand, notif, est, sil):
         txt.append(f"🔗 {a['url']}")
         telegram("\n".join(txt), silencioso=sil, para="grupo")
         vistos.add(a["id"])
-    est["reddit_avisados"] = sorted(vistos)[-500:]
+    # pela ordem em que foram vistos (não alfabética), para nunca cortar os mais recentes
+    from .recolha import juntar_ordenado
+    est["reddit_avisados"] = juntar_ordenado(est.get("reddit_avisados", []), sorted(vistos - set(est.get("reddit_avisados", []))), maximo=500)
 
 
 def lista_completa(cand):

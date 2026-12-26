@@ -126,8 +126,21 @@ def _int(x):
         return None
 
 
-def gravar_anuncios(con, todos, quando):
-    """Atualiza a tabela anuncios e o histórico de preços. todos: {id: anuncio} desta pesquisa."""
+HORAS_ATE_SAIR = 6   # um anúncio só conta como removido se faltar este tempo seguido
+
+
+def _horas_antes(quando, horas):
+    """'2026-12-26T00:53' menos N horas, no mesmo formato (para comparar como texto)."""
+    import datetime as dt
+    try:
+        return (dt.datetime.fromisoformat(quando[:16]) - dt.timedelta(hours=horas)).isoformat(timespec="minutes")
+    except ValueError:
+        return quando
+
+
+def gravar_anuncios(con, todos, quando, plataformas_ok=None):
+    """Atualiza a tabela anuncios e o histórico de preços. todos: {id: anuncio} desta pesquisa.
+    plataformas_ok: plataformas que trouxeram anúncios nesta pesquisa (None = todas)."""
     cur = con.cursor()
     ultimo = dict(cur.execute(
         "SELECT anuncio_id, preco FROM historico_precos h WHERE quando = "
@@ -157,8 +170,19 @@ def gravar_anuncios(con, todos, quando):
         if preco is not None and (k not in ultimo or ultimo[k] != preco):
             cur.execute("INSERT OR REPLACE INTO historico_precos VALUES (?, ?, ?, ?)",
                         (k, quando, preco, _int(a.get("total"))))
-    # os que não apareceram nesta pesquisa: marca quando desapareceram
-    cur.execute("UPDATE anuncios SET removido_em = ? WHERE removido_em IS NULL AND ultima_vez < ?", (quando, quando))
+    # Os que não apareceram: só contam como removidos se faltarem há HORAS_ATE_SAIR horas e a plataforma
+    # deles respondeu nesta pesquisa. Uma fonte em baixo, sem tempo, ou o limite de 1000 resultados do OLX
+    # não podem pôr casas ativas a desligar e a ligar no site de hora a hora.
+    corte = _horas_antes(quando, HORAS_ATE_SAIR)
+    sql = "UPDATE anuncios SET removido_em = ? WHERE removido_em IS NULL AND ultima_vez < ?"
+    args = [quando, corte]
+    if plataformas_ok is not None:
+        ok = sorted(plataformas_ok)
+        if not ok:
+            return
+        sql += f" AND plataforma IN ({','.join('?' * len(ok))})"
+        args += ok
+    cur.execute(sql, args)
 
 
 def gravar_execucao(con, execucao, fontes, duracao_s=None):
@@ -183,7 +207,8 @@ def gravar_db(execucao, fontes=None, todos=None, cand=None, duracao_s=None, cami
     try:
         with con:
             if todos is not None:
-                gravar_anuncios(con, todos, execucao["quando"])
+                ok = {p for p, e in fontes.items() if (e or {}).get("n")} if fontes else None
+                gravar_anuncios(con, todos, execucao["quando"], ok)
             gravar_execucao(con, execucao, fontes, duracao_s)
     finally:
         con.close()

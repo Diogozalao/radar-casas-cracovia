@@ -78,7 +78,8 @@ def normalizar_pagina(o):
     return {
         "id": o["id"], "url": o["url"], "titulo": o.get("title", ""), "descricao": o.get("description", ""),
         "categoria": (o.get("category") or {}).get("id"),
-        "preco": ((o.get("price") or {}).get("regularPrice") or {}).get("value"),
+        "preco": preco_em_zl(((o.get("price") or {}).get("regularPrice") or {}).get("value"),
+                             ((o.get("price") or {}).get("regularPrice") or {}).get("currencyCode") or "PLN"),
         "czynsz": _int(nv("rent")), "pref": nv("preferences"), "tipo_quarto": nv("roomsize"),
         "quartos_apto": nv("rooms"), "m2_apto": _int(nv("m")), "construcao": nv("builttype"), "mobilado": nv("furniture"),
         "distrito": loc.get("districtName") or "",
@@ -102,9 +103,15 @@ PAGINAS = {
 }
 
 
+# categoria -> a última varredura chegou mesmo ao fim da lista, sem erros? (o PC só tira casas do
+# Orçamento quando a lista estava completa; uma pesquisa cortada a meio não pode parecer o fim)
+VARREDURA_COMPLETA = {}
+
+
 def varrer_paginas(s, categoria, max_paginas=25):
     """Plano B: lê as páginas normais de resultados do OLX (as que um browser vê)."""
     res, codigo = {}, None
+    VARREDURA_COMPLETA[categoria] = False
     for pagina in range(1, max_paginas + 1):
         url = PAGINAS[categoria] + (f"&page={pagina}" if pagina > 1 else "")
         try:
@@ -125,6 +132,7 @@ def varrer_paginas(s, categoria, max_paginas=25):
             except Exception:
                 pass
         if not ads or novos == 0:
+            VARREDURA_COMPLETA[categoria] = _ok(r) and st is not None
             break
         time.sleep(1.5)
     log(f"OLX (páginas normais, categoria {categoria}): {len(res)} anúncios, código {codigo}.")
@@ -134,6 +142,7 @@ def varrer_paginas(s, categoria, max_paginas=25):
 def varrer(s, categoria, extra=None, max_ofertas=1000):
     """Devolve {id: anuncio} e o código HTTP do primeiro pedido (para detetar bloqueios)."""
     res, offset, codigo = {}, 0, None
+    VARREDURA_COMPLETA[categoria] = False
     while offset < max_ofertas:
         p = {"offset": offset, "limit": 50, "category_id": categoria, "region_id": 4, "city_id": 8959,
              "sort_by": "created_at:desc"}
@@ -150,6 +159,7 @@ def varrer(s, categoria, extra=None, max_ofertas=1000):
             codigo = codigo or -1
             break
         if not dados:
+            VARREDURA_COMPLETA[categoria] = True     # página vazia = chegou ao fim da lista
             break
         for o in dados:
             try:
@@ -208,6 +218,7 @@ def promocoes(s, est):
         antigas = set(vistas.get(nome, []))
         for f in sorted(frases - antigas)[:5]:
             novas.append({"residencia": nome, "texto": f, "url": url, "visto": AGORA_ISO})
-        vistas[nome] = sorted(frases)[:60]
+        # junta às já vistas (uma página que muda por um dia não traz as antigas de volta como novas)
+        vistas[nome] = list(dict.fromkeys(list(vistas.get(nome, [])) + sorted(frases - antigas)))[-200:]
         time.sleep(1)
     return novas

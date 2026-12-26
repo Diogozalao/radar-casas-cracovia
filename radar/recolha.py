@@ -15,6 +15,7 @@ from .config import (
 from .armazenamento import gravar_db, gravar_json, ler_json
 from .limpeza import RX, analisar
 from .fontes import cambio_do_dia, promocoes, sessao, varrer
+from . import fontes as fontes_olx
 from .localizacao import arredores, carregar_osm, em_cache, geocodificar, longe_do_mapa, minutos_a_pe, precisao
 from .inspetor import detetar_duplicados, dhash
 from .avaliacao import avaliar, calcular_disponiveis, classificar, passa_filtros
@@ -71,7 +72,9 @@ def executar():
     # "completas": a pesquisa chegou ao fim da lista? (o OLX só mostra 1000 por pesquisa) – o PC só tira do
     # Orçamento os anúncios que faltam numa pesquisa completa
     gravar_json(F_OFERTAS, {"varredura_ok": True, "quando": AGORA_ISO, "ofertas": ofertas,
-                            "completas": {"11": len(quartos) < 950, "15": len(apts) < 950}}, compacto=True)
+                            "completas": {"11": len(quartos) < 950 and fontes_olx.VARREDURA_COMPLETA.get(11, False),
+                                          "15": len(apts) < 950 and fontes_olx.VARREDURA_COMPLETA.get(15, False)}},
+               compacto=True)
 
     if CRITERIOS.get("fontes_extra"):
         try:
@@ -249,7 +252,9 @@ def executar():
     ja_quedas = est.get("quedas_avisadas", [])
     quedas = [a for a in cand if a.get("hist_preco") and a["hist_preco"][-1][2] < a["hist_preco"][-1][1]
               and f"{a['id']}:{a['preco']}" not in ja_quedas and a.get("cor") in ("99FF33", "8DB4E2")]
-    est["quedas_avisadas"] = juntar_ordenado(ja_quedas, [f"{a['id']}:{a['preco']}" for a in quedas], maximo=1000)
+    # Só contam como avisadas as casas cujo aviso saiu mesmo: as que ficam de fora (limite por pesquisa,
+    # Telegram em baixo) vão na pesquisa seguinte, em vez de se perderem.
+    avisadas, quedas_feitas = set(), []
     sil = silencio()
     if primeira:
         top = [a for a in cand if not any("⚠" in x for x in a["alertas"])][:5]
@@ -272,15 +277,26 @@ def executar():
                    "D9D9D9": "⚪ Quarto novo (razoável – há melhores)"}.get(a["cor"], "🏠 Quarto novo")
             if a.get("categoria") == 15:
                 tit = tit.replace("Quarto novo", "Apartamento para grupo")
-            saidas.telegram(mensagem(a, tit), foto_url(a), silencioso=sil, para="grupo")
+            if saidas.telegram(mensagem(a, tit), foto_url(a), silencioso=sil, para="grupo"):
+                avisadas.add(str(a["id"]))
             time.sleep(1)
         if len(bons) > mx:
+            lote = bons[mx:mx + 40]
             resto = ["… e mais estes anúncios novos (sem foto, para não encher o grupo):"]
-            for a in bons[mx:mx + 40]:
-                resto.append(linha_curta(a))
-            saidas.telegram("\n".join(resto), silencioso=sil, para="grupo")
+            resto += [linha_curta(a) for a in lote]
+            if len(bons) > mx + 40:
+                resto.append(f"(Há mais {len(bons) - mx - 40}: seguem na próxima pesquisa.)")
+            if saidas.telegram("\n".join(resto), silencioso=sil, para="grupo"):
+                avisadas |= {str(a["id"]) for a in lote}
         for a in quedas[:3]:
-            saidas.telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil, para="grupo")
+            if saidas.telegram(mensagem(a, "📉 Baixou de preço"), foto_url(a), silencioso=sil, para="grupo"):
+                quedas_feitas.append(f"{a['id']}:{a['preco']}")
+    else:
+        # primeira pesquisa: as que já existiam entram no resumo de arranque, não uma a uma
+        avisadas = {str(a["id"]) for a in bons}
+        quedas_feitas = [f"{a['id']}:{a['preco']}" for a in quedas]
+    est["quedas_avisadas"] = juntar_ordenado(ja_quedas, quedas_feitas, maximo=1000)
+    if not primeira:
         for p in promos_novas[:6]:
             saidas.telegram(f"🎁 <b>Promoção numa residência – {esc(p['residencia'])}</b>\n“{esc(p['texto'])}”\n🔗 {p['url']}",
                      silencioso=sil, para="grupo")
@@ -302,8 +318,8 @@ def executar():
         log(f"Verificação da saúde das fontes falhou: {e}")
     est["tg_grupo"] = TG.get("grupo")
     resumo_diario(est, cand, bons)
-    est["notificados"] = juntar_ordenado(est.get("notificados", []), sorted(notif), [str(a["id"]) for a in bons],
-                                         maximo=3000)
+    est["notificados"] = juntar_ordenado(est.get("notificados", []), sorted(notif),
+                                         [str(a["id"]) for a in bons if str(a["id"]) in avisadas], maximo=3000)
     est["ultima_execucao"] = AGORA_ISO
     try:
         from . import inspetor

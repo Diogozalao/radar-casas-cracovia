@@ -74,7 +74,7 @@ def test_segundo_envio_so_manda_o_que_mudou(tmp_path):
 def test_casa_que_desaparece_fica_inativa(tmp_path):
     db = _db(tmp_path)
     sb.enviar(ClienteFalso(), db)
-    arm.gravar_db(_exec("2026-12-11T11:00"), {}, {1: _a(1, 1300)},
+    arm.gravar_db(_exec("2026-12-11T17:00"), {}, {1: _a(1, 1300)},
                   [{"id": 1, "cor": "99FF33", "pontos": 90, "risco": "médio"}], caminho=db)
     c = ClienteFalso()
     sb.enviar(c, db)
