@@ -116,3 +116,11 @@ def test_varias_listas(tmp_path):
     assert I.na_lista("x.otodom-pay.site", ls) == "Phishing.Database"
     assert I.na_lista("olx-dostawa.pl", ls) == "CERT Polska"
     I._LISTAS = None
+
+
+def test_conta_com_dezenas_de_casas_e_agencia_nao_burla():
+    a = base()
+    t = todos_com(a)
+    for i in range(25):
+        t[f"g{i}"] = {"id": f"g{i}", "conta_id": 7, "distrito": f"B{i % 10}"}
+    assert estado(V.verificar(a, t, hoje=HOJE), "conta_espalhada") == "ok"

@@ -133,7 +133,11 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
     else:
         da_conta = [x for x in todos.values() if x.get("conta_id") == cid]
         bairros = {x.get("distrito") for x in da_conta if x.get("distrito")}
-        if len(da_conta) >= 5 and len(bairros) >= 4 and not a.get("empresa"):
+        if len(da_conta) >= 20 or a.get("empresa"):
+            # dezenas de casas ao mesmo tempo é uma agência ou um gestor de imóveis, não um burlão
+            r["conta_espalhada"] = (OK, f"A conta tem {len(da_conta)} anúncios ativos: é uma agência ou um gestor de imóveis. "
+                                    "Pergunta se há taxa de agência.")
+        elif len(da_conta) >= 5 and len(bairros) >= 4:
             r["conta_espalhada"] = (SUSP, f"Esta conta de particular tem {len(da_conta)} casas em {len(bairros)} bairros. "
                                     "Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas.")
         else:
