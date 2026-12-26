@@ -113,8 +113,12 @@ def minutos_a_pe(s, pontos, prazo=None):
                           headers={"User-Agent": UA_OSM}, timeout=40)
                 j = r.json()
                 res = []
-                for k in range(n):
+                for k, (la, lo) in enumerate(lote):
                     d, m = j["durations"][k], j["distances"][k]
+                    if None in (d[0], d[1], m[0], m[1]):    # este ponto não tem caminho (ilha, zona fechada): só ele fica aproximado
+                        dp, dr = haversine((la, lo), PK) * 1.3, haversine((la, lo), RYNEK) * 1.3
+                        res.append((round(dp / 80), round(dp), round(dr / 80), round(dr), True))
+                        continue
                     res.append((round(d[0] / 60), round(m[0]), round(d[1] / 60), round(m[1]), False))
                 out += res
                 time.sleep(1)

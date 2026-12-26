@@ -225,7 +225,9 @@ def analisar(a):
 RUA_RX = re.compile(
     r"(?:\b(?i:ul)\b\.?|\b(?i:ulica|ulicy|al\.|aleja|alei|os\.|osiedle)|\bpl\.|\bplac[u]?|\bprzy)\s*"
     r"((?:(?:[Śś]w\.\s?)?(?:[A-ZŁŚŻŹĆÓĘĄŃ][\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ\.\-]+[ \t]?){1,3}?))\s*(\d{1,3}[a-zA-Z]?)?(?=[\s,.;:|/()!\-–]|$)")
-RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+[ \t]){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?:os|pok|min|m2|m²|zł|zl|osob))")
+# distâncias, áreas e preços no título ("Ruczaj 200 m od UJ", "30 mkw", "900 PLN") não são números de porta;
+# "Długa 12 m. 3" (n.º 12, apartamento 3) continua a ser morada
+RUA_TIT = re.compile(r"(?:^|[|,–\-]\s*)((?:[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]+[ \t]){0,2}[A-ZŁŚŻŹĆÓĘĄŃ][a-ząćęłńóśźż]{3,})\s+(\d{1,3}[a-zA-Z]?)\b(?![-\s]?(?i:os|pok|min|m2|m²|mkw|metr|km|m\b(?!\.?\s*\d)|zł|zl|pln|eur|€|osob))")
 NAO_RUA = {"Kraków", "Krakow", "Krakowa", "Krakowie", "Pokój", "Pokoj", "Politechnika", "Rynek", "Centrum", "AGH", "UEK", "UJ",
            "Galeria", "Dworzec", "Park", "Tramwaj", "Kampus", "Plac", "Rondo", "Mieszkanie", "Wynajmę", "Bez", "Pokoje",
            "Duży", "Mały", "Jasny", "Tanio", "Komfortowy", "Przytulny", "Do", "Od", "Na", "Dla", "Studio", "Room",
