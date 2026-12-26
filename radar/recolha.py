@@ -17,7 +17,7 @@ from .limpeza import RX, analisar
 from .fontes import cambio_do_dia, promocoes, sessao, varrer
 from . import fontes as fontes_olx
 from .localizacao import arredores, carregar_osm, em_cache, geocodificar, longe_do_mapa, minutos_a_pe, precisao
-from .inspetor import detetar_duplicados, dhash
+from .inspetor import detetar_duplicados, hashes_foto
 from .avaliacao import avaliar, calcular_disponiveis, classificar, passa_filtros
 from .saidas import (
     ORDEM_AVISO, TG, avisar_fontes_novas, avisar_reddit, boas_vindas_grupo, esc, escrever_readme, foto_url,
@@ -97,6 +97,7 @@ def executar():
         a["primeira_vez"] = old.get("primeira_vez", AGORA_ISO)
         a["base"] = old.get("base", primeira or (a.get("plataforma") or "OLX") not in iniciadas)
         a["hashes"] = old.get("hashes")
+        a["pdq"] = old.get("pdq")
         a["hist_preco"] = old.get("hist_preco", [])
         if old.get("preco") and a["preco"] and old["preco"] != a["preco"]:
             a["hist_preco"].append([AGORA.strftime("%d/%m"), old["preco"], a["preco"]])
@@ -173,22 +174,26 @@ def executar():
     cand = [a for a in pre if passa_filtros(a)]
     calcular_disponiveis(cand)
     manuais = processar_telegram(s, est, geo, osm, todos)
-    # fotos (só as novas)
+    # fotos (só as novas; e, aos poucos, o PDQ das que já tinham só o dHash)
     falta = [a for a in cand if a.get("hashes") is None]
+    falta += [a for a in cand if a.get("hashes") is not None and a.get("pdq") is None][:60]
     if falta:
         log(f"A comparar fotos de {len(falta)} anúncios...")
     for a in falta:
         if time.time() - INICIO > 30 * 60:
             log("Tempo de fotos esgotado nesta pesquisa – continuo na próxima.")
             break
-        hs = []
+        hs, pq = [], []
         for link in (a.get("fotos") or [])[:4]:
             try:
-                hs.append(dhash(s, link))
+                h, p = hashes_foto(s, link)
+                hs.append(h)
+                pq.append(p)
             except Exception:
                 pass
             time.sleep(0.25)
-        a["hashes"] = hs
+        if hs or a.get("hashes") is None:      # se a descarga falhar, não perde os hashes que já tinha
+            a["hashes"], a["pdq"] = hs, pq
     detetar_duplicados(cand, todos, mem)
     for a in cand:
         a["alertas"], a["fortes"], a["pontos"] = avaliar(a, todos)
@@ -206,7 +211,7 @@ def executar():
             traceback.format_exc()[-800:])
 
     # memória (só o necessário)
-    guardar = ("preco", "primeira_vez", "base", "hashes", "hist_preco", "coord", "local_exato", "rua", "min_pk",
+    guardar = ("preco", "primeira_vez", "base", "hashes", "pdq", "hist_preco", "coord", "local_exato", "rua", "min_pk",
                "min_rynek", "m_pk", "min_aprox", "conta_id", "conta_nome", "id", "plataforma")
     vistos = set()
     for a in todos.values():

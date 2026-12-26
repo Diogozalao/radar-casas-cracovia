@@ -79,3 +79,28 @@ def test_par_confirmado_e_mesmo_dono_sem_telefone(inspetor_limpo):
     for x in (a, b):
         assert x["mesmo_dono"] and not x["dup_fotos"] and not x["copiado_por"]
         assert x["cor"] != "C00000"
+
+
+def test_pdq_apanha_foto_com_cor_e_contraste_mudados():
+    """Uma cópia com brilho e contraste mexidos escapa ao dHash (mais de 6 bits) mas não ao PDQ."""
+    import random
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+    from radar import inspetor as I
+    random.seed(1)
+    im = Image.new("RGB", (400, 300), "white")
+    d = ImageDraw.Draw(im)
+    for _ in range(40):
+        x, y = random.randint(0, 380), random.randint(0, 280)
+        d.rectangle([x, y, x + random.randint(10, 120), y + random.randint(10, 90)],
+                    fill=tuple(random.randint(0, 255) for _ in range(3)))
+    im = im.filter(ImageFilter.GaussianBlur(2))
+    copia = ImageEnhance.Contrast(ImageEnhance.Brightness(im).enhance(1.3)).enhance(0.6)
+    outra = Image.new("RGB", (400, 300), "white")
+    ImageDraw.Draw(outra).ellipse([50, 50, 350, 250], fill="navy")
+    outra = outra.filter(ImageFilter.GaussianBlur(2))
+    a = {"hashes": [I._dhash_img(im)], "pdq": [I._pdq_img(im)]}
+    b = {"hashes": [I._dhash_img(copia)], "pdq": [I._pdq_img(copia)]}
+    c = {"hashes": [I._dhash_img(outra)], "pdq": [I._pdq_img(outra)]}
+    assert bin(a["hashes"][0] ^ b["hashes"][0]).count("1") > 6      # o dHash sozinho não apanhava
+    assert I.fotos_em_comum(a, b) == 1
+    assert I.fotos_em_comum(a, c) == 0

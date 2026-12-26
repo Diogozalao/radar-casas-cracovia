@@ -119,42 +119,112 @@ def gravar(pasta):
             pass
 
 
-# ---------- lista de avisos da CERT Polska (domínios de burla, uso livre: https://cert.pl/en/warning-list/) ----------
+# ---------- listas públicas de domínios de burla ----------
+# CERT Polska (lista oficial polaca, uso livre: https://cert.pl/en/warning-list/) e Phishing.Database
+# (centenas de milhares de domínios de phishing ativos, licença MIT: github.com/Phishing-Database/Phishing.Database)
 CERT_URL = "https://hole.cert.pl/domains/v2/domains.txt"
-_CERT = None
+PHISHDB = "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE/"
+LISTAS = {"CERT Polska": "cert_dominios.txt", "Phishing.Database": "phishdb_dominios.txt"}
+_LISTAS = None
+
+
+def _descarregar_lista(s, nome):
+    if nome == "CERT Polska":
+        r = s.get(CERT_URL, timeout=30)
+        r.raise_for_status()
+        return r.text
+    m = s.get(PHISHDB + "phishing-domains-ACTIVE.manifest.txt", timeout=30)
+    m.raise_for_status()
+    partes = []
+    for f in dict.fromkeys(x.strip() for x in m.text.splitlines() if x.strip().endswith(".txt")):
+        r = s.get(PHISHDB + f, timeout=60)
+        r.raise_for_status()
+        partes.append(r.text)
+    return "\n".join(partes)
+
+
+def listas_burla(s, pasta, log=print):
+    """{domínio: nome da lista}. Descarrega cada lista uma vez por pesquisa; se falhar, usa a última cópia guardada
+    em dados/ (fora do git). Vazio se nunca conseguiu nenhuma."""
+    global _LISTAS
+    if _LISTAS is not None:
+        return _LISTAS
+    _LISTAS = {}
+    for nome, ficheiro in LISTAS.items():
+        f = os.path.join(pasta, ficheiro)
+        txt = None
+        if s is not None:
+            try:
+                txt = _descarregar_lista(s, nome)
+                if "." not in txt:
+                    raise ValueError("lista vazia")
+                with open(f, "w", encoding="utf-8") as h:
+                    h.write(txt)
+            except Exception as e:
+                log(f"Lista {nome} falhou: {e}")
+                txt = None
+        if txt is None:
+            try:
+                with open(f, encoding="utf-8") as h:
+                    txt = h.read()
+            except OSError:
+                txt = ""
+        for x in txt.splitlines():
+            x = x.strip().lower()
+            if x and not x.startswith("#") and x not in _LISTAS:
+                _LISTAS[x] = nome
+    return _LISTAS
 
 
 def lista_cert(s, pasta, log=print):
-    """Conjunto de domínios da lista de avisos da CERT Polska. Descarrega uma vez por pesquisa; se falhar, usa a
-    última cópia guardada (dados/cert_dominios.txt). Conjunto vazio se nunca a conseguiu descarregar."""
-    global _CERT
-    if _CERT is not None:
-        return _CERT
-    f = os.path.join(pasta, "cert_dominios.txt")
-    txt = None
-    if s is not None:
-        try:
-            r = s.get(CERT_URL, timeout=30)
-            if 200 <= r.status_code < 300 and "." in r.text:
-                txt = r.text
-                with open(f, "w", encoding="utf-8") as h:
-                    h.write(txt)
-        except Exception as e:
-            log(f"Lista da CERT Polska falhou: {e}")
-    if txt is None:
-        try:
-            with open(f, encoding="utf-8") as h:
-                txt = h.read()
-        except OSError:
-            txt = ""
-    _CERT = {x.strip().lower() for x in txt.splitlines() if x.strip() and not x.startswith("#")}
-    return _CERT
+    """Só os domínios da CERT Polska (compatibilidade)."""
+    return {d for d, n in listas_burla(s, pasta, log).items() if n == "CERT Polska"}
+
+
+def na_lista(dom, listas):
+    """Nome da lista onde está o domínio, ou um domínio acima dele (pagamento.olx-dostawa.pl → olx-dostawa.pl)."""
+    p = dom.lower().strip(".").split(".")
+    for i in range(len(p) - 1):
+        k = ".".join(p[i:])
+        if k in listas:
+            return listas[k] if isinstance(listas, dict) else "lista"
+    return None
 
 
 def na_lista_cert(dom, lista):
-    """O domínio, ou um domínio acima dele (pagamento.olx-dostawa.pl → olx-dostawa.pl), está na lista."""
-    p = dom.lower().strip(".").split(".")
-    return any(".".join(p[i:]) in lista for i in range(len(p) - 1))
+    return bool(na_lista(dom, lista))
+
+
+# ---------- letras disfarçadas (homóglifos): "оlx.pl" com um "о" cirílico parece olx.pl mas é outro site ----------
+CONFUSAS = str.maketrans({
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "һ": "h",
+    "ӏ": "l", "к": "k", "м": "m", "т": "t", "в": "b", "н": "h", "ɡ": "g", "ⅼ": "l", "ο": "o", "α": "a", "ε": "e",
+    "ι": "i", "κ": "k", "ν": "v", "ρ": "p", "τ": "t", "υ": "u", "χ": "x", "ϲ": "c", "０": "0", "１": "1",
+})
+DOMINIO_UNI_RX = re.compile(r"(?<![\w.-])((?:[^\W_]|-)+(?:\.(?:[^\W_]|-)+)+)", re.U)
+
+
+def disfarcados_no_texto(txt):
+    """[(como aparece, como se lê)] para domínios escritos com letras de outros alfabetos (ou em punycode, xn--)
+    que, lidos como latinas, dão um domínio só com letras normais."""
+    out = []
+    for m in DOMINIO_UNI_RX.finditer(txt or ""):
+        d = m.group(1).lower().strip(".")
+        if "." not in d:
+            continue
+        legivel = d
+        if "xn--" in d:
+            try:
+                legivel = d.encode("ascii").decode("idna")
+            except Exception:
+                continue
+        if legivel.isascii():
+            continue
+        esqueleto = legivel.translate(CONFUSAS)
+        # só conta se a parte "disfarçada" fica toda latina: "kraków.pl" (letra polaca) não é disfarce
+        if esqueleto.isascii() and esqueleto != legivel and esqueleto.split(".")[-1] in TLDS:
+            out.append((d, esqueleto))
+    return out
 
 
 def _base(dom):
@@ -228,11 +298,14 @@ def inspecionar(a, todos, s=None, pasta=".", log=print):
         if rx.search(t):
             fracos.append(txt)
     # links para sites falsos
-    cert = lista_cert(s, pasta, log) if s is not None else set()
+    listas = listas_burla(s, pasta, log) if s is not None else {}
+    for d, parece in disfarcados_no_texto(t)[:3]:
+        fortes.append(f"link para {d}, escrito com letras de outro alfabeto para parecer {parece} – não é o mesmo site")
     for d in sorted(dominios_no_texto(t))[:6]:
         b = _base(d)
-        if cert and na_lista_cert(d, cert):
-            fortes.append(f"link para {d}, que está na lista de sites de burla da CERT Polska")
+        lista = na_lista(d, listas) if listas else None
+        if lista:
+            fortes.append(f"link para {d}, que está na lista de sites de burla da {lista}")
             continue
         if b in OFICIAIS or d in OFICIAIS:
             continue
@@ -344,19 +417,62 @@ from .limpeza import _rua_base
 
 
 # ============================================================================ fotos
-def dhash(s, link):
-    from io import BytesIO
-    from PIL import Image
-    url = re.sub(r";s=\d+x\d+", ";s=200x200", link.replace("{width}", "200").replace("{height}", "200"))
-    r = s.get(url, timeout=20)
-    r.raise_for_status()
-    im = Image.open(BytesIO(r.content)).convert("L").resize((9, 8))
+def _dhash_img(im):
+    im = im.convert("L").resize((9, 8))
     px = list(im.getdata())
     bits = 0
     for y in range(8):
         for x in range(8):
             bits = (bits << 1) | (1 if px[y * 9 + x] > px[y * 9 + x + 1] else 0)
     return bits
+
+
+def _pdq_img(im):
+    """PDQ, o hash de fotos que o Meta usa para encontrar imagens copiadas (aguenta recortes leves, mudanças de
+    tamanho, compressão e marcas de água). Devolve 64 letras hex (256 bits) ou None se a foto for fraca demais
+    (quase lisa) ou se a biblioteca não estiver instalada."""
+    try:
+        import numpy as np
+        import pdqhash
+    except ImportError:
+        return None
+    bits, qualidade = pdqhash.compute(np.asarray(im.convert("RGB")))
+    if qualidade < 50:
+        return None
+    return format(int("".join("1" if b else "0" for b in bits), 2), "064x")
+
+
+def hashes_foto(s, link):
+    """(dHash 8×8, PDQ) de uma foto, com uma só descarga."""
+    from io import BytesIO
+    from PIL import Image
+    url = re.sub(r";s=\d+x\d+", ";s=400x400", link.replace("{width}", "400").replace("{height}", "400"))
+    r = s.get(url, timeout=20)
+    r.raise_for_status()
+    im = Image.open(BytesIO(r.content))
+    return _dhash_img(im), _pdq_img(im)
+
+
+def dhash(s, link):
+    return hashes_foto(s, link)[0]
+
+
+PDQ_LIMITE = 31   # bits diferentes (de 256) até onde duas fotos contam como a mesma (valor recomendado pelo Meta)
+
+
+def fotos_em_comum(a, b):
+    """Quantas fotos de a têm uma igual em b: pelo dHash (cópia quase exata) ou pelo PDQ (recortada, com outra
+    compressão ou com marca de água)."""
+    n = 0
+    pb = [int(h, 16) for h in b.get("pdq") or [] if h]
+    for i, h1 in enumerate(a.get("hashes") or []):
+        if any(bin(h1 ^ h2).count("1") <= 6 for h2 in b.get("hashes") or []):
+            n += 1
+            continue
+        pa = (a.get("pdq") or [])[i] if i < len(a.get("pdq") or []) else None
+        if pa and any(bin(int(pa, 16) ^ x).count("1") <= PDQ_LIMITE for x in pb):
+            n += 1
+    return n
 
 
 def detetar_duplicados(cand, todos, mem):
@@ -375,7 +491,8 @@ def detetar_duplicados(cand, todos, mem):
             mesma_conta = b.get("conta_id") == a.get("conta_id") and (a.get("conta_id") is not None or plat(a) == plat(b))
             if b["id"] == a["id"] or mesma_conta or b["id"] in vistos_dup:
                 continue
-            iguais = any(bin(h1 ^ h2).count("1") <= 6 for h1 in (a.get("hashes") or []) for h2 in b["hashes"])
+            n_iguais = fotos_em_comum(a, b)
+            iguais = n_iguais > 0
             if iguais and plat(a) != plat(b):          # o mesmo quarto noutro site: normal, a não ser que mude o preço/rua
                 vistos_dup.add(b["id"])
                 pa, pb = a.get("preco") or 0, b.get("preco") or 0
@@ -392,7 +509,6 @@ def detetar_duplicados(cand, todos, mem):
                     xt = todos.get(x["id"]) or {}
                     return (xt.get("criado") or x.get("criado") or "9",
                             (mem.get(str(x["id"]), {}).get("primeira_vez") or x.get("primeira_vez") or "9"), str(x["id"]))
-                n_iguais = sum(1 for h1 in (a.get("hashes") or []) for h2 in b["hashes"] if bin(h1 ^ h2).count("1") <= 6)
                 ref = f"{b['id']} ({b.get('conta_nome', '?')}, {n_iguais} foto{'s' if n_iguais > 1 else ''} em comum)"
                 try:
                     _tel = lambda x: set(telefones((x.get("titulo") or "") + " " + (x.get("descricao") or "")))
