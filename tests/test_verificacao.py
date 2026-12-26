@@ -124,3 +124,10 @@ def test_conta_com_dezenas_de_casas_e_agencia_nao_burla():
     for i in range(25):
         t[f"g{i}"] = {"id": f"g{i}", "conta_id": 7, "distrito": f"B{i % 10}"}
     assert estado(V.verificar(a, t, hoje=HOJE), "conta_espalhada") == "ok"
+
+
+def test_verificacao_vai_para_a_analise_do_site():
+    import json
+    from radar import armazenamento as A
+    d = json.loads(A._analise({"id": "1", "verificacao": {"burla": "atencao", "criterios": []}, "tel_hash": ["ab"]}))
+    assert d["verificacao"]["burla"] == "atencao" and d["tel_hash"] == ["ab"]
