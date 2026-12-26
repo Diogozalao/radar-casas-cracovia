@@ -140,13 +140,25 @@ def avaliar(a, ofertas_todas):
     if (a.get("dup_fotos") or a.get("copiado_por")) and nivel in ("baixo", "?"):
         nivel = "médio"                      # fotos partilhadas entre contas: nunca "risco baixo"
         fr = fr + ["as mesmas fotos aparecem noutra conta de OLX"]   # sem "fotos iguais": isso é só para a cópia (vermelho)
+    tel = None
     try:
         if a.get("telefones"):
-            g, txt = inspetor.avaliar_telefone(SESSAO.get("s"), a["telefones"][0], DADOS, log)
-            if g == "ok":
-                fortes.append(txt)
+            tel = inspetor.avaliar_telefone(SESSAO.get("s"), a["telefones"][0], DADOS, log)
+            if tel[0] == "ok":
+                fortes.append(tel[1])
     except Exception:
         pass
+    # verificação critério a critério (o site mostra-a na ficha da casa)
+    try:
+        from . import verificacao
+        a["verificacao"] = verificacao.verificar(a, ofertas_todas, fz, fr, tel, AGORA.date())
+        extra = [x for x in verificacao.novos_fracos(a["verificacao"]) if x not in fr]
+        if extra:
+            fr = fr + extra
+            if nivel in ("baixo", "médio", "?"):
+                nivel = "alto" if fz or len(fr) >= 3 else "médio"
+    except Exception as e:
+        log(f"Verificação falhou em {a.get('id')}: {e}")
     a["risco"], a["inspecao"] = nivel, fz + fr
     for x in reversed(fz):
         al.insert(0, "🚨 golpe provável: " + x); pts -= 40
