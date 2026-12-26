@@ -119,6 +119,44 @@ def gravar(pasta):
             pass
 
 
+# ---------- lista de avisos da CERT Polska (domínios de burla, uso livre: https://cert.pl/en/warning-list/) ----------
+CERT_URL = "https://hole.cert.pl/domains/v2/domains.txt"
+_CERT = None
+
+
+def lista_cert(s, pasta, log=print):
+    """Conjunto de domínios da lista de avisos da CERT Polska. Descarrega uma vez por pesquisa; se falhar, usa a
+    última cópia guardada (dados/cert_dominios.txt). Conjunto vazio se nunca a conseguiu descarregar."""
+    global _CERT
+    if _CERT is not None:
+        return _CERT
+    f = os.path.join(pasta, "cert_dominios.txt")
+    txt = None
+    if s is not None:
+        try:
+            r = s.get(CERT_URL, timeout=30)
+            if 200 <= r.status_code < 300 and "." in r.text:
+                txt = r.text
+                with open(f, "w", encoding="utf-8") as h:
+                    h.write(txt)
+        except Exception as e:
+            log(f"Lista da CERT Polska falhou: {e}")
+    if txt is None:
+        try:
+            with open(f, encoding="utf-8") as h:
+                txt = h.read()
+        except OSError:
+            txt = ""
+    _CERT = {x.strip().lower() for x in txt.splitlines() if x.strip() and not x.startswith("#")}
+    return _CERT
+
+
+def na_lista_cert(dom, lista):
+    """O domínio, ou um domínio acima dele (pagamento.olx-dostawa.pl → olx-dostawa.pl), está na lista."""
+    p = dom.lower().strip(".").split(".")
+    return any(".".join(p[i:]) in lista for i in range(len(p) - 1))
+
+
 def _base(dom):
     p = dom.lower().split(".")
     if len(p) >= 3 and p[-2] in ("com", "co", "org", "net") and len(p[-1]) == 2:
@@ -190,8 +228,12 @@ def inspecionar(a, todos, s=None, pasta=".", log=print):
         if rx.search(t):
             fracos.append(txt)
     # links para sites falsos
+    cert = lista_cert(s, pasta, log) if s is not None else set()
     for d in sorted(dominios_no_texto(t))[:6]:
         b = _base(d)
+        if cert and na_lista_cert(d, cert):
+            fortes.append(f"link para {d}, que está na lista de sites de burla da CERT Polska")
+            continue
         if b in OFICIAIS or d in OFICIAIS:
             continue
         if b in ENCURTADORES or d in ENCURTADORES:
