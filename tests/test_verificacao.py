@@ -76,3 +76,20 @@ def test_outros_portais_sem_dados_de_conta():
     a = base(plataforma="Otodom", conta_id=None, conta_desde=None)
     v = V.verificar(a, todos_com(a), hoje=HOJE)
     assert estado(v, "conta_nova") == "?" and estado(v, "conta_espalhada") == "?"
+
+
+def test_lista_cert_polska(tmp_path):
+    from radar import inspetor as I
+    lista = {"olx-dostawa.pl", "platnosc-kurier.com"}
+    assert I.na_lista_cert("pagamento.olx-dostawa.pl", lista)
+    assert I.na_lista_cert("platnosc-kurier.com", lista)
+    assert not I.na_lista_cert("olx.pl", lista)
+    # sem internet: usa a cópia guardada
+    (tmp_path / "cert_dominios.txt").write_text("olx-dostawa.pl\n", encoding="utf-8")
+    I._CERT = None
+
+    class Falha:
+        def get(self, *a, **k):
+            raise OSError("sem rede")
+    assert I.lista_cert(Falha(), str(tmp_path), log=lambda *_: None) == {"olx-dostawa.pl"}
+    I._CERT = None
