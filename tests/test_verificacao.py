@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+import datetime as dt
+
+from radar import verificacao as V
+
+HOJE = dt.date(2026, 12, 26)
+
+
+def base(**kw):
+    a = {"id": "1", "titulo": "Pokój 1-os.", "descricao": "Ładny pokój.", "categoria": 11, "distrito": "Krowodrza",
+         "total": 1300, "rua": "Długa 84", "coord": [50.07, 19.93], "lat": 50.07, "lon": 19.93, "local_exato": True,
+         "fotos": ["a", "b", "c", "d"], "hashes": [1], "conta_id": 7, "conta_desde": "2019-01-01"}
+    a.update(kw)
+    return a
+
+
+def todos_com(a, n=10):
+    t = {str(i): {"id": str(i), "total": 1300, "categoria": 11, "distrito": "Krowodrza", "conta_id": 100 + i} for i in range(2, n + 2)}
+    t[a["id"]] = a
+    return t
+
+
+def estado(v, k):
+    return next(x["estado"] for x in v["criterios"] if x["id"] == k)
+
+
+def test_casa_normal_sem_sinais():
+    a = base()
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert len(v["criterios"]) == 16
+    assert v["burla"] == "sem-sinais" and v["conta"] == "parece-verdadeira"
+
+
+def test_fotos_noutra_conta_nunca_sao_ok():
+    a = base(copiado_por=["999 (Ana, 3 fotos em comum)"])
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert estado(v, "fotos_outra_conta") == "suspeito"
+    a = base(dup_fotos=["999 (Ana, 3 fotos em comum)"])
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert estado(v, "fotos_outra_conta") == "falha" and v["burla"] == "provavel"
+    # 999 não está entre os anúncios ativos: é um anúncio apagado que voltou
+    assert estado(v, "fotos_anuncio_apagado") == "falha"
+
+
+def test_mesmo_telefone_continua_a_ser_alerta():
+    a = base(mesmo_dono=["5 (Ana)"])
+    assert estado(V.verificar(a, todos_com(a), hoje=HOJE), "fotos_outra_conta") == "suspeito"
+
+
+def test_frases_de_burla():
+    a = base(descricao="I am currently abroad, keys will be sent by courier. Pay the deposit before viewing via Western Union.")
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert estado(v, "sem_visita") == "falha" and estado(v, "dinheiro_antes") == "falha"
+
+
+def test_conta_nova_e_espalhada_e_telefone_estrangeiro():
+    a = base(conta_desde="2026-12-10", descricao="Call +44 7700 900123")
+    t = todos_com(a)
+    for i, d in enumerate(["Podgórze", "Bieżanów", "Nowa Huta", "Dębniki", "Czyżyny"]):
+        t[f"c{i}"] = {"id": f"c{i}", "conta_id": 7, "distrito": d}
+    v = V.verificar(a, t, hoje=HOJE)
+    assert estado(v, "conta_nova") == "suspeito"
+    assert estado(v, "conta_espalhada") == "suspeito"
+    assert estado(v, "telefone_estrangeiro") == "suspeito"
+    assert v["conta"] == "suspeita" and v["burla"] == "provavel"
+
+
+def test_preco_bom_demais_no_bairro():
+    a = base(total=500)
+    assert estado(V.verificar(a, todos_com(a), hoje=HOJE), "preco_bairro") == "falha"
+    a = base(total=500, categoria=15)
+    assert estado(V.verificar(a, todos_com(a), hoje=HOJE), "preco_bairro") == "?"
+
+
+def test_outros_portais_sem_dados_de_conta():
+    a = base(plataforma="Otodom", conta_id=None, conta_desde=None)
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert estado(v, "conta_nova") == "?" and estado(v, "conta_espalhada") == "?"
