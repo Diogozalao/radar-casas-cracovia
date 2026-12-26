@@ -3,7 +3,7 @@
 
 O repositório é público, por isso os ficheiros de dados/ saem daqui sem números. O inspetor precisa deles de uma
 pesquisa para a outra (queixas do número, mesmo dono em duas contas): os textos completos ficam em dados/privado/,
-que está no .gitignore e só passa de pesquisa em pesquisa pela cache do GitHub Actions.
+que está no .gitignore e só passa de pesquisa em pesquisa pela cache do GitHub Actions, cifrada (cofre.sh).
 
 Uma impressão digital (sha256) também não serve para publicar: há poucos números possíveis e testam-se todos em segundos.
 """

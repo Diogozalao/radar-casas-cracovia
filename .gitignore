@@ -16,3 +16,4 @@ dados/phishdb_dominios.txt
 
 # telefones e textos completos dos anúncios (passam entre pesquisas pela cache do GitHub Actions)
 dados/privado/
+dados/cofre.enc

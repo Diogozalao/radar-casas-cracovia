@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write               # para apagar as caches antigas, que não estavam cifradas
 
 concurrency:
   group: radar
@@ -27,21 +28,28 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      # A base de dados (dados/radar.db) passa de pesquisa em pesquisa pela cache do GitHub Actions
-      # e só vai para o git uma vez por dia (para o repositório não crescer centenas de MB).
-      - name: Recuperar a base de dados da pesquisa anterior
+      # A base de dados completa e os contactos dos anúncios passam de pesquisa em pesquisa pela cache do GitHub Actions,
+      # cifrados (cofre.sh). A base só vai para o git uma vez por dia, já sem contactos.
+      - name: Recuperar o cofre da pesquisa anterior
+        id: cofre
+        uses: actions/cache/restore@v4
+        with:
+          path: dados/cofre.enc
+          key: radar-cofre-${{ github.run_id }}
+          restore-keys: radar-cofre-
+      - name: Abrir o cofre
+        continue-on-error: true      # sem cofre, a pesquisa faz-se na mesma com a base do git
+        env:
+          CHAVE_COFRE: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: ./cofre.sh abrir
+      # Só na primeira pesquisa com o cofre: parte da última base guardada à moda antiga
+      - name: Recuperar a base de dados antiga
+        if: steps.cofre.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v4
         with:
           path: dados/radar.db
           key: radar-db-${{ github.run_id }}
           restore-keys: radar-db-
-      # Os telefones dos anúncios também só passam pela cache: nunca vão para o repositório, que é público
-      - name: Recuperar os contactos da pesquisa anterior
-        uses: actions/cache/restore@v4
-        with:
-          path: dados/privado
-          key: radar-privado-${{ github.run_id }}
-          restore-keys: radar-privado-
       - name: Pesquisar quartos
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -57,18 +65,19 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python enviar_supabase.py
-      - name: Guardar a base de dados para a próxima pesquisa
-        if: always() && hashFiles('dados/radar.db') != ''
+      - name: Fechar o cofre
+        if: always()
+        continue-on-error: true
+        env:
+          CHAVE_COFRE: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: ./cofre.sh fechar
+      - name: Guardar o cofre para a próxima pesquisa
+        id: guardar_cofre
+        if: always() && hashFiles('dados/cofre.enc') != ''
         uses: actions/cache/save@v4
         with:
-          path: dados/radar.db
-          key: radar-db-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Guardar os contactos para a próxima pesquisa
-        if: always() && hashFiles('dados/privado/*.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: dados/privado
-          key: radar-privado-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dados/cofre.enc
+          key: radar-cofre-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Guardar resultados
         if: always()
         run: |
@@ -92,3 +101,14 @@ jobs:
             sleep $((i * 10))
           done
           exit 1
+      # As caches de antes do cofre não estavam cifradas. Sem nenhuma por apagar, este passo não faz nada.
+      - name: Apagar as caches antigas
+        if: steps.guardar_cofre.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for prefixo in radar-db- radar-privado-; do
+            gh cache list --key "$prefixo" --limit 1000 --json id --jq '.[].id' | while read -r id; do gh cache delete "$id"; done
+          done
