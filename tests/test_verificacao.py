@@ -86,10 +86,33 @@ def test_lista_cert_polska(tmp_path):
     assert not I.na_lista_cert("olx.pl", lista)
     # sem internet: usa a cópia guardada
     (tmp_path / "cert_dominios.txt").write_text("olx-dostawa.pl\n", encoding="utf-8")
-    I._CERT = None
+    I._LISTAS = None
 
     class Falha:
         def get(self, *a, **k):
             raise OSError("sem rede")
     assert I.lista_cert(Falha(), str(tmp_path), log=lambda *_: None) == {"olx-dostawa.pl"}
-    I._CERT = None
+    I._LISTAS = None
+
+
+def test_letras_disfarcadas_e_punycode():
+    from radar import inspetor as I
+    assert I.disfarcados_no_texto("Płatność na оlx.pl/pay") == [("оlx.pl", "olx.pl")]
+    p = "оlx.pl".encode("idna").decode()
+    assert I.disfarcados_no_texto(f"zapłać: {p}/x") == [(p, "olx.pl")]
+    assert I.disfarcados_no_texto("Mieszkanie Kraków, ul. Długa, kraków.pl, olx.pl") == []
+
+
+def test_varias_listas(tmp_path):
+    from radar import inspetor as I
+    (tmp_path / "cert_dominios.txt").write_text("olx-dostawa.pl\n", encoding="utf-8")
+    (tmp_path / "phishdb_dominios.txt").write_text("otodom-pay.site\nolx-dostawa.pl\n", encoding="utf-8")
+    I._LISTAS = None
+
+    class Falha:
+        def get(self, *a, **k):
+            raise OSError("sem rede")
+    ls = I.listas_burla(Falha(), str(tmp_path), log=lambda *_: None)
+    assert I.na_lista("x.otodom-pay.site", ls) == "Phishing.Database"
+    assert I.na_lista("olx-dostawa.pl", ls) == "CERT Polska"
+    I._LISTAS = None

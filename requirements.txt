@@ -3,3 +3,5 @@ openpyxl>=3.1
 pillow>=10
 tzdata
 curl_cffi>=0.7
+numpy>=1.26
+pdqhash>=0.2.11
