@@ -148,6 +148,9 @@ def avaliar(a, ofertas_todas):
                 fortes.append(tel[1])
     except Exception:
         pass
+    # telefone só como impressão digital (o site encontra o anúncio pelo número sem o número ficar guardado)
+    import hashlib
+    a["tel_hash"] = [hashlib.sha256(("48" + n).encode()).hexdigest()[:16] for n in a.get("telefones") or []]
     # verificação critério a critério (o site mostra-a na ficha da casa)
     try:
         from . import verificacao
