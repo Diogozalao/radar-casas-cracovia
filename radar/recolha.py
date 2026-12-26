@@ -221,7 +221,7 @@ def executar():
               "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
               "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor",
-              "plataforma", "residencia", "risco", "inspecao", "telefones", "precisao", "mapa_exato", "lat", "lon")
+              "plataforma", "residencia", "risco", "inspecao", "precisao", "mapa_exato", "lat", "lon")
     cand.sort(key=lambda a: -a["pontos"])
     if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
         est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True
