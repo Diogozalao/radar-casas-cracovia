@@ -35,6 +35,13 @@ jobs:
           path: dados/radar.db
           key: radar-db-${{ github.run_id }}
           restore-keys: radar-db-
+      # Os telefones dos anúncios também só passam pela cache: nunca vão para o repositório, que é público
+      - name: Recuperar os contactos da pesquisa anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: dados/privado
+          key: radar-privado-${{ github.run_id }}
+          restore-keys: radar-privado-
       - name: Pesquisar quartos
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -56,6 +63,12 @@ jobs:
         with:
           path: dados/radar.db
           key: radar-db-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Guardar os contactos para a próxima pesquisa
+        if: always() && hashFiles('dados/privado/*.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: dados/privado
+          key: radar-privado-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Guardar resultados
         if: always()
         run: |
@@ -67,6 +80,7 @@ jobs:
           HOJE=$(date -u +%F)
           if [ -f dados/radar.db ] && [ "$(cat dados/radar_db_dia.txt 2>/dev/null)" != "$HOJE" ]; then
             echo "$HOJE" > dados/radar_db_dia.txt
+            python -m radar.privado      # a cópia que vai para o git não leva contactos
             git add -f dados/radar.db dados/radar_db_dia.txt
           fi
           if git diff --cached --quiet; then echo "Sem alterações"; exit 0; fi

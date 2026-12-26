@@ -13,6 +13,7 @@ from .config import (
     PASTA, SESSAO, log,
 )
 from .armazenamento import gravar_db, gravar_json, ler_json
+from .privado import gravar_estado, ler_estado, limpar, esconder
 from .limpeza import RX, analisar
 from .fontes import cambio_do_dia, promocoes, sessao, varrer
 from . import fontes as fontes_olx
@@ -35,7 +36,7 @@ def executar():
     s = sessao()
     SESSAO["s"] = s
     cambio_do_dia(s)
-    est = ler_json(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
+    est = ler_estado(F_ESTADO, {"anuncios": {}, "notificados": [], "promos": []})
     grupo = est.get("tg_grupo")
     if LOCAL and not grupo:   # pesquisa de reserva no PC: usa o mesmo grupo da nuvem (para o Gabriel também ver)
         grupo = ler_json(os.path.join(PASTA, "dados", "estado.json"), {}).get("tg_grupo")
@@ -54,7 +55,7 @@ def executar():
             est["aviso_bloqueio"] = AGORA_ISO
         gravar_json(F_EXEC, execucao)
         guardar_na_base(execucao, {"OLX": {"n": len(quartos), "codigos": [cod]}})
-        gravar_json(F_ESTADO, est, compacto=True)
+        gravar_estado(F_ESTADO, est)
         escrever_readme(ler_json(F_RADAR, {}), "Na última pesquisa o OLX não respondeu à nuvem.")
         return
     est.pop("aviso_bloqueio", None)
@@ -66,7 +67,7 @@ def executar():
 
     # ofertas.json: todos os quartos ativos (para o PC rever a tua tabela)
     ofertas = {re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"]).group(1): {"id": a["id"], "preco": a["preco"],
-               "titulo": a["titulo"][:90], "reservado": bool(RX["reservado"].search(a["titulo"])),
+               "titulo": esconder(a["titulo"])[:90], "reservado": bool(RX["reservado"].search(a["titulo"])),
                "cat": a.get("categoria")}
                for a in todos.values() if re.search(r"-ID([0-9A-Za-z]+)\.html", a["url"])}
     # "completas": a pesquisa chegou ao fim da lista? (o OLX só mostra 1000 por pesquisa) – o PC só tira do
@@ -229,7 +230,7 @@ def executar():
               "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
               "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor",
-              "plataforma", "residencia", "risco", "inspecao", "verificacao", "tel_hash", "precisao", "mapa_exato", "lat", "lon")
+              "plataforma", "residencia", "risco", "inspecao", "verificacao", "precisao", "mapa_exato", "lat", "lon")
     cand.sort(key=lambda a: -a["pontos"])
     if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
         est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True
@@ -243,6 +244,7 @@ def executar():
              "manuais": est.get("manuais", [])}
     for c in radar["candidatos"]:
         c["fotos"] = (c.get("fotos") or [])[:6]
+    radar = limpar(radar)            # o repositório é público: sem telefones nem emails
     gravar_json(F_RADAR, radar)
     escrever_readme(radar)
 
@@ -331,7 +333,7 @@ def executar():
         inspetor.gravar(DADOS)
     except Exception:
         pass
-    gravar_json(F_ESTADO, est, compacto=True)
+    gravar_estado(F_ESTADO, est)
     execucao.update(ok=True, candidatos=len(cand), novos_avisados=len(bons), quartos=len(quartos),
                     fontes={p: e.get("n", 0) for p, e in fontes.items()})
     gravar_json(F_EXEC, execucao)

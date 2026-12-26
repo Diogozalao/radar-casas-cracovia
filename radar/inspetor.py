@@ -24,6 +24,8 @@ import statistics
 import time
 from urllib.parse import urlparse
 
+from . import privado
+
 # sites verdadeiros onde é normal haver links
 OFICIAIS = {
     "olx.pl", "otodom.pl", "gratka.pl", "morizon.pl", "nieruchomosci-online.pl", "domiporta.pl", "housinganywhere.com",
@@ -110,8 +112,23 @@ def _cache_dominios(pasta):
     return _DOM
 
 
+_TEL = None
+
+
+def _cache_telefones():
+    """Reputação de cada número já pesquisado. Fica na pasta privada: os números não vão para o GitHub."""
+    global _TEL
+    if _TEL is None:
+        _TEL = privado.ler_telefones()
+    return _TEL
+
+
 def gravar(pasta):
+    if _TEL is not None:
+        privado.gravar_telefones(_TEL)
     if F_DOM:
+        for k in [k for k in _DOM if k.startswith("tel:")]:      # do tempo em que os números ficavam aqui
+            del _DOM[k]
         try:
             with open(F_DOM, "w", encoding="utf-8") as f:
                 json.dump(_DOM, f, ensure_ascii=False, indent=0, sort_keys=True)
@@ -375,8 +392,8 @@ def telefones(txt):
 
 def reputacao_telefone(s, num, pasta, log=print):
     """{'ocen', 'komentarzy', 'opiniao'} do ktoto.info (cache 7 dias). None = não consegui ver."""
-    c = _cache_dominios(pasta)
-    k = "tel:" + num
+    c = _cache_telefones()
+    k = num
     if k in c and (c[k].get("visto") or "") > (dt.date.today() - dt.timedelta(days=7)).isoformat():
         return c[k].get("rep")
     rep = None
@@ -390,7 +407,7 @@ def reputacao_telefone(s, num, pasta, log=print):
                 rep = {"ocen": int(mo.group(1)), "opiniao": mo.group(2).lower(), "komentarzy": int(mo.group(3))}
         time.sleep(0.7)
     except Exception as e:
-        log(f"ktoto.info falhou para {num}: {e}")
+        log(f"ktoto.info falhou para o número terminado em {num[6:]}: {type(e).__name__}")
     if rep is not None:
         c[k] = {"rep": rep, "visto": dt.date.today().isoformat()}
     return rep
@@ -399,7 +416,7 @@ def reputacao_telefone(s, num, pasta, log=print):
 def avaliar_telefone(s, num, pasta, log=print):
     """(gravidade, texto): gravidade 'forte' | 'fraco' | 'ok' | '?'."""
     rep = reputacao_telefone(s, num, pasta, log) if s is not None else None
-    fmt = f"{num[:3]} {num[3:6]} {num[6:]}"
+    fmt = f"terminado em {num[6:]}"      # este texto vai para ficheiros públicos: nunca leva o número inteiro
     if rep is None:
         return "?", f"não consegui verificar o telefone {fmt}"
     n = rep["ocen"] + rep["komentarzy"]
@@ -408,7 +425,7 @@ def avaliar_telefone(s, num, pasta, log=print):
     if rep["opiniao"] in OPINIOES_MAS:
         g = "forte" if n >= 3 else "fraco"
         return g, (f"o telefone {fmt} tem {rep['ocen']} avaliações/{rep['komentarzy']} comentários NEGATIVOS no "
-                   f"ktoto.info – lê-os antes de ligar: https://www.ktoto.info/numer/{num}/")
+                   "ktoto.info – procura lá o número antes de ligar")
     return "ok", f"telefone {fmt}: opinião '{rep['opiniao']}' no ktoto.info ({n} avaliações)"
 
 
@@ -536,4 +553,4 @@ def detetar_duplicados(cand, todos, mem):
                     and b.get("assinatura") == a["assinatura"]:
                 a["dup_texto"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
 # anúncios de contas diferentes que confirmaste serem do mesmo senhorio (mesmo telefone no "Pokaż numer")
-MESMO_DONO_CONFIRMADO = [{"1115936411", "1118034759"}]   # Szewska, Mateusz
+MESMO_DONO_CONFIRMADO = [{"1115936411", "1118034759"}]   # um par na Szewska

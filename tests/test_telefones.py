@@ -10,8 +10,8 @@ HTML_VAZIO = "<p>Liczba ocen: 0. Przeważająca opinia: brak. Liczba komentarzy:
 
 def test_telefones_formatos(inspetor_limpo):
     t = inspetor_limpo.telefones
-    assert t("Dzwoń: 694 079 899") == ["694079899"]
-    assert t("tel +48 694-079-899 lub 694079899") == ["694079899"]
+    assert t("Dzwoń: 601 202 303") == ["601202303"]
+    assert t("tel +48 601-202-303 lub 601202303") == ["601202303"]
     assert t("kontakt 123 456 789") == ["123456789"]
     assert t("cena 1300 zł, 14 m2, kod 31-155") == []
     assert len(t("501 111 111, 502 222 222, 503 333 333, 504 444 444")) == 3

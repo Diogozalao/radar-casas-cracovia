@@ -65,6 +65,7 @@ def inspetor_limpo(monkeypatch, tmp_path):
     monkeypatch.setattr(inspetor, "F_DOM", str(tmp_path / "dominios.json"))
     monkeypatch.setattr(inspetor, "_DOM", {})
     monkeypatch.setattr(inspetor, "_MED", {})
+    monkeypatch.setattr(inspetor, "_TEL", {})
     return inspetor
 
 

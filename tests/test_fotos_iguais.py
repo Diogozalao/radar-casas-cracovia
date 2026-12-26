@@ -64,7 +64,7 @@ def test_fotos_diferentes_nao_dao_alerta(inspetor_limpo):
 
 
 def test_mesmo_telefone_e_mesmo_dono(inspetor_limpo):
-    a, b = _correr(*_par("Kontakt: 694 079 899", "Zadzwoń +48 694-079-899"))
+    a, b = _correr(*_par("Kontakt: 601 202 303", "Zadzwoń +48 601-202-303"))
     for x in (a, b):
         assert x["mesmo_dono"], x["id"]
         assert not x["dup_fotos"] and not x["copiado_por"]
