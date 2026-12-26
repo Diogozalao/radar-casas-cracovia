@@ -427,6 +427,9 @@ def _dhash_img(im):
     return bits
 
 
+_SEM_PDQ = False
+
+
 def _pdq_img(im):
     """PDQ, o hash de fotos que o Meta usa para encontrar imagens copiadas (aguenta recortes leves, mudanças de
     tamanho, compressão e marcas de água). Devolve 64 letras hex (256 bits) ou None se a foto for fraca demais
@@ -435,6 +438,10 @@ def _pdq_img(im):
         import numpy as np
         import pdqhash
     except ImportError:
+        global _SEM_PDQ
+        if not _SEM_PDQ:
+            _SEM_PDQ = True
+            print("Aviso: biblioteca pdqhash em falta (pip install -r requirements.txt) – fotos comparadas só com o dHash.")
         return None
     bits, qualidade = pdqhash.compute(np.asarray(im.convert("RGB")))
     if qualidade < 50:

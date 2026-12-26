@@ -83,6 +83,8 @@ def test_par_confirmado_e_mesmo_dono_sem_telefone(inspetor_limpo):
 
 def test_pdq_apanha_foto_com_cor_e_contraste_mudados():
     """Uma cópia com brilho e contraste mexidos escapa ao dHash (mais de 6 bits) mas não ao PDQ."""
+    import pytest
+    pytest.importorskip("pdqhash")   # sem wheel para o Python do PC (3.15): o radar segue só com o dHash
     import random
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
     from radar import inspetor as I
