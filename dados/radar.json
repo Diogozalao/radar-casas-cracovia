@@ -76,6 +76,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Szpitalna 38",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy | Szpitalna 38 | Rynek Główny, Centrum, UJ, UEK, PK",
    "total": 1390,
@@ -116,7 +117,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 9 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 9 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -287,6 +288,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Długa 84",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-os. z balkonem | ul. Długa 84 | Nowy Kleparz/ Centrum/ AGH, UKEN, UEK, PK",
    "total": 1360,
@@ -327,7 +329,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 9 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 9 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -501,6 +503,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "LIBROWSZCZYZNY",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Przytulny pokój w ścisłym centrum Krakowa",
    "total": 1250,
@@ -705,6 +708,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Szpitalna 38",
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Miejsce w pokoju dquosobowym DLA MĘŻCZYZNY | ul. Szpitalna 38 | Centrum, Rynek Główny | 850 zł",
    "total": 850,
@@ -745,7 +749,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 9 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 9 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -913,6 +917,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Sereno Fenna",
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Pokój do wynajęcia",
    "total": 1000,
@@ -1119,6 +1124,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia 12 m2 Rusznikarska 14",
    "total": 1300,
@@ -1322,6 +1328,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Krowoderska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Jedynka w mieszkaniu studenckim, Stare Miasto",
    "total": 1250,
@@ -1526,6 +1533,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Składowej",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokoj do wynajecia - Nowy Kleparz",
    "total": 1100,
@@ -1737,6 +1745,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 60",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Duży pokój jednoosobowy- al. Słowackiego 60- Nowy Kleparz/Centrum",
    "total": 1400,
@@ -1777,7 +1786,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 9 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 9 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -1943,6 +1952,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Szewska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój, Szewska, centrum, Rynek, Bagatela, Plany",
    "total": 1400,
@@ -2153,6 +2163,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Fieldorfa Nila",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy do wynajęcia, Kraków, Krowodrza, ul. F. Nila",
    "total": 1500,
@@ -2356,6 +2367,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Czarnowiejskiej 41",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy Czarnowiejska Aleje AGH A0 Miasteczko Studenckie Biblioteka Jagiellońska Muzeum Narodowe centrum Park Krakowski od 1.1.2027",
    "total": 1150,
@@ -2396,7 +2408,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 3 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 3 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -2561,6 +2573,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Krowoderskich Zuchów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój dla 1 osoby całość opłat 1100 zł na ul. Krowoderskich Zuchów od zaraz",
    "total": 1100,
@@ -2766,6 +2779,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój Galeria krakowska bez kaucji dla Ukrainy",
    "total": 1400,
@@ -2806,7 +2820,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -2966,6 +2980,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Kardynała Stefana Wyszyńskiego 1",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 25 m²",
    "total": 1350,
@@ -3168,6 +3183,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Rakowickiej 22C",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy od zaraz Grzegórzki UEK Rakowicka Galeria Krakowska Dworzec PKP",
    "total": 1400,
@@ -3374,6 +3390,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Szewska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój, Szewska, Stare miasto, Planty, Teatr Bagatela",
    "total": 1300,
@@ -3575,6 +3592,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Wygoda",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 19 m²",
    "total": 1100,
@@ -3776,6 +3794,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Czarnowiejska",
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Właściciel wynajmie pokój w mieszkaniu dwupokojowym przy ul. Czarnowiejska przy AGH",
    "total": 1400,
@@ -3975,6 +3994,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Fieldorfa-Nila",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 12 m²",
    "total": 1400,
@@ -4181,6 +4201,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Lotniczej",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój tylko 3 osoby w mieszkaniu Pilotów Lotnicza Olsza Rondo Mogilskie UEK PK",
    "total": 990,
@@ -4221,7 +4242,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -4385,6 +4406,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Duży pokój do wynajęcia w centrum ul. Plac Matejki /Dworzec Główny",
    "total": 1300,
@@ -4425,7 +4447,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -4584,6 +4606,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój na oś. Cegielniana",
    "total": 950,
@@ -4784,6 +4807,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "pokój Kraków - centrum",
    "total": 1500,
@@ -4998,6 +5022,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Dolnych Młynów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Stare Miasto mały pokój ul. Dolnych Młynów",
    "total": 1250,
@@ -5038,7 +5063,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -5204,6 +5229,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój z balkonem do wynajęcia 20m2 - ul.Mogilska - śródmieście- od zaraz!!!",
    "total": 1400,
@@ -5411,6 +5437,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Praska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Ładne 3 pokojowe mieszkanie z osobną kuchnią i parkingiem gratis ul. Praska/Dębniki/Podgórze.",
    "total": 1333,
@@ -5451,7 +5478,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -5616,6 +5643,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Karola Chodkiewicza",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Urokliwe mieszkanie | 65m2 | 4 pokoje | Lokalizacja w centrum",
    "total": 1417,
@@ -5656,7 +5684,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -5820,6 +5848,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Masarska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 24 m²",
    "total": 1300,
@@ -6023,6 +6052,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. gen. Augusta Fieldorfa-Nila, Kraków Krowodrza, małopolskie",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia Kraków, ul. gen. Augusta Fieldorfa-Nila, bez pośrednika - 900 zł / miesiąc",
    "total": 1200,
@@ -6153,216 +6183,6 @@
   },
   {
    "alertas": [
-    "preço mudou a 10/12: 890→790 zł"
-   ],
-   "aquecimento": "bom",
-   "base": true,
-   "bus_m": 159,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0751738,
-    19.9289673
-   ],
-   "cor": "8DB4E2",
-   "cozinha": "equipada",
-   "criado": "2026-07-03",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 1,
-   "distrito": "Krowodrza",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (268 €) – confirma a qualidade",
-    "Żabka a 66 m",
-    "cozinha equipada",
-    "bom aquecimento/isolamento",
-    "quarto fecha à chave",
-    "máquina de lavar"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/z0fq1509q25d3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1lqx0azvfl882-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/v91kp6gnntw8-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/5o2avulgwp5j3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/fiec0vz9aj581-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/e7m4nds36sht1-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [
-    [
-     "10/12",
-     890,
-     790
-    ]
-   ],
-   "id": 1083283307,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.07159,
-   "local_exato": true,
-   "loja_m": 66,
-   "loja_nome": "Żabka",
-   "lojas_500m": 23,
-   "lon": 19.91757,
-   "longo": "",
-   "m_pk": 1410,
-   "mapa_exato": false,
-   "marco": false,
-   "media": 400,
-   "mesma_casa": [],
-   "min_aprox": false,
-   "min_pk": 19,
-   "min_rynek": 25,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 78,
-   "precisao": "exata",
-   "preco": 790,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Świętokrzyskiej 10",
-   "tipo_quarto": "one",
-   "titulo": "Duży pokój z balkonem tanio Krowodrza Kleparz Świętokrzyska Wrocławska Mazowiecka AGH UR UKEN UJ",
-   "total": 1190,
-   "total_base": "o anúncio diz",
-   "tram_m": 555,
-   "tram_nome": "Nowy Kleparz 02",
-   "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-tanio-krowodrza-kleparz-swietokrzyska-wroclawska-mazowiecka-agh-ur-uken-uj-CID3-ID1bjltp.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 5 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "8 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1190 zł, dentro do normal em Krowodrza (~1390 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Świętokrzyskiej 10) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
     "o anúncio só diz a rua, sem número – pergunta a morada exata"
    ],
    "aquecimento": "não diz",
@@ -6441,6 +6261,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Józefitów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy Mieszkanie z balkonem Krowodrza Plac Inwalidów Królewska AGH UKEN UJ",
    "total": 1090,
@@ -6481,7 +6302,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -6648,6 +6469,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Józefitów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-osobowy mieszkanie z balkonem Józefitów Plac Inwalidów Królewska Krowodrza centrum AGH UJ UKEN UR PK",
    "total": 1190,
@@ -6688,7 +6510,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -6731,209 +6553,6 @@
      },
      {
       "detalhe": "A morada (Józefitów) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
-    "o anúncio só diz a rua, sem número – pergunta a morada exata"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 165,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0666926,
-    19.9141416
-   ],
-   "cor": "D9D9D9",
-   "cozinha": "equipada",
-   "criado": "2026-07-02",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 1,
-   "distrito": "Krowodrza",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (313 €)",
-    "Żabka a 77 m",
-    "cozinha equipada",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/8guumzq37kaq1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/3yhe47ucis1w-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/muongv4e9i043-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/46xxo0x3d9tt1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/l25hzh3yyri72-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ryt7w7cniiy11-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1083074599,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.07159,
-   "local_exato": true,
-   "loja_m": 77,
-   "loja_nome": "Żabka",
-   "lojas_500m": 13,
-   "lon": 19.91757,
-   "longo": "",
-   "m_pk": 2527,
-   "mapa_exato": false,
-   "marco": false,
-   "media": 400,
-   "mesma_casa": [],
-   "min_aprox": false,
-   "min_pk": 34,
-   "min_rynek": 27,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 78,
-   "precisao": "rua",
-   "preco": 990,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Miechowskiej",
-   "tipo_quarto": "one",
-   "titulo": "Pokój miasteczko studenckie Czarnowiejska Nawojki Miechowska Błonia AGH UKEN UJ",
-   "total": 1390,
-   "total_base": "renda + despesas",
-   "tram_m": 631,
-   "tram_nome": "Reymana 01",
-   "url": "https://www.olx.pl/d/oferta/pokoj-miasteczko-studenckie-czarnowiejska-nawojki-miechowska-blonia-agh-uken-uj-CID3-ID1bitb9.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 5 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "8 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1390 zł, dentro do normal em Krowodrza (~1390 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Miechowskiej) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -7058,6 +6677,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Józefitów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój z balkonem Józefitów Plac Inwalidów Królewska Krowodrza centrum AGH UJ UKEN UR PK",
    "total": 1090,
@@ -7098,7 +6718,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -7268,6 +6888,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mazowieckiej 117",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy od zaraz Mazowiecka Litewska Kijowska Wrocławska PKP Łobzów Racławicka Krowodrza 16 Batalion AGH UKEN PK UJ",
    "total": 1100,
@@ -7308,7 +6929,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 3 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 3 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -7351,6 +6972,421 @@
      },
      {
       "detalhe": "A morada (Mazowieckiej 117) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "preço mudou a 10/12: 890→790 zł"
+   ],
+   "aquecimento": "bom",
+   "base": true,
+   "bus_m": 159,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0751738,
+    19.9289673
+   ],
+   "cor": "8DB4E2",
+   "cozinha": "equipada",
+   "criado": "2026-07-03",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 1,
+   "distrito": "Krowodrza",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (268 €) – confirma a qualidade",
+    "Żabka a 66 m",
+    "cozinha equipada",
+    "bom aquecimento/isolamento",
+    "quarto fecha à chave",
+    "máquina de lavar"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/z0fq1509q25d3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1lqx0azvfl882-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/v91kp6gnntw8-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/5o2avulgwp5j3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/fiec0vz9aj581-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/e7m4nds36sht1-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [
+    [
+     "10/12",
+     890,
+     790
+    ]
+   ],
+   "id": 1083283307,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.07159,
+   "local_exato": true,
+   "loja_m": 66,
+   "loja_nome": "Żabka",
+   "lojas_500m": 23,
+   "lon": 19.91757,
+   "longo": "",
+   "m_pk": 1410,
+   "mapa_exato": false,
+   "marco": false,
+   "media": 400,
+   "mesma_casa": [],
+   "min_aprox": false,
+   "min_pk": 19,
+   "min_rynek": 25,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 78,
+   "precisao": "exata",
+   "preco": 790,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Świętokrzyskiej 10",
+   "tel_hash": [],
+   "tipo_quarto": "one",
+   "titulo": "Duży pokój z balkonem tanio Krowodrza Kleparz Świętokrzyska Wrocławska Mazowiecka AGH UR UKEN UJ",
+   "total": 1190,
+   "total_base": "o anúncio diz",
+   "tram_m": 555,
+   "tram_nome": "Nowy Kleparz 02",
+   "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-tanio-krowodrza-kleparz-swietokrzyska-wroclawska-mazowiecka-agh-ur-uken-uj-CID3-ID1bjltp.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 5 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1190 zł, dentro do normal em Krowodrza (~1390 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Świętokrzyskiej 10) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "o anúncio só diz a rua, sem número – pergunta a morada exata"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 165,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0666926,
+    19.9141416
+   ],
+   "cor": "D9D9D9",
+   "cozinha": "equipada",
+   "criado": "2026-07-02",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 1,
+   "distrito": "Krowodrza",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (313 €)",
+    "Żabka a 77 m",
+    "cozinha equipada",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/8guumzq37kaq1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/3yhe47ucis1w-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/muongv4e9i043-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/46xxo0x3d9tt1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/l25hzh3yyri72-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ryt7w7cniiy11-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1083074599,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.07159,
+   "local_exato": true,
+   "loja_m": 77,
+   "loja_nome": "Żabka",
+   "lojas_500m": 13,
+   "lon": 19.91757,
+   "longo": "",
+   "m_pk": 2527,
+   "mapa_exato": false,
+   "marco": false,
+   "media": 400,
+   "mesma_casa": [],
+   "min_aprox": false,
+   "min_pk": 34,
+   "min_rynek": 27,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 78,
+   "precisao": "rua",
+   "preco": 990,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Miechowskiej",
+   "tel_hash": [],
+   "tipo_quarto": "one",
+   "titulo": "Pokój miasteczko studenckie Czarnowiejska Nawojki Miechowska Błonia AGH UKEN UJ",
+   "total": 1390,
+   "total_base": "renda + despesas",
+   "tram_m": 631,
+   "tram_nome": "Reymana 01",
+   "url": "https://www.olx.pl/d/oferta/pokoj-miasteczko-studenckie-czarnowiejska-nawojki-miechowska-blonia-agh-uken-uj-CID3-ID1bitb9.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 5 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1390 zł, dentro do normal em Krowodrza (~1390 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Miechowskiej) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -7471,6 +7507,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Rakowickiej 20",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3 pokoje, mieszkanie na wynajem - Kraków, Śródmieście - 68758567 • www.otodom.pl",
    "total": 750,
@@ -7680,6 +7717,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Stefana Batorego 19",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Od zaraz! Duży pokój jednoosobowy ul. Stefana Batorego 19, Stare Miasto, Kraków",
    "total": 1400,
@@ -7883,6 +7921,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "SZEWSKA",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Do wynajęcia pokój",
    "total": 1350,
@@ -8085,6 +8124,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Chopina 17",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy | AGH, Plac Inwalidów | Bez prowizji | Dla chłopaka",
    "total": 1300,
@@ -8125,7 +8165,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 221 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 221 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -8287,6 +8327,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy 1200zl całość",
    "total": 1200,
@@ -8490,6 +8531,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Łokietka 19",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Cale mieskanie lub jeden z 3 osobnych pokoi w mieszkaniu i parking na strefie gratis",
    "total": 1300,
@@ -8689,6 +8731,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Józefa Brodowicza, Kraków Olsza, małopolskie",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia Kraków, ul. Józefa Brodowicza, bez pośrednika - 650 zł / miesiąc",
    "total": 1070,
@@ -8890,6 +8933,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Starowiślna",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Duży pokój do wynajęcia na Kazimierzu ul. Starowiślna /Św. Wawrzyńca",
    "total": 1400,
@@ -8930,7 +8974,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -9092,6 +9136,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Królewska 45",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "pokój 16m2, ul. Królewska 45, Krowodrza",
    "total": 1460,
@@ -9294,6 +9339,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Grzegórzecka 81",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokoje 1-osobowe | Grzegórzki | ul. Grzegórzecka 81 | Bez prowizji",
    "total": 1350,
@@ -9498,6 +9544,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Mieszkanie do wynajęcia",
    "total": 1150,
@@ -9696,6 +9743,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Bohdana Zaleskiego",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Kawalerka do wynajęcia, Kraków, Bohdana Zaleskiego",
    "total": 1290,
@@ -9826,91 +9874,91 @@
   },
   {
    "alertas": [
-    "🔎 Esta conta de particular tem 5 casas em 4 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas."
+    "o anúncio só diz a rua, sem número – pergunta a morada exata"
    ],
    "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 181,
-   "cama": "não diz",
+   "base": false,
+   "bus_m": 183,
+   "cama": "larga",
    "categoria": 11,
-   "conta_desde": "2024-09-04",
-   "conta_nome": "Tomasz",
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
    "coord": [
-    50.0616434,
-    19.9656824
+    50.0831522,
+    19.9392911
    ],
-   "cor": "D9D9D9",
-   "cozinha": "não diz",
-   "criado": "2026-10-12",
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-12-18",
    "curto": "",
    "czynsz": null,
    "disponiveis": 1,
-   "distrito": "Grzegórzki",
-   "empresa": false,
+   "distrito": "Prądnik Biały",
+   "empresa": true,
    "fonte": null,
    "fortes": [
-    "elétrico a 199 m",
-    "supermercado a 134 m",
-    "quarto de 14 m²",
+    "barato (268 €) – confirma a qualidade",
+    "elétrico a 290 m",
+    "supermercado a 120 m",
+    "cama larga",
+    "cozinha equipada",
     "quarto fecha à chave",
+    "máquina de lavar",
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/3vmaqx3rlyo33-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/xro94902tq3y2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/5bz4yrq4c3jw2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/0wwlsa395u1e1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/syded6dl5fxd2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/bi55s0xarwmk2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/b3q2w8y3r6ub2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/mnvnkuyvbz3v-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/f8cdmcmiijk73-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9ta6bc1jwatp1-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1104465011,
-   "inspecao": [
-    "Esta conta de particular tem 5 casas em 4 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas."
-   ],
-   "kaucja": 1500,
-   "lat": 50.06508,
+   "id": 1119721153,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.09449,
    "local_exato": true,
-   "loja_m": 134,
+   "loja_m": 120,
    "loja_nome": "",
-   "lojas_500m": 14,
-   "lon": 19.96237,
+   "lojas_500m": 11,
+   "lon": 19.92408,
    "longo": "",
-   "m_pk": 2455,
+   "m_pk": 2125,
    "mapa_exato": false,
    "marco": false,
-   "media": 400,
+   "media": 500,
    "mesma_casa": [],
    "min_aprox": false,
-   "min_pk": 32,
-   "min_rynek": 34,
+   "min_pk": 28,
+   "min_rynek": 37,
    "n_quartos": null,
    "pessoas": null,
    "plataforma": null,
    "pontos": 73,
-   "precisao": "exata",
-   "preco": 1150,
+   "precisao": "rua",
+   "preco": 690,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": 14.0,
+   "primeira_vez": "2026-12-18T13:53",
+   "quarto_m2": null,
    "quartos_casa": 4,
    "quartos_oferecidos": 1,
    "quartos_total": 3,
    "quartos_txt": "1 de 3 (ou 1 de 4 se não houver sala)",
    "reservado": false,
    "residencia": null,
-   "risco": "médio",
-   "rua": "Nullo 17",
+   "risco": "baixo",
+   "rua": "Narutowicza",
+   "tel_hash": [],
    "tipo_quarto": "one",
-   "titulo": "Pokój 1-osobowy 14 m² | NULLO | tramwaj 250 m | AKF, UP, PK, UR, UEK, GK",
-   "total": 1550,
-   "total_base": "renda + despesas",
-   "tram_m": 199,
-   "tram_nome": "Nullo 01",
-   "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-14-m-nullo-tramwaj-250-m-akf-up-pk-ur-uek-gk-CID3-ID1cKdNN.html",
+   "titulo": "Pokój Narutowicza Opolska Plac Imbramowski O3 Prądnik Serenada Al. 29 Listopada UKEN UR Quattro parking",
+   "total": 1190,
+   "total_base": "o anúncio diz",
+   "tram_m": 290,
+   "tram_nome": "Szpital Narutowicza 01",
+   "url": "https://www.olx.pl/d/oferta/pokoj-narutowicza-opolska-plac-imbramowski-o3-pradnik-serenada-al-29-listopada-uken-ur-quattro-parking-CID3-ID1dMeCB.html",
    "verificacao": {
-    "burla": "atencao",
-    "conta": "atencao",
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
     "criterios": [
      {
       "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
@@ -9934,15 +9982,15 @@
       "nome": "Mesmo texto noutra conta"
      },
      {
-      "detalhe": "A conta existe há 2 anos.",
+      "detalhe": "A conta existe há 5 anos.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_nova",
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "Esta conta de particular tem 5 casas em 4 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas.",
-      "estado": "suspeito",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
       "nome": "Conta de particular com casas espalhadas pela cidade"
@@ -9962,14 +10010,14 @@
       "nome": "Queixas do telefone na internet"
      },
      {
-      "detalhe": "6 fotos.",
+      "detalhe": "4 fotos.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "poucas_fotos",
       "nome": "Número de fotos"
      },
      {
-      "detalhe": "1550 zł, dentro do normal em Grzegórzki (~1600 zł).",
+      "detalhe": "1190 zł, dentro do normal em Prądnik Biały (~1395 zł).",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "preco_bairro",
@@ -9983,7 +10031,7 @@
       "nome": "Preço que não para de descer"
      },
      {
-      "detalhe": "A morada (Nullo 17) existe no mapa.",
+      "detalhe": "A morada (Narutowicza) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -10026,7 +10074,7 @@
      }
     ],
     "falhas": 0,
-    "suspeitos": 1
+    "suspeitos": 0
    }
   },
   {
@@ -10113,6 +10161,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Biała",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wygodny i ciepły pokój w spokojnej dzielnicy Krakowa - Krowodrza ul. Biała",
    "total": 1000,
@@ -10319,6 +10368,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Inwalidów",
+   "tel_hash": [],
    "tipo_quarto": "three",
    "titulo": "Pokój - pl.Inwalidów / centrum , wys standard, ogrz podłogowe,  promocja, od zaraz",
    "total": 1400,
@@ -10449,90 +10499,92 @@
   },
   {
    "alertas": [
-    "o anúncio só diz a rua, sem número – pergunta a morada exata"
+    "🔎 Esta conta de particular tem 5 casas em 4 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas."
    ],
    "aquecimento": "não diz",
-   "base": false,
-   "bus_m": 183,
-   "cama": "larga",
+   "base": true,
+   "bus_m": 181,
+   "cama": "não diz",
    "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
+   "conta_desde": "2024-09-04",
+   "conta_nome": "Tomasz",
    "coord": [
-    50.0831522,
-    19.9392911
+    50.0616434,
+    19.9656824
    ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-12-18",
+   "cor": "D9D9D9",
+   "cozinha": "não diz",
+   "criado": "2026-10-12",
    "curto": "",
    "czynsz": null,
    "disponiveis": 1,
-   "distrito": "Prądnik Biały",
-   "empresa": true,
+   "distrito": "Grzegórzki",
+   "empresa": false,
    "fonte": null,
    "fortes": [
-    "barato (268 €) – confirma a qualidade",
-    "elétrico a 290 m",
-    "supermercado a 120 m",
-    "cama larga",
-    "cozinha equipada",
+    "elétrico a 199 m",
+    "supermercado a 134 m",
+    "quarto de 14 m²",
     "quarto fecha à chave",
-    "máquina de lavar",
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/b3q2w8y3r6ub2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/mnvnkuyvbz3v-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/f8cdmcmiijk73-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9ta6bc1jwatp1-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/3vmaqx3rlyo33-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/xro94902tq3y2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/5bz4yrq4c3jw2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/0wwlsa395u1e1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/syded6dl5fxd2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/bi55s0xarwmk2-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1119721153,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.09449,
+   "id": 1104465011,
+   "inspecao": [
+    "Esta conta de particular tem 5 casas em 4 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas."
+   ],
+   "kaucja": 1500,
+   "lat": 50.06508,
    "local_exato": true,
-   "loja_m": 120,
+   "loja_m": 134,
    "loja_nome": "",
-   "lojas_500m": 11,
-   "lon": 19.92408,
+   "lojas_500m": 14,
+   "lon": 19.96237,
    "longo": "",
-   "m_pk": 2125,
+   "m_pk": 2455,
    "mapa_exato": false,
    "marco": false,
-   "media": 500,
+   "media": 400,
    "mesma_casa": [],
    "min_aprox": false,
-   "min_pk": 28,
-   "min_rynek": 37,
+   "min_pk": 32,
+   "min_rynek": 34,
    "n_quartos": null,
    "pessoas": null,
    "plataforma": null,
    "pontos": 73,
-   "precisao": "rua",
-   "preco": 690,
+   "precisao": "exata",
+   "preco": 1150,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-18T13:53",
-   "quarto_m2": null,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": 14.0,
    "quartos_casa": 4,
    "quartos_oferecidos": 1,
    "quartos_total": 3,
    "quartos_txt": "1 de 3 (ou 1 de 4 se não houver sala)",
    "reservado": false,
    "residencia": null,
-   "risco": "baixo",
-   "rua": "Narutowicza",
+   "risco": "médio",
+   "rua": "Nullo 17",
+   "tel_hash": [],
    "tipo_quarto": "one",
-   "titulo": "Pokój Narutowicza Opolska Plac Imbramowski O3 Prądnik Serenada Al. 29 Listopada UKEN UR Quattro parking",
-   "total": 1190,
-   "total_base": "o anúncio diz",
-   "tram_m": 290,
-   "tram_nome": "Szpital Narutowicza 01",
-   "url": "https://www.olx.pl/d/oferta/pokoj-narutowicza-opolska-plac-imbramowski-o3-pradnik-serenada-al-29-listopada-uken-ur-quattro-parking-CID3-ID1dMeCB.html",
+   "titulo": "Pokój 1-osobowy 14 m² | NULLO | tramwaj 250 m | AKF, UP, PK, UR, UEK, GK",
+   "total": 1550,
+   "total_base": "renda + despesas",
+   "tram_m": 199,
+   "tram_nome": "Nullo 01",
+   "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-14-m-nullo-tramwaj-250-m-akf-up-pk-ur-uek-gk-CID3-ID1cKdNN.html",
    "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
+    "burla": "atencao",
+    "conta": "atencao",
     "criterios": [
      {
       "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
@@ -10556,15 +10608,15 @@
       "nome": "Mesmo texto noutra conta"
      },
      {
-      "detalhe": "A conta existe há 5 anos.",
+      "detalhe": "A conta existe há 2 anos.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_nova",
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
-      "estado": "ok",
+      "detalhe": "Esta conta de particular tem 5 casas em 4 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas.",
+      "estado": "suspeito",
       "grupo": "conta",
       "id": "conta_espalhada",
       "nome": "Conta de particular com casas espalhadas pela cidade"
@@ -10584,14 +10636,14 @@
       "nome": "Queixas do telefone na internet"
      },
      {
-      "detalhe": "4 fotos.",
+      "detalhe": "6 fotos.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "poucas_fotos",
       "nome": "Número de fotos"
      },
      {
-      "detalhe": "1190 zł, dentro do normal em Prądnik Biały (~1395 zł).",
+      "detalhe": "1550 zł, dentro do normal em Grzegórzki (~1600 zł).",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "preco_bairro",
@@ -10605,7 +10657,7 @@
       "nome": "Preço que não para de descer"
      },
      {
-      "detalhe": "A morada (Narutowicza) existe no mapa.",
+      "detalhe": "A morada (Nullo 17) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -10648,7 +10700,7 @@
      }
     ],
     "falhas": 0,
-    "suspeitos": 0
+    "suspeitos": 1
    }
   },
   {
@@ -10728,6 +10780,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 34",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Nowy Kleparz | Przytulna jedynka | Słowackiego 34 | AGH, UJ | BEZ PROWIZJI",
    "total": 1180,
@@ -10768,7 +10821,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -10938,6 +10991,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 37",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Słowackiego 37/6 | pokój przy Alejach, około 5 minut pieszo do przystanku Nowy Kleparz, z dojazdem do AGH i PK | bez prowizji",
    "total": 1090,
@@ -10978,7 +11032,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -11150,6 +11204,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój – Kraków, centrum, blisko AGH i UKEN",
    "total": 1350,
@@ -11353,6 +11408,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 37",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Nowy Kleparz | Słowackiego 37/14 | pokój przy Alejach | blisko PK i AGH | bez prowizji",
    "total": 1050,
@@ -11393,7 +11449,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -11566,6 +11622,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Internet 600",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "[ENG] wynajmę pokój 12 mkw. blisko centrum, Room for rent close to the city center, freshly renovated",
    "total": 1050,
@@ -11773,6 +11830,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Głowackiego",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-OSOBOWY, Wysoki Standard, Krowodrza",
    "total": 1450,
@@ -11977,6 +12035,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mackiewicza 20",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Przytulny pokój po remoncie | Mackiewicza | Blisko Opolskiej",
    "total": 1170,
@@ -12017,7 +12076,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -12179,6 +12238,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "al. Juliusza Słowackiego",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój | Nowy Kleparz | Blisko AGH i centrum | Bez prowizji",
    "total": 1180,
@@ -12312,7 +12372,7 @@
     "o anúncio só diz a rua, sem número – pergunta a morada exata"
    ],
    "aquecimento": "não diz",
-   "base": true,
+   "base": false,
    "bus_m": 55,
    "cama": "cama",
    "categoria": 11,
@@ -12324,7 +12384,7 @@
    ],
    "cor": "808080",
    "cozinha": "equipada",
-   "criado": "2026-10-04",
+   "criado": "2026-12-18",
    "curto": "",
    "czynsz": null,
    "disponiveis": 3,
@@ -12341,15 +12401,15 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ghcgxy189zyc-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/g368lwsecodl-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ppndxxb0raor1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9xqvhyn46sor1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9ks6bnvxuw6c3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/vfhtfew7q7592-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/uork9hqripbs2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ra6sdlb6rvpp-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/0kf49e0urit63-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ioestsq07j7k1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/zvd8fpfigwan3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/dtar6dy7a8p73-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1102728347,
+   "id": 1119734434,
    "inspecao": [],
    "kaucja": null,
    "lat": 50.08325,
@@ -12359,13 +12419,13 @@
    "lojas_500m": 15,
    "lon": 19.96924,
    "longo": "",
-   "m_pk": 3754,
+   "m_pk": 3753,
    "mapa_exato": false,
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1119734434,
-    1119732781
+    1119732781,
+    1102728347
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -12377,7 +12437,7 @@
    "precisao": "rua",
    "preco": 790,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
+   "primeira_vez": "2026-12-18T14:53",
    "quarto_m2": null,
    "quartos_casa": null,
    "quartos_oferecidos": 1,
@@ -12387,13 +12447,14 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Meissnera",
+   "tel_hash": [],
    "tipo_quarto": "one",
-   "titulo": "Pokój Meissnera tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
+   "titulo": "Pokój tramwaj obok bloku Rondo Młyńskie Ugorek Mogilska UEK PK AWF AKF TAURON Arena Serenada Quattro Business Park",
    "total": 1290,
-   "total_base": "renda + despesas",
+   "total_base": "o anúncio diz",
    "tram_m": 50,
    "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/pokoj-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cCV15.html",
+   "url": "https://www.olx.pl/d/oferta/pokoj-tramwaj-obok-bloku-rondo-mlynskie-ugorek-mogilska-uek-pk-awf-akf-tauron-arena-serenada-quattro-business-park-CID3-ID1dMi4O.html",
    "verificacao": {
     "burla": "sem-sinais",
     "conta": "parece-verdadeira",
@@ -12427,7 +12488,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -12540,7 +12601,7 @@
    "empresa": true,
    "fonte": null,
    "fortes": [
-    "preço ideal (291 €)",
+    "preço ideal (313 €)",
     "elétrico a 50 m",
     "supermercado a 138 m",
     "cozinha equipada",
@@ -12549,15 +12610,15 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/uork9hqripbs2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ra6sdlb6rvpp-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/0kf49e0urit63-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ioestsq07j7k1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/zvd8fpfigwan3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/dtar6dy7a8p73-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/4u11mj9tmezh1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/lgvkb3s6nkzb1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/6iijny6eb0rc2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/jlhpd46a2wpf3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/qgr2z3uuqatl2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/zghy7kwoh0ys1-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1119734434,
+   "id": 1119732781,
    "inspecao": [],
    "kaucja": null,
    "lat": 50.08325,
@@ -12572,8 +12633,8 @@
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1102728347,
-    1119732781
+    1119734434,
+    1102728347
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -12583,7 +12644,7 @@
    "plataforma": null,
    "pontos": 70,
    "precisao": "rua",
-   "preco": 790,
+   "preco": 890,
    "prefere_longo": false,
    "primeira_vez": "2026-12-18T14:53",
    "quarto_m2": null,
@@ -12595,13 +12656,14 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Meissnera",
+   "tel_hash": [],
    "tipo_quarto": "one",
-   "titulo": "Pokój tramwaj obok bloku Rondo Młyńskie Ugorek Mogilska UEK PK AWF AKF TAURON Arena Serenada Quattro Business Park",
-   "total": 1290,
+   "titulo": "Duży pokój z balkonem Meissnera Rondo Młyńskie Ugorek tramwaj Mogilska UEK PK AWF AKF TAURON Arena Serenada Quattro Business Park",
+   "total": 1390,
    "total_base": "o anúncio diz",
    "tram_m": 50,
    "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/pokoj-tramwaj-obok-bloku-rondo-mlynskie-ugorek-mogilska-uek-pk-awf-akf-tauron-arena-serenada-quattro-business-park-CID3-ID1dMi4O.html",
+   "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-meissnera-rondo-mlynskie-ugorek-tramwaj-mogilska-uek-pk-awf-akf-tauron-arena-serenada-quattro-business-park-CID3-ID1dMhE9.html",
    "verificacao": {
     "burla": "sem-sinais",
     "conta": "parece-verdadeira",
@@ -12635,7 +12697,216 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1390 zł, dentro do normal em Prądnik Czerwony (~1220 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Meissnera) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "o anúncio só diz a rua, sem número – pergunta a morada exata"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 55,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0715015,
+    19.9829626
+   ],
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-10-04",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 3,
+   "distrito": "Prądnik Czerwony",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (291 €)",
+    "elétrico a 50 m",
+    "supermercado a 138 m",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ghcgxy189zyc-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/g368lwsecodl-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ppndxxb0raor1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9xqvhyn46sor1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9ks6bnvxuw6c3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/vfhtfew7q7592-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1102728347,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.08325,
+   "local_exato": true,
+   "loja_m": 138,
+   "loja_nome": "",
+   "lojas_500m": 15,
+   "lon": 19.96924,
+   "longo": "",
+   "m_pk": 3754,
+   "mapa_exato": false,
+   "marco": false,
+   "media": 500,
+   "mesma_casa": [
+    1119734434,
+    1119732781
+   ],
+   "min_aprox": false,
+   "min_pk": 49,
+   "min_rynek": 50,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 70,
+   "precisao": "rua",
+   "preco": 790,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Meissnera",
+   "tel_hash": [],
+   "tipo_quarto": "one",
+   "titulo": "Pokój Meissnera tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
+   "total": 1290,
+   "total_base": "renda + despesas",
+   "tram_m": 50,
+   "tram_nome": "TAURON Arena Kraków Wieczysta ",
+   "url": "https://www.olx.pl/d/oferta/pokoj-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cCV15.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 5 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 22 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -12800,6 +13071,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Powstańców",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Miły i zadbany pokój ul. Powstańców!",
    "total": 900,
@@ -12930,214 +13202,6 @@
   },
   {
    "alertas": [
-    "o anúncio só diz a rua, sem número – pergunta a morada exata"
-   ],
-   "aquecimento": "não diz",
-   "base": false,
-   "bus_m": 55,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0715015,
-    19.9829626
-   ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-12-18",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 3,
-   "distrito": "Prądnik Czerwony",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (313 €)",
-    "elétrico a 50 m",
-    "supermercado a 138 m",
-    "cozinha equipada",
-    "quarto fecha à chave",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/4u11mj9tmezh1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/lgvkb3s6nkzb1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/6iijny6eb0rc2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/jlhpd46a2wpf3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/qgr2z3uuqatl2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/zghy7kwoh0ys1-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1119732781,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.08325,
-   "local_exato": true,
-   "loja_m": 138,
-   "loja_nome": "",
-   "lojas_500m": 15,
-   "lon": 19.96924,
-   "longo": "",
-   "m_pk": 3753,
-   "mapa_exato": false,
-   "marco": false,
-   "media": 500,
-   "mesma_casa": [
-    1102728347,
-    1119734434
-   ],
-   "min_aprox": false,
-   "min_pk": 49,
-   "min_rynek": 50,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 70,
-   "precisao": "rua",
-   "preco": 890,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-18T14:53",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Meissnera",
-   "tipo_quarto": "one",
-   "titulo": "Duży pokój z balkonem Meissnera Rondo Młyńskie Ugorek tramwaj Mogilska UEK PK AWF AKF TAURON Arena Serenada Quattro Business Park",
-   "total": 1390,
-   "total_base": "o anúncio diz",
-   "tram_m": 50,
-   "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-meissnera-rondo-mlynskie-ugorek-tramwaj-mogilska-uek-pk-awf-akf-tauron-arena-serenada-quattro-business-park-CID3-ID1dMhE9.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 5 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 22 anúncios ativos e é uma empresa.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "8 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1390 zł, dentro do normal em Prądnik Czerwony (~1220 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Meissnera) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "localização aproximada (só o bairro) – confirma a rua"
    ],
@@ -13206,6 +13270,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Królewska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "ul. Królewskiej 45 pokój 16m2",
    "total": 1460,
@@ -13411,6 +13476,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Szymanowskiego",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 3 min pieszo od AGH | W pobliżu UKEN, UR | Czarnowiejska, Plac Inwalidów",
    "total": 1280,
@@ -13451,7 +13517,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -13613,6 +13679,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Dobrego Pasterza",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Do wynajęcia pokój za jedyne 1100zl Kraków",
    "total": 1100,
@@ -13816,6 +13883,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia, Kraków, Czyżyny",
    "total": 1400,
@@ -14025,6 +14093,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Sądowa",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3 osobne pok. balkon UEKa Frycz AWF , Grzegórzki",
    "total": 1247,
@@ -14065,7 +14134,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 221 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 221 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -14229,6 +14298,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Kraków - ul. 2 Pułku Lotniczego - 3 pokojowe mieszkanie z balkonem",
    "total": 1400,
@@ -14269,7 +14339,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 3 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 3 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -14428,6 +14498,9 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "al. Zygmunta Krasińskiego, Kraków Krowodrza, małopolskie",
+   "tel_hash": [
+    "57788aca28fbfbb3"
+   ],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia Kraków, al. Zygmunta Krasińskiego 24B, bez pośrednika - 1 000 zł / miesiąc",
    "total": 1187,
@@ -14631,6 +14704,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Kujawska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "POKÓJ 10m2 do wynajęcia, ul. Kujawska, Krowodrza",
    "total": 1400,
@@ -14671,7 +14745,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 10 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 10 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -14833,6 +14907,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Juliusza Słowackiego 34",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój blisko AGH i Nowego Kleparza | Centrum | Bez prowizji",
    "total": 1290,
@@ -14873,7 +14948,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -15035,6 +15110,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Placu Przystanek",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy. Kraków. Dwa przystanki od Kazimierza. Właściciel.",
    "total": 1350,
@@ -15240,6 +15316,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3pok + oddzielna kuchnia | ul. Mogilska | Grzegórzki | balkon",
    "total": 1440,
@@ -15280,7 +15357,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -15323,6 +15400,221 @@
      },
      {
       "detalhe": "A morada (Mogilska) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "o anúncio só diz a rua, sem número – pergunta a morada exata",
+    "quarto pequeno (7 m²)",
+    "contrato longo ('umowa na 8 mies')",
+    "preço mudou a 11/12: 1450→1300 zł"
+   ],
+   "aquecimento": "bom",
+   "base": false,
+   "bus_m": 394,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2014-01-17",
+   "conta_nome": "Agnieszka",
+   "coord": [
+    50.0769463,
+    19.9543175
+   ],
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-12-04",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 1,
+   "distrito": "Grzegórzki",
+   "empresa": false,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (293 €)",
+    "elétrico a 376 m",
+    "Easy Auchan a 379 m",
+    "cozinha equipada",
+    "bom aquecimento/isolamento",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/mkxwxcxr32f31-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/qcb4r9l37ykb3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/fols4muwo0wp2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/3kdop7gwjgut-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/aih87ayrlg2n-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/zqvwfqqjh8bz-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [
+    [
+     "11/12",
+     1450,
+     1300
+    ]
+   ],
+   "id": 1116786193,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.06508,
+   "local_exato": true,
+   "loja_m": 379,
+   "loja_nome": "Easy Auchan",
+   "lojas_500m": 6,
+   "lon": 19.96237,
+   "longo": "umowa na 8 mies",
+   "m_pk": 1512,
+   "mapa_exato": false,
+   "marco": false,
+   "media": null,
+   "mesma_casa": [],
+   "min_aprox": false,
+   "min_pk": 19,
+   "min_rynek": 35,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 66,
+   "precisao": "rua",
+   "preco": 1300,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-04T19:17",
+   "quarto_m2": 7.0,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Prandoty",
+   "tel_hash": [],
+   "tipo_quarto": "one",
+   "titulo": "Pokój 1-osobowy, Kraków , śródmieście, blisko Galerii K.,  Dworca, UEK.Politechnika, UR, stała cena",
+   "total": 1300,
+   "total_base": "tudo incluído",
+   "tram_m": 376,
+   "tram_nome": "Cmentarz Rakowicki 01",
+   "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-krakow-srodmiescie-blisko-galerii-k-dworca-uek-politechnika-ur-stala-cena-CID3-ID1dzW6x.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 12 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 1 anúncio ativo.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "7 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1300 zł, dentro do normal em Grzegórzki (~1600 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Prandoty) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -15462,6 +15754,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Mazowiecka",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-os | ul. Mazowiecka, Krowodrza | AGH UKEN PK UR UEK | tylko 3 pokoje",
    "total": 1090,
@@ -15502,7 +15795,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 6 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 6 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -15592,220 +15885,6 @@
   },
   {
    "alertas": [
-    "o anúncio só diz a rua, sem número – pergunta a morada exata",
-    "quarto pequeno (7 m²)",
-    "contrato longo ('umowa na 8 mies')",
-    "preço mudou a 11/12: 1450→1300 zł"
-   ],
-   "aquecimento": "bom",
-   "base": false,
-   "bus_m": 394,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2014-01-17",
-   "conta_nome": "Agnieszka",
-   "coord": [
-    50.0769463,
-    19.9543175
-   ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-12-04",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 1,
-   "distrito": "Grzegórzki",
-   "empresa": false,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (293 €)",
-    "elétrico a 376 m",
-    "Easy Auchan a 379 m",
-    "cozinha equipada",
-    "bom aquecimento/isolamento",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/mkxwxcxr32f31-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/qcb4r9l37ykb3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/fols4muwo0wp2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/3kdop7gwjgut-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/aih87ayrlg2n-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/zqvwfqqjh8bz-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [
-    [
-     "11/12",
-     1450,
-     1300
-    ]
-   ],
-   "id": 1116786193,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.06508,
-   "local_exato": true,
-   "loja_m": 379,
-   "loja_nome": "Easy Auchan",
-   "lojas_500m": 6,
-   "lon": 19.96237,
-   "longo": "umowa na 8 mies",
-   "m_pk": 1512,
-   "mapa_exato": false,
-   "marco": false,
-   "media": null,
-   "mesma_casa": [],
-   "min_aprox": false,
-   "min_pk": 19,
-   "min_rynek": 35,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 66,
-   "precisao": "rua",
-   "preco": 1300,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-04T19:17",
-   "quarto_m2": 7.0,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Prandoty",
-   "tipo_quarto": "one",
-   "titulo": "Pokój 1-osobowy, Kraków , śródmieście, blisko Galerii K.,  Dworca, UEK.Politechnika, UR, stała cena",
-   "total": 1300,
-   "total_base": "tudo incluído",
-   "tram_m": 376,
-   "tram_nome": "Cmentarz Rakowicki 01",
-   "url": "https://www.olx.pl/d/oferta/pokoj-1-osobowy-krakow-srodmiescie-blisko-galerii-k-dworca-uek-politechnika-ur-stala-cena-CID3-ID1dzW6x.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 12 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 1 anúncio ativo.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "7 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1300 zł, dentro do normal em Grzegórzki (~1600 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Prandoty) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "o anúncio só diz a rua, sem número – pergunta a morada exata",
     "despesas pagas pelo consumo (sobem no inverno)",
@@ -15887,6 +15966,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Chłopickiego",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 12m2 + balkon Rondo Mogilskiej 799 zł + media wolne od zaraz",
    "total": 1099,
@@ -15927,7 +16007,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -16090,6 +16170,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Starowiślna",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajme pokuj od zaraz",
    "total": 950,
@@ -16302,6 +16383,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Dolnych Młynów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "mały pokój do wynajęcia / studio / magazyn",
    "total": 1000,
@@ -16342,7 +16424,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -16510,6 +16592,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 34",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Nowy Kleparz | Pokój blisko AGH i centrum | Słowackiego 34 | Bez prowizji",
    "total": 1290,
@@ -16550,7 +16633,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -16701,6 +16784,7 @@
    "residencia": "Trio Kraków",
    "risco": "baixo",
    "rua": "Rakowicka 20",
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Trio Kraków – cama em quarto duplo (twin)",
    "total": 1450,
@@ -16741,7 +16825,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -16905,6 +16989,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Matecznym",
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Duży pokój do wynajęcia Kraków Szafrana przy Matecznym w cenie miejsce parkingowe",
    "total": 1300,
@@ -17110,6 +17195,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Chopina 3",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "OSTATNI Pokój 1-os. | Chopina 3 | Plac Inwalidów | Krowodrza | AGH, CENTRUM",
    "total": 1030,
@@ -17150,7 +17236,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 9 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 9 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -17312,6 +17398,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Królewska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój Kraków, ul. Królewska",
    "total": 900,
@@ -17516,6 +17603,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Kardynała Stefana Wyszyńskiego 1",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 7 m²",
    "total": 1100,
@@ -17719,6 +17807,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Samodzielny pokój os. II Pułku Lotniczego, Kraków",
    "total": 1050,
@@ -17924,6 +18013,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Widok",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Duży pokój z balkonem – Bronowice Małe – 1500 zł z opłatami",
    "total": 1500,
@@ -18128,6 +18218,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia",
    "total": 1250,
@@ -18332,6 +18423,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Górników 68",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-os/ Apartamenty Wielicka/ tramwaj/ osiedle strzeżone/ nowe bud",
    "total": 1400,
@@ -18547,6 +18639,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 34",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Nowy Kleparz | tani pokój przy al. Słowackiego 34, 5 min do przystanków, 12 min do Galerii Krakowskiej, 18 min do AGH | bez prowizji",
    "total": 950,
@@ -18587,7 +18680,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -18764,6 +18857,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Słowackiego 34",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Słowackiego 34 | pokój przy Alejach, około 5 minut pieszo do przystanku Nowy Kleparz, blisko AGH, PK i Parku Krakowskiego | bez prowizji",
    "total": 970,
@@ -18804,7 +18898,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -18976,6 +19070,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój w świetnej lokalizacji, Meissnera, Prądnik Czerwony",
    "total": 1300,
@@ -19180,6 +19275,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Gabrieli Zapolskiej",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój na wynajem | 1360 zł z mediami",
    "total": 1360,
@@ -19220,7 +19316,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -19385,6 +19481,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Widok",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3 niezależne pok. *Grzegórzki* ul. Widok, po remoncie - balkon",
    "total": 1483,
@@ -19425,7 +19522,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -19585,6 +19682,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "18 m² Krowodrza",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia, 18 m² Krowodrza",
    "total": 1500,
@@ -19789,6 +19887,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Piltza OD ZARAZ-1050",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "1-os pokój ul. Piltza OD ZARAZ-1050 zł BEZ DODATKOWYCH OPŁAT",
    "total": 1350,
@@ -19991,6 +20090,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Majora",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wolny Pokój - Kraków, Majora, Prądnik czerwony!",
    "total": 1220,
@@ -20191,6 +20291,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia Kraków",
    "total": 1350,
@@ -20410,6 +20511,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Słowackiego 37",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój z balkonem | Nowy Kleparz | Centrum | AGH | Słowackiego 37",
    "total": 1250,
@@ -20450,7 +20552,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -20612,6 +20714,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Św. Sebastiana 32",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia na ul. Św. Sebastiana 32",
    "total": 1000,
@@ -20818,6 +20921,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Szopkarzy",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Prądnik Biały | pokój przy ul. Szopkarzy, około 10 minut pieszo do Krowodrzy Górki P+R, blisko Parku Krowoderskiego | bez prowizji",
    "total": 1120,
@@ -20858,7 +20962,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -21019,6 +21123,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Rydla",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia Kraków ul. Rydla w pobliżu AGH i Uniwersytet Pedag.",
    "total": 1000,
@@ -21230,6 +21335,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Chocimska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Kraków, ul. Chocimska - 3-pokojowe mieszkanie na wynajem w kamienicy!",
    "total": 1083,
@@ -21270,7 +21376,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -21439,6 +21545,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Prandoty",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój jednoosobowy, śródmieście, blisko Dworca, Galerii K., uczelni",
    "total": 900,
@@ -21636,6 +21743,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Krowoderskich Zuchów",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Fajny pokój jednoosobowy, Bronowice, 900 PLN",
    "total": 1300,
@@ -21839,6 +21947,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Pilotów Street 26",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Duży pokój jedonosobowy",
    "total": 1450,
@@ -22039,6 +22148,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "WIDOK",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "wynajem pokoju w mieszkaniu",
    "total": 1400,
@@ -22245,6 +22355,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Sienkiewicza",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój przy Sienkiewicza | Plac Inwalidów | blisko AGH | bez prowizji",
    "total": 1490,
@@ -22285,7 +22396,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -22450,6 +22561,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Królewska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Jednoosobowy Pokój, Kraków ul.Królewska - dostępny od 1 stycznia",
    "total": 800,
@@ -22651,6 +22763,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Kampusie UJ Ruczaj",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój przy Kampusie UJ Ruczaj ul. Drukarska",
    "total": 1300,
@@ -22852,6 +22965,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "4 pokojowe mieszkanie 84 m, garaż, Kraków",
    "total": 1317,
@@ -23055,6 +23169,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Powstańców",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3-pokojowe, z balkonem oraz miejscem do parkowania, ul. Powstańców",
    "total": 1090,
@@ -23095,7 +23210,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -23257,6 +23372,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Bajeczna",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "12 m², pokój na wynajem - Kraków, Grzegórzki - 63708073 • www.otodom.pl",
    "total": 1450,
@@ -23455,6 +23571,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Bartosza Głowackiego",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia, Krowodrza, Bartosza Głowackiego",
    "total": 1300,
@@ -23658,6 +23775,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój z balkonem",
    "total": 1400,
@@ -23861,6 +23979,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "G.Zspolskiej 2",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "POKÓJ do wynajęcia Bronowice",
    "total": 1400,
@@ -23873,15 +23992,15 @@
     "conta": "parece-verdadeira",
     "criterios": [
      {
-      "detalhe": "Não consegui descarregar as fotos para as comparar.",
-      "estado": "?",
+      "detalhe": "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.",
+      "estado": "ok",
       "grupo": "conta",
       "id": "fotos_outra_conta",
       "nome": "Fotos iguais noutra conta"
      },
      {
-      "detalhe": "Não consegui descarregar as fotos para as comparar.",
-      "estado": "?",
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
       "grupo": "conta",
       "id": "fotos_anuncio_apagado",
       "nome": "Fotos de um anúncio apagado que voltou com outra conta"
@@ -24070,6 +24189,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Krowoderskich Zuchów",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3-pok. mieszkanie*51,5m2*Krowodrza Górka*Krowoderskich Zuchów",
    "total": 1217,
@@ -24110,7 +24230,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -24267,6 +24387,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Gabrieli Zapolskiej",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia, 8 m² Bronowice, Gabrieli Zapolskiej",
    "total": 1360,
@@ -24473,6 +24594,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Podskale 18",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Do wynajęcia komfortowy pokój w świetnej lokalizacji - ul. Podskale 18",
    "total": 1500,
@@ -24672,6 +24794,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Meissnera",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokoj do wynajecia, rondo mlynskie, ul Meissnera, Krakow",
    "total": 1400,
@@ -24876,6 +24999,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Duży pokój z balkonem Kraków",
    "total": 1120,
@@ -25077,6 +25201,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Ostatnia 2D",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój | Grzegórzki | UEK | Rondo Mogilskie | Bez prowizji",
    "total": 1390,
@@ -25283,6 +25408,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "ul. Kardynała Stefana Wyszyńskiego 1",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 8 m²",
    "total": 1100,
@@ -25488,6 +25614,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Jedynka  Bronowice  okolice  Ronda Katynia",
    "total": 800,
@@ -25690,6 +25817,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Felińskiego 87",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "POKÓJ DO WYNAJĘCIA – KRAKÓW, Felińskiego (Piętrowy dom z ogrodem)",
    "total": 1180,
@@ -25900,6 +26028,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Krowoderskich Zuchów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Krowodrza Górka | pokój blisko tramwajów i Parku Krowoderskim | ul. Krowoderskich Zuchów | BEZ PROWIZJI!!",
    "total": 1300,
@@ -25940,7 +26069,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -26097,6 +26226,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. Pilotów",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Duży pokój jednoosobowy",
    "total": 1450,
@@ -26300,6 +26430,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Piastów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajme Pokój z balkonem  ( jeden z 4). Osiedle Piastów, Kraków",
    "total": 1450,
@@ -26502,6 +26633,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Placu Inwalidów",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój przy Placu Inwalidów | Sienkiewicza | blisko AGH | bez prowizji",
    "total": 1490,
@@ -26708,6 +26840,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "ul. Jana Dekerta",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "4 pokoje, mieszkanie na wynajem - Kraków, Podgórze - 68752078 • www.otodom.pl",
    "total": 983,
@@ -26915,6 +27048,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-osobowy | Czyżyny, AKF, PK, dobry dojazd do Centrum | Bezpłatny parking",
    "total": 1390,
@@ -27128,6 +27262,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Grzegórzecka",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój w centrum Krakowa, Tarasy Wislane",
    "total": 1300,
@@ -27341,6 +27476,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój – Kraków , Czyżyny , Os 2 Pułku Lotniczego . Bezpośrednio od Właściciela.",
    "total": 1120,
@@ -27553,6 +27689,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Szafrana 5D",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Do wynajęcia –  pokój  jednoosobowy na osiedlu Fi -ul. Szafrana 5D  Kraków",
    "total": 1400,
@@ -27744,6 +27881,7 @@
    "residencia": "SHED Co-living",
    "risco": "baixo",
    "rua": "Aleja 3 Maja 51",
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "SHED Co-living – cama em estúdio twin Economy",
    "total": 1500,
@@ -27784,7 +27922,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -27947,6 +28085,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Piętro 4",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "| BEZ PROWIZJI | Nad Sudołem | pokój z szybkim tramwajem do centrum (15 min), Blisko do Korpo 03 Business Park, Opolska Business Park",
    "total": 1420,
@@ -27987,7 +28126,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -28147,6 +28286,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Dietla 7",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Dietla Pokoj jednoosobowy Wawel",
    "total": 1500,
@@ -28357,6 +28497,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Meissnera",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Czyżyny | jasny pokój  przy ul. Meissnera, blisko AWF, Parku Lotników i Tauron Areny | bez prowizji",
    "total": 1120,
@@ -28397,7 +28538,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -28559,6 +28700,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "pokójdo wynajęcia",
    "total": 1450,
@@ -28762,6 +28904,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Od juz Kawalerka 23 m², Stare Miasto",
    "total": 915,
@@ -28802,7 +28945,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 2 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 2 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -28969,6 +29112,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-osobowy | Czyżyny, AKF, PK, dobry dojazd do Centrum | Bezpłatny parking",
    "total": 1150,
@@ -29170,6 +29314,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Cystersów",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój na wynajem Cystersów",
    "total": 1450,
@@ -29371,6 +29516,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Powstańców",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę przestronny pokój 25 m² z balkonem – ul. Powstańców",
    "total": 1500,
@@ -29572,6 +29718,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilskiej 121",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "3 pokojowe Mogilska 121, BEZ PROWIZJI dla Najemcy!!",
    "total": 1513,
@@ -29612,7 +29759,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -29792,6 +29939,7 @@
    "residencia": null,
    "risco": "alto",
    "rua": "Juliusza Słowackiego 34",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy | Nowy Kleparz | Blisko AGH i centrum | Radio Kraków | Plac Inwalidów | CENTRUM",
    "total": 1180,
@@ -30004,6 +30152,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Kuźnicy Kołłątajowskiej",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Ul. Kuźnicy Kołłątajowskiej - 3 pokoje, osobna kuchnia, balkon, pet friendly, tramwaj 300m",
    "total": 1367,
@@ -30044,7 +30193,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 12 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 12 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -30207,6 +30356,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Wynajmę pokój na Czynach Kraków od Kwietnia 2027.",
    "total": 1300,
@@ -30427,6 +30577,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Mazowiecka",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1-os | ul. Mazowiecka, Krowodrza | tylko 3 pokoje | AGH UKEN PK UR UEK",
    "total": 990,
@@ -30626,6 +30777,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy | Czyżyny, os. 2 Pułku Lotniczego 5 | Blisko AWF i PK",
    "total": 1510,
@@ -30829,6 +30981,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój dla jednej osoby",
    "total": 600,
@@ -31028,6 +31181,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "ul. gen. Augusta Fieldorfa-Nila, Kraków Krowodrza, małopolskie",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia Kraków, ul. gen. Augusta Fieldorfa-Nila, bez pośrednika - 1 000 zł / miesiąc",
    "total": 1400,
@@ -31227,6 +31381,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Aleja Kijowska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia, 7 m² Krowodrza, Aleja Kijowska",
    "total": 830,
@@ -31426,6 +31581,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Aleja Kijowska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 7 m²",
    "total": 830,
@@ -31558,7 +31714,7 @@
    "alertas": [
     "o anúncio só diz a rua, sem número – pergunta a morada exata",
     "contrato longo ('Umowa do 30.09')",
-    "⚠ CONTAS DIFERENTES com as mesmas fotos: 1116923227 (Maciej, 1 foto em comum) publicou depois – pode ser o mesmo senhorio com 2 contas ou alguém a copiar. Confirma por videochamada antes de pagar",
+    "⚠ CONTAS DIFERENTES com as mesmas fotos: 1116923227 (Maciej, 2 fotos em comum) publicou depois – pode ser o mesmo senhorio com 2 contas ou alguém a copiar. Confirma por videochamada antes de pagar",
     "🔎 as mesmas fotos aparecem noutra conta de OLX"
    ],
    "aquecimento": "bom",
@@ -31638,6 +31794,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1- os BEZ PROWIZJI | ul. Mogilska, Centrum | UEK, PK, AKF, UR, AGH | od zaraz",
    "total": 1190,
@@ -31650,7 +31807,7 @@
     "conta": "atencao",
     "criterios": [
      {
-      "detalhe": "Outra conta publicou depois as mesmas fotos: 1116923227 (Maciej, 1 foto em comum). Ou é o mesmo senhorio com duas contas, ou alguém copiou. Não é prova de que seja a mesma pessoa.",
+      "detalhe": "Outra conta publicou depois as mesmas fotos: 1116923227 (Maciej, 2 fotos em comum). Ou é o mesmo senhorio com duas contas, ou alguém copiou. Não é prova de que seja a mesma pessoa.",
       "estado": "suspeito",
       "grupo": "conta",
       "id": "fotos_outra_conta",
@@ -31678,7 +31835,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 6 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 6 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -31843,6 +32000,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Wolny Pokoj duzy dwuosobowy jednoosobowy  bezposrednio Bronowice balkon studenci",
    "total": 1100,
@@ -32044,6 +32202,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia",
    "total": 1120,
@@ -32239,6 +32398,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Pokój jednoosobowy",
    "total": 1300,
@@ -32454,6 +32614,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Do wynajęcia pokój na ul. Mogilska",
    "total": 1380,
@@ -32662,6 +32823,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia na ul.Mogilska",
    "total": 1250,
@@ -32870,6 +33032,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Ostatnia 2D",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Przytulna jedynka blisko Tauron Areny | Rondo Mogilskie | Ostatnia 2D | Bez prowizji",
    "total": 1390,
@@ -32910,7 +33073,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -33077,6 +33240,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Mieszkanie 3 nieprzechodnie pokoje Prokocimska Dworcowa Kraków od 1 stycznia",
    "total": 1167,
@@ -33289,6 +33453,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Widok",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Od zaraz! 3 osobne pokoje, parking, Bronowice, osiedle Widok",
    "total": 1302,
@@ -33329,7 +33494,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -33493,6 +33658,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Leona Petrażyckiego",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajem mieszkania. Kraków, ulica Leona Petrażyckiego. Podgórze. Mieszkanie dwupoziomowe, 83 m2",
    "total": 1517,
@@ -33708,6 +33874,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Juliusza Słowackiego 37",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy z balkonem | Nowy Kleparz | Centrum Krakowa | Blisko Stare Miasto | Galeria Krakowska",
    "total": 1250,
@@ -33916,6 +34083,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Ostatnia 2D",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy | Grzegórzki | Blisko UEK i centrum | Tauron Arena | Rondo Mogilskie | ul. Ostatnia 2D",
    "total": 1550,
@@ -33956,7 +34124,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 44 anúncios ativos e é uma empresa.",
+      "detalhe": "A conta tem 44 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -34124,6 +34292,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Do wynajęcia pokój ul.Mogilska",
    "total": 1000,
@@ -34330,6 +34499,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój jednoosobowy dla jednej osoby bronowice w dwupokojowym  bezpośrednio",
    "total": 1200,
@@ -34539,6 +34709,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Aleja Kijowska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Pokój do wynajęcia, 7 m² Krowodrza, Aleja Kijowska",
    "total": 770,
@@ -34748,6 +34919,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Aleja Kijowska",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 7 m²",
    "total": 770,
@@ -34880,7 +35052,7 @@
    "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "o anúncio só diz a rua, sem número – pergunta a morada exata",
-    "⚠ fotos iguais às de outra conta, que publicou primeiro: 1090311160 (Maciej, 1 foto em comum) – este pode ser cópia. Pergunta aos dois se são a mesma pessoa, compara o nº de telefone e só avança com visita/videochamada",
+    "⚠ fotos iguais às de outra conta, que publicou primeiro: 1090311160 (Maciej, 2 fotos em comum) – este pode ser cópia. Pergunta aos dois se são a mesma pessoa, compara o nº de telefone e só avança com visita/videochamada",
     "🔎 as mesmas fotos aparecem noutra conta de OLX",
     "🔎 Esta conta de particular tem 7 casas em 6 bairros. Pode ser uma agência que não o diz, ou alguém a publicar casas que não são suas."
    ],
@@ -34962,6 +35134,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój 1- os | ul. Mogilska, Centrum | UEK, PK, AKF, UR, AGH | od zaraz",
    "total": 1090,
@@ -34974,7 +35147,7 @@
     "conta": "suspeita",
     "criterios": [
      {
-      "detalhe": "As mesmas fotos estão noutra conta que as publicou primeiro: 1090311160 (Maciej, 1 foto em comum). Este anúncio pode ser uma cópia.",
+      "detalhe": "As mesmas fotos estão noutra conta que as publicou primeiro: 1090311160 (Maciej, 2 fotos em comum). Este anúncio pode ser uma cópia.",
       "estado": "falha",
       "grupo": "conta",
       "id": "fotos_outra_conta",
@@ -35170,6 +35343,7 @@
    "residencia": null,
    "risco": "baixo",
    "rua": "Mogilska",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Pokój do wynajęcia ul.Mogilska od stycznia",
    "total": 1149,
@@ -35384,6 +35558,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "Ostatniej 2D",
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Przestronny pokój jednoosobowy blisko centrum | Rondo Mogilskie | UEK | Grzegórzki | Świetna lokalizacja | Blisko uczelni i centrum",
    "total": 1390,
@@ -35590,6 +35765,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "one",
    "titulo": "Szukam zastępstwa do pokoju blisko PKP/PKS, spokojna okolica, od końca lutego",
    "total": 1200,
@@ -35785,6 +35961,7 @@
    "residencia": null,
    "risco": "médio",
    "rua": "ul. Kardynała Stefana Wyszyńskiego 1",
+   "tel_hash": [],
    "tipo_quarto": null,
    "titulo": "Wynajmę Pokój Kraków - 18 m²",
    "total": 1500,
@@ -35990,6 +36167,7 @@
    "residencia": null,
    "risco": "alto",
    "rua": null,
+   "tel_hash": [],
    "tipo_quarto": "two",
    "titulo": "Przytulny pokój prywatny w centrum Krakowa blisko Wawelu i Rynku",
    "total": 450,
@@ -36030,7 +36208,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 1 anúncio ativo e é uma empresa.",
+      "detalhe": "A conta tem 1 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
