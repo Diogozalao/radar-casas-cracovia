@@ -253,6 +253,9 @@ def executar():
     if not est.get("avisos_v2"):      # nova versão: as casas que já existiam vão na lista completa, não uma a uma
         notif |= {str(a["id"]) for a in cand}
         est["avisos_v2"] = AGORA_ISO
+    if not est.get("ruas_v1"):        # moradas corrigidas: uma casa antiga que mudou de cor não é uma novidade para o grupo
+        notif |= {str(a["id"]) for a in cand if a.get("primeira_vez") != AGORA_ISO}
+        est["ruas_v1"] = AGORA_ISO
     avisar = CRITERIOS.get("cores_avisar") or ("99FF33", "8DB4E2")
     bons = [a for a in cand if str(a["id"]) not in notif and not a.get("base") and a.get("cor") in avisar]
     bons.sort(key=lambda a: (ORDEM_AVISO.get(a["cor"], 9), -a["pontos"]))
