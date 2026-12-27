@@ -4325,207 +4325,6 @@
   },
   {
    "alertas": [
-    "o anúncio só diz a rua, sem número – pergunta a morada exata"
-   ],
-   "aquecimento": "não diz",
-   "base": false,
-   "bus_m": 319,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2015-11-18",
-   "conta_nome": "Michał",
-   "coord": [
-    50.0639468,
-    19.9430659
-   ],
-   "cor": "8DB4E2",
-   "cozinha": "não diz",
-   "criado": "2024-12-18",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 1,
-   "distrito": "Krowodrza",
-   "empresa": false,
-   "fonte": null,
-   "fortes": [
-    "a pé: PK 13 min, Rynek 9 min (aprox.)",
-    "elétrico a 135 m",
-    "Kocyk a 73 m",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/szlhd2ff64am3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/c9a7w085duoc1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/44v2zisxwu652-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/lsje7f2zlr5b-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 968966081,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.07159,
-   "local_duvida": null,
-   "local_exato": true,
-   "loja_m": 73,
-   "loja_nome": "Kocyk",
-   "lojas_500m": 53,
-   "lon": 19.91757,
-   "longo": "",
-   "m_pk": 1009,
-   "mapa_exato": false,
-   "marco": false,
-   "media": null,
-   "mesma_casa": [],
-   "min_aprox": false,
-   "min_pk": 13,
-   "min_rynek": 9,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 81,
-   "precisao": "rua",
-   "preco": 1500,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-20T09:53",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Słowackiego",
-   "tipo_quarto": "one",
-   "titulo": "pokój Kraków - centrum",
-   "total": 1500,
-   "total_base": "tudo incluído",
-   "tram_m": 135,
-   "tram_nome": "Teatr Słowackiego 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-krakow-centrum-CID3-ID13zGlb.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 11 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 1 anúncio ativo.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "4 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1500 zł, dentro do normal em Krowodrza (~1400 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Słowackiego) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
     "a rua do título e o mapa do anúncio não batem certo – uso a rua; confirma a morada"
    ],
    "aquecimento": "não diz",
@@ -4685,6 +4484,207 @@
      },
      {
       "detalhe": "A morada (Chopina 3) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "o anúncio só diz a rua, sem número – pergunta a morada exata"
+   ],
+   "aquecimento": "não diz",
+   "base": false,
+   "bus_m": 319,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2015-11-18",
+   "conta_nome": "Michał",
+   "coord": [
+    50.0639468,
+    19.9430659
+   ],
+   "cor": "8DB4E2",
+   "cozinha": "não diz",
+   "criado": "2024-12-18",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 1,
+   "distrito": "Krowodrza",
+   "empresa": false,
+   "fonte": null,
+   "fortes": [
+    "a pé: PK 13 min, Rynek 9 min (aprox.)",
+    "elétrico a 135 m",
+    "Kocyk a 73 m",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/szlhd2ff64am3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/c9a7w085duoc1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/44v2zisxwu652-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/lsje7f2zlr5b-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 968966081,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.07159,
+   "local_duvida": null,
+   "local_exato": true,
+   "loja_m": 73,
+   "loja_nome": "Kocyk",
+   "lojas_500m": 53,
+   "lon": 19.91757,
+   "longo": "",
+   "m_pk": 1009,
+   "mapa_exato": false,
+   "marco": false,
+   "media": null,
+   "mesma_casa": [],
+   "min_aprox": false,
+   "min_pk": 13,
+   "min_rynek": 9,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 81,
+   "precisao": "rua",
+   "preco": 1500,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-20T09:53",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Słowackiego",
+   "tipo_quarto": "one",
+   "titulo": "pokój Kraków - centrum",
+   "total": 1500,
+   "total_base": "tudo incluído",
+   "tram_m": 135,
+   "tram_nome": "Teatr Słowackiego 02",
+   "url": "https://www.olx.pl/d/oferta/pokoj-krakow-centrum-CID3-ID13zGlb.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 11 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 1 anúncio ativo.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "4 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1500 zł, dentro do normal em Krowodrza (~1400 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Słowackiego) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -6446,8 +6446,8 @@
    "marco": false,
    "media": 400,
    "mesma_casa": [
-    1120975454,
     1119537445,
+    1120975454,
     1119533658
    ],
    "min_aprox": false,
@@ -6600,217 +6600,6 @@
   },
   {
    "alertas": [
-    "preço mudou a 10/12: 890→790 zł"
-   ],
-   "aquecimento": "bom",
-   "base": true,
-   "bus_m": 159,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0751738,
-    19.9289673
-   ],
-   "cor": "8DB4E2",
-   "cozinha": "equipada",
-   "criado": "2026-07-03",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 1,
-   "distrito": "Krowodrza",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (268 €) – confirma a qualidade",
-    "Żabka a 66 m",
-    "cozinha equipada",
-    "bom aquecimento/isolamento",
-    "quarto fecha à chave",
-    "máquina de lavar"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/z0fq1509q25d3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1lqx0azvfl882-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/v91kp6gnntw8-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/5o2avulgwp5j3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/fiec0vz9aj581-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/e7m4nds36sht1-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [
-    [
-     "10/12",
-     890,
-     790
-    ]
-   ],
-   "id": 1083283307,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.07159,
-   "local_duvida": null,
-   "local_exato": true,
-   "loja_m": 66,
-   "loja_nome": "Żabka",
-   "lojas_500m": 23,
-   "lon": 19.91757,
-   "longo": "",
-   "m_pk": 1410,
-   "mapa_exato": false,
-   "marco": false,
-   "media": 400,
-   "mesma_casa": [],
-   "min_aprox": false,
-   "min_pk": 19,
-   "min_rynek": 25,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 78,
-   "precisao": "exata",
-   "preco": 790,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Świętokrzyskiej 10",
-   "tipo_quarto": "one",
-   "titulo": "Duży pokój z balkonem tanio Krowodrza Kleparz Świętokrzyska Wrocławska Mazowiecka AGH UR UKEN UJ",
-   "total": 1190,
-   "total_base": "o anúncio diz",
-   "tram_m": 555,
-   "tram_nome": "Nowy Kleparz 02",
-   "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-tanio-krowodrza-kleparz-swietokrzyska-wroclawska-mazowiecka-agh-ur-uken-uj-CID3-ID1bjltp.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 5 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 26 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "8 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1190 zł, dentro do normal em Krowodrza (~1400 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Świętokrzyskiej 10) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
     "o anúncio só diz a rua, sem número – pergunta a morada exata",
     "preço mudou a 27/12: 690→590 zł"
    ],
@@ -6874,8 +6663,8 @@
    "marco": false,
    "media": 400,
    "mesma_casa": [
-    1120975454,
     1119537445,
+    1120975454,
     1083076485
    ],
    "min_aprox": false,
@@ -7192,6 +6981,217 @@
      },
      {
       "detalhe": "A morada (Mazowieckiej 117) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "preço mudou a 10/12: 890→790 zł"
+   ],
+   "aquecimento": "bom",
+   "base": true,
+   "bus_m": 159,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0751738,
+    19.9289673
+   ],
+   "cor": "8DB4E2",
+   "cozinha": "equipada",
+   "criado": "2026-07-03",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 1,
+   "distrito": "Krowodrza",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (268 €) – confirma a qualidade",
+    "Żabka a 66 m",
+    "cozinha equipada",
+    "bom aquecimento/isolamento",
+    "quarto fecha à chave",
+    "máquina de lavar"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/z0fq1509q25d3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1lqx0azvfl882-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/v91kp6gnntw8-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/5o2avulgwp5j3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/fiec0vz9aj581-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/e7m4nds36sht1-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [
+    [
+     "10/12",
+     890,
+     790
+    ]
+   ],
+   "id": 1083283307,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.07159,
+   "local_duvida": null,
+   "local_exato": true,
+   "loja_m": 66,
+   "loja_nome": "Żabka",
+   "lojas_500m": 23,
+   "lon": 19.91757,
+   "longo": "",
+   "m_pk": 1410,
+   "mapa_exato": false,
+   "marco": false,
+   "media": 400,
+   "mesma_casa": [],
+   "min_aprox": false,
+   "min_pk": 19,
+   "min_rynek": 25,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 78,
+   "precisao": "exata",
+   "preco": 790,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Świętokrzyskiej 10",
+   "tipo_quarto": "one",
+   "titulo": "Duży pokój z balkonem tanio Krowodrza Kleparz Świętokrzyska Wrocławska Mazowiecka AGH UR UKEN UJ",
+   "total": 1190,
+   "total_base": "o anúncio diz",
+   "tram_m": 555,
+   "tram_nome": "Nowy Kleparz 02",
+   "url": "https://www.olx.pl/d/oferta/duzy-pokoj-z-balkonem-tanio-krowodrza-kleparz-swietokrzyska-wroclawska-mazowiecka-agh-ur-uken-uj-CID3-ID1bjltp.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 5 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 26 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1190 zł, dentro do normal em Krowodrza (~1400 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Świętokrzyskiej 10) existe no mapa.",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "morada",
@@ -11359,6 +11359,216 @@
     "o anúncio só diz a rua, sem número – pergunta a morada exata"
    ],
    "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 55,
+   "cama": "cama",
+   "categoria": 11,
+   "conta_desde": "2021-07-26",
+   "conta_nome": "Maria",
+   "coord": [
+    50.0715015,
+    19.9829626
+   ],
+   "cor": "808080",
+   "cozinha": "equipada",
+   "criado": "2026-10-04",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 4,
+   "distrito": "Prądnik Czerwony",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "preço ideal (291 €)",
+    "elétrico a 50 m",
+    "supermercado a 138 m",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar",
+    "internet"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ghcgxy189zyc-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/g368lwsecodl-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ppndxxb0raor1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9xqvhyn46sor1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9ks6bnvxuw6c3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/vfhtfew7q7592-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1102728347,
+   "inspecao": [],
+   "kaucja": null,
+   "lat": 50.08325,
+   "local_duvida": null,
+   "local_exato": true,
+   "loja_m": 138,
+   "loja_nome": "",
+   "lojas_500m": 15,
+   "lon": 19.96924,
+   "longo": "",
+   "m_pk": 3754,
+   "mapa_exato": false,
+   "marco": false,
+   "media": 500,
+   "mesma_casa": [
+    1100830617,
+    1119734434,
+    1119732781
+   ],
+   "min_aprox": false,
+   "min_pk": 49,
+   "min_rynek": 50,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 70,
+   "precisao": "rua",
+   "preco": 790,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": "Meissnera",
+   "tipo_quarto": "one",
+   "titulo": "Pokój Meissnera tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
+   "total": 1290,
+   "total_base": "renda + despesas",
+   "tram_m": 50,
+   "tram_nome": "TAURON Arena Kraków Wieczysta ",
+   "url": "https://www.olx.pl/d/oferta/pokoj-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cCV15.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 5 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 26 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1290 zł, dentro do normal em Prądnik Czerwony (~1220 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Meissnera) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "o anúncio só diz a rua, sem número – pergunta a morada exata"
+   ],
+   "aquecimento": "não diz",
    "base": false,
    "bus_m": 55,
    "cama": "cama",
@@ -11412,9 +11622,9 @@
    "marco": false,
    "media": 500,
    "mesma_casa": [
+    1102728347,
     1100830617,
-    1119732781,
-    1102728347
+    1119732781
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -11622,9 +11832,9 @@
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1119734434,
+    1102728347,
     1100830617,
-    1102728347
+    1119734434
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -11715,216 +11925,6 @@
      },
      {
       "detalhe": "1390 zł, dentro do normal em Prądnik Czerwony (~1220 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Meissnera) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 0
-   }
-  },
-  {
-   "alertas": [
-    "o anúncio só diz a rua, sem número – pergunta a morada exata"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 55,
-   "cama": "cama",
-   "categoria": 11,
-   "conta_desde": "2021-07-26",
-   "conta_nome": "Maria",
-   "coord": [
-    50.0715015,
-    19.9829626
-   ],
-   "cor": "808080",
-   "cozinha": "equipada",
-   "criado": "2026-10-04",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 4,
-   "distrito": "Prądnik Czerwony",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "preço ideal (291 €)",
-    "elétrico a 50 m",
-    "supermercado a 138 m",
-    "cozinha equipada",
-    "quarto fecha à chave",
-    "máquina de lavar",
-    "internet"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ghcgxy189zyc-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/g368lwsecodl-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ppndxxb0raor1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9xqvhyn46sor1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9ks6bnvxuw6c3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/vfhtfew7q7592-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1102728347,
-   "inspecao": [],
-   "kaucja": null,
-   "lat": 50.08325,
-   "local_duvida": null,
-   "local_exato": true,
-   "loja_m": 138,
-   "loja_nome": "",
-   "lojas_500m": 15,
-   "lon": 19.96924,
-   "longo": "",
-   "m_pk": 3754,
-   "mapa_exato": false,
-   "marco": false,
-   "media": 500,
-   "mesma_casa": [
-    1119734434,
-    1100830617,
-    1119732781
-   ],
-   "min_aprox": false,
-   "min_pk": 49,
-   "min_rynek": 50,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 70,
-   "precisao": "rua",
-   "preco": 790,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "baixo",
-   "rua": "Meissnera",
-   "tipo_quarto": "one",
-   "titulo": "Pokój Meissnera tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
-   "total": 1290,
-   "total_base": "renda + despesas",
-   "tram_m": 50,
-   "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/pokoj-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cCV15.html",
-   "verificacao": {
-    "burla": "sem-sinais",
-    "conta": "parece-verdadeira",
-    "criterios": [
-     {
-      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 5 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 26 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "8 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1290 zł, dentro do normal em Prądnik Czerwony (~1220 zł).",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "preco_bairro",
@@ -13538,7 +13538,7 @@
       "nome": "Idade da conta"
      },
      {
-      "detalhe": "A conta tem 9 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "detalhe": "A conta tem 8 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
       "estado": "ok",
       "grupo": "conta",
       "id": "conta_espalhada",
@@ -14920,9 +14920,9 @@
    "marco": false,
    "media": 500,
    "mesma_casa": [
+    1102728347,
     1119734434,
-    1119732781,
-    1102728347
+    1119732781
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -18157,6 +18157,211 @@
   },
   {
    "alertas": [
+    "localização aproximada (só o bairro) – confirma a rua"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 369,
+   "cama": "larga",
+   "categoria": 11,
+   "conta_desde": "2025-09-11",
+   "conta_nome": "OkaL",
+   "coord": [
+    50.02166,
+    19.88934
+   ],
+   "cor": "D9D9D9",
+   "cozinha": "equipada",
+   "criado": "2026-11-24",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 1,
+   "distrito": "Dębniki",
+   "empresa": false,
+   "fonte": null,
+   "fortes": [
+    "elétrico a 354 m",
+    "Carrefour Express a 296 m",
+    "cama larga",
+    "cozinha equipada",
+    "quarto fecha à chave",
+    "máquina de lavar"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9v427s4c5koa-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/q2vdutyxgyg8-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/zeggq7z08vxa2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/rawwjdroc0mx1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/yyrllnylghwn2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ke1vabtin1bc1-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1114482113,
+   "inspecao": [],
+   "kaucja": 1500,
+   "lat": 50.02166,
+   "local_duvida": null,
+   "local_exato": false,
+   "loja_m": 296,
+   "loja_nome": "Carrefour Express",
+   "lojas_500m": 1,
+   "lon": 19.88934,
+   "longo": "",
+   "m_pk": 8636,
+   "mapa_exato": false,
+   "marco": false,
+   "media": 300,
+   "mesma_casa": [],
+   "min_aprox": false,
+   "min_pk": 107,
+   "min_rynek": 84,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 61,
+   "precisao": "zona",
+   "preco": 1200,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": 9.0,
+   "quartos_casa": 3,
+   "quartos_oferecidos": 1,
+   "quartos_total": 2,
+   "quartos_txt": "1 de 2 (ou 1 de 3 se não houver sala)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "baixo",
+   "rua": null,
+   "tipo_quarto": "one",
+   "titulo": "Jasny pokój 9 m² na wynajem – Kraków Dębniki / okolice Osiedla Europejskiego, blisko Czerwonych Maków",
+   "total": 1500,
+   "total_base": "renda + despesas",
+   "tram_m": 354,
+   "tram_nome": "Czerwone Maki P+R",
+   "url": "https://www.olx.pl/d/oferta/jasny-pokoj-9-m-na-wynajem-krakow-debniki-okolice-osiedla-europejskiego-blisko-czerwonych-makow-CID3-ID1dqfHX.html",
+   "verificacao": {
+    "burla": "sem-sinais",
+    "conta": "parece-verdadeira",
+    "criterios": [
+     {
+      "detalhe": "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 1 ano.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 1 anúncio ativo.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1500 zł, dentro do normal em Dębniki (~1425 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "Só diz o bairro. É normal no OLX, mas pede a morada exata antes de ir.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "localização aproximada (só o bairro) – confirma a rua"
    ],
@@ -20156,7 +20361,7 @@
       "nome": "Número de fotos"
      },
      {
-      "detalhe": "1300 zł, dentro do normal em Dębniki (~1412 zł).",
+      "detalhe": "1300 zł, dentro do normal em Dębniki (~1425 zł).",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "preco_bairro",
@@ -26503,7 +26708,7 @@
       "nome": "Número de fotos"
      },
      {
-      "detalhe": "1000 zł, dentro do normal em Dębniki (~1412 zł).",
+      "detalhe": "1000 zł, dentro do normal em Dębniki (~1425 zł).",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "preco_bairro",
@@ -30214,7 +30419,7 @@
       "nome": "Número de fotos"
      },
      {
-      "detalhe": "1149 zł, dentro do normal em Dębniki (~1412 zł).",
+      "detalhe": "1149 zł, dentro do normal em Dębniki (~1425 zł).",
       "estado": "ok",
       "grupo": "anuncio",
       "id": "preco_bairro",
@@ -32043,7 +32248,7 @@
    "codigos": [
     200
    ],
-   "n": 1225
+   "n": 1227
   },
   "Otodom": {
    "codigos": [
@@ -32051,7 +32256,7 @@
     200,
     200
    ],
-   "n": 161
+   "n": 160
   },
   "Residência": {
    "codigos": [
