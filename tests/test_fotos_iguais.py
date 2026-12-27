@@ -55,6 +55,22 @@ def test_mesma_data_desempata_pela_primeira_vez_que_o_vi(inspetor_limpo):
     assert b["copiado_por"] and a["dup_fotos"]          # b foi visto primeiro → b é o original
 
 
+def test_original_apagado_nao_conta_como_copia_feita_depois(inspetor_limpo):
+    velho, novo = _par()
+    del velho["criado"]                                  # a memória dos apagados não guarda a data de criação
+    rc.detetar_duplicados([novo], {novo["id"]: novo}, {str(velho["id"]): velho})
+    assert novo["republicado"] and not novo["copiado_por"] and not novo["dup_fotos"]
+
+
+def test_no_mesmo_portal_sem_conta_nao_se_compara(inspetor_limpo):
+    a, b = _par()
+    for x in (a, b):
+        x["plataforma"], x["conta_id"] = "Morizon", f"Morizon:{x['id']}"
+    _correr(a, b)
+    for x in (a, b):
+        assert not (x["dup_fotos"] or x["copiado_por"] or x["dup_texto"])
+
+
 def test_fotos_diferentes_nao_dao_alerta(inspetor_limpo):
     a, b = _par()
     b["hashes"] = [OUTRA, 0x5555_5555_AAAA_AAAA]

@@ -44,12 +44,14 @@ CRITERIOS = [
 _F = inspetor.FORTES
 _W = inspetor.FRACOS
 SEM_VISITA = (_F[0][0], _F[1][0], _F[5][0])          # estrangeiro, chaves pelo correio, não dá para ver
-DINHEIRO = (_F[2][0], _F[3][0], _F[4][0], _W[3][0])  # WU/cripto, pagar antes, "pelo Airbnb", IBAN no texto
+DINHEIRO = (_F[2][0], _F[3][0], _F[4][0])            # WU/cripto, pagar antes, "pelo Airbnb"
 CONTACTO = (_W[2][0],)
 PRESSAO_DOCS = (_W[0][0], _W[1][0])
 # +44 7700 900123, 0044…, +234 …: números com indicativo que não é o polaco
 TEL_ESTRANGEIRO = re.compile(r"(?<![\d])(?:\+|00)\s?(?!48)([1-9]\d{0,2})[\s.-]?\d[\d\s.-]{6,12}\d")
-ID_REF = re.compile(r"^(\S+)")
+# o próprio anúncio pede o que só um burlão pede: um destes chega. Os outros sinais são indiretos (fotos ou texto
+# repetidos, preço baixo) e têm explicações honestas, por isso sozinhos só dão "atenção"
+DIRETOS = {"telefone_queixas", "contacto_fora", "dinheiro_antes", "sem_visita", "links_falsos"}
 _MED_BAIRRO = {}
 
 
@@ -87,8 +89,7 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
     r = {}
 
     # 1 e 2. fotos iguais noutra conta (e se a outra conta já foi apagada, é um anúncio que voltou)
-    refs = [(x, "copia") for x in a.get("dup_fotos") or []] + [(x, "original") for x in a.get("copiado_por") or []]
-    apagados = [x for x, _ in refs if ID_REF.match(x) and ID_REF.match(x).group(1) not in {str(k) for k in todos}]
+    apagados = a.get("republicado") or []
     if a.get("dup_fotos"):
         r["fotos_outra_conta"] = (FALHA, "As mesmas fotos estão noutra conta que as publicou primeiro: "
                                   + ", ".join(a["dup_fotos"][:2]) + ". Este anúncio pode ser uma cópia.")
@@ -99,12 +100,13 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
         r["fotos_outra_conta"] = (SUSP, "As mesmas fotos estão noutra conta com o mesmo telefone ("
                                   + ", ".join(a["mesmo_dono"][:2]) + "). Parece o mesmo senhorio, mas confirma ao telefone.")
     elif a.get("hashes"):
-        r["fotos_outra_conta"] = (OK, "Comparei as fotos com todos os anúncios que o radar já viu e não estão noutra conta.")
+        r["fotos_outra_conta"] = (OK, "Comparei as fotos com todos os anúncios ativos que o radar conhece e não estão noutra conta.")
     else:
         r["fotos_outra_conta"] = (NS, "Não consegui descarregar as fotos para as comparar.")
     if apagados:
-        r["fotos_anuncio_apagado"] = (FALHA, "As fotos pertencem a um anúncio que já foi apagado (" + ", ".join(apagados[:2])
-                                      + ") e voltaram com outra conta. É um truque comum dos burlões.")
+        r["fotos_anuncio_apagado"] = (FALHA, "As fotos já estiveram num anúncio de outra conta, entretanto apagado ("
+                                      + ", ".join(apagados[:2]) + "). É um truque comum dos burlões, mas também pode ser o "
+                                      "mesmo senhorio com uma conta nova.")
     elif a.get("hashes"):
         r["fotos_anuncio_apagado"] = (OK, "As fotos não aparecem em anúncios apagados.")
     else:
@@ -112,7 +114,8 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
 
     # 3. texto copiado
     r["texto_copiado"] = (FALHA, "O mesmo texto está noutra conta: " + ", ".join(a["dup_texto"][:2])) if a.get("dup_texto") \
-        else (OK, "O texto não aparece noutra conta.")
+        else (OK, "O texto não aparece noutra conta.") if inspetor.conta_real(a) \
+        else (NS, "Este site não diz que conta publicou o anúncio: um texto repetido pode ser só a mesma agência.")
 
     # 4. idade da conta
     idade = _idade_conta(a, hoje) if olx else None
@@ -127,7 +130,7 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
         r["conta_nova"] = (OK, f"A conta existe há {anos} ano{'s' if anos != 1 else ''}." if anos else f"A conta existe há {idade} dias.")
 
     # 5. conta de particular com casas espalhadas pela cidade (agência disfarçada ou burla em série)
-    cid = a.get("conta_id")
+    cid = inspetor.conta_real(a)
     if cid is None:
         r["conta_espalhada"] = (NS, "Este site não diz que conta publicou o anúncio.")
     else:
@@ -208,8 +211,9 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
         r["contacto_fora"] = (SUSP, "Quer o contacto só por email ou WhatsApp, fora do site.")
     else:
         r["contacto_fora"] = (OK, "Não pede para falar fora do site.")
-    r["dinheiro_antes"] = (FALHA, next(txt for rx, txt in _F[2:5] + [_W[3]] if rx.search(t)).capitalize() + ".") \
-        if _algum(DINHEIRO, t) else (OK, "Não pede dinheiro antes da visita.")
+    r["dinheiro_antes"] = (FALHA, next(txt for rx, txt in _F[2:5] if rx.search(t)).capitalize() + ".") if _algum(DINHEIRO, t) \
+        else (SUSP, _W[3][1].capitalize() + ". Não pagues nada antes de ver a casa.") if _W[3][0].search(t) \
+        else (OK, "Não pede dinheiro antes da visita.")
     r["sem_visita"] = (FALHA, next(txt for rx, txt in [_F[0], _F[1], _F[5]] if rx.search(t)).capitalize() + ".") \
         if _algum(SEM_VISITA, t) else (OK, "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.")
     links_f = [x for x in fortes_inspetor if x.startswith("link")]
@@ -230,7 +234,8 @@ def veredito(lista):
         ok = sum(1 for x in itens if x["estado"] == OK)
         return f, s, ok
     f, s, _ = resumo(lista)
-    burla = "provavel" if f or s >= 3 else ("atencao" if s else "sem-sinais")
+    direto = any(x["estado"] == FALHA and x["id"] in DIRETOS for x in lista)
+    burla = "provavel" if direto or f >= 2 or (f and s >= 2) or s >= 3 else ("atencao" if f or s else "sem-sinais")
     cf, cs, cok = resumo([x for x in lista if x["grupo"] == "conta"])
     conta = "suspeita" if cf or cs >= 2 else ("atencao" if cs else ("parece-verdadeira" if cok >= 3 else "sem-dados"))
     return {"burla": burla, "conta": conta, "falhas": f, "suspeitos": s}

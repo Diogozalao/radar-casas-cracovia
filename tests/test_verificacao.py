@@ -37,9 +37,25 @@ def test_fotos_noutra_conta_nunca_sao_ok():
     assert estado(v, "fotos_outra_conta") == "suspeito"
     a = base(dup_fotos=["999 (Ana, 3 fotos em comum)"])
     v = V.verificar(a, todos_com(a), hoje=HOJE)
-    assert estado(v, "fotos_outra_conta") == "falha" and v["burla"] == "provavel"
-    # 999 não está entre os anúncios ativos: é um anúncio apagado que voltou
-    assert estado(v, "fotos_anuncio_apagado") == "falha"
+    assert estado(v, "fotos_outra_conta") == "falha" and v["burla"] == "atencao"      # um sinal indireto não é prova
+    a = base(republicado=["999 (Ana, 3 fotos em comum)"])
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert estado(v, "fotos_anuncio_apagado") == "falha" and v["burla"] == "atencao"
+
+
+def test_provavel_burla_precisa_de_provas():
+    burla = lambda **k: V.verificar(a := base(**k), todos_com(a), hoje=HOJE)["burla"]
+    assert burla(descricao="Pay the deposit before viewing via Western Union.") == "provavel"           # um sinal direto chega
+    assert burla(dup_fotos=["5 (Ana)"], total=500) == "provavel"                                       # dois sinais fortes
+    assert burla(dup_fotos=["5 (Ana)"], conta_desde="2026-12-10", fotos=["a"]) == "provavel"           # um forte e dois fracos
+    assert burla(total=500) == burla(dup_texto=["5 (Ana)"]) == "atencao"
+    assert burla(descricao="Nr konta: PL 61 1090 1014 0000 0712 1981 2874") in ("atencao", "sem-sinais")
+
+
+def test_portal_sem_conta_nao_acusa_texto_repetido():
+    a = base(plataforma="Morizon", conta_id="Morizon:1", conta_desde="")                # conta_id aqui é o n.º do anúncio
+    v = V.verificar(a, todos_com(a), hoje=HOJE)
+    assert estado(v, "texto_copiado") == "?" and estado(v, "conta_espalhada") == "?"
 
 
 def test_mesmo_telefone_continua_a_ser_alerta():

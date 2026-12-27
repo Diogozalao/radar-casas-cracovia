@@ -499,20 +499,36 @@ def fotos_em_comum(a, b):
     return n
 
 
+def conta_real(x):
+    """O identificador da conta que publicou. Só o OLX o mostra: nos outros sites, o conta_id é o número do anúncio."""
+    return x.get("conta_id") if (x.get("plataforma") or "OLX") == "OLX" else None
+
+
+def publicado_antes(b, a, todos, mem):
+    """b foi publicado antes de a? Um anúncio já apagado não guarda a data de criação: aí comparam-se os números do
+    OLX, que crescem com o tempo (sem isto, o apagado parecia sempre o mais recente)."""
+    da, db = ((todos.get(x["id"]) or {}).get("criado") or x.get("criado") for x in (a, b))
+    na, nb = (int(x["id"]) if str(x["id"]).isdigit() else None for x in (a, b))
+    if bool(da) != bool(db) and na and nb:
+        return nb < na
+    chave = lambda x, d: (d or "9", mem.get(str(x["id"]), {}).get("primeira_vez") or x.get("primeira_vez") or "9", str(x["id"]))
+    return chave(b, db) < chave(a, da)
+
+
 def detetar_duplicados(cand, todos, mem):
     """Fotos iguais entre contas diferentes (original vs. cópia), mesmo dono (mesmo telefone) e texto copiado.
-    Preenche em cada candidato: dup_fotos, copiado_por, mesmo_dono, fotos_outro_site e dup_texto."""
+    Preenche em cada candidato: dup_fotos, copiado_por, republicado, mesmo_dono, fotos_outro_site e dup_texto."""
     chaves = {str(k) for k in todos}
     com_hash = [b for b in list(cand) + [m for k, m in mem.items() if m.get("hashes") and k not in chaves] if b.get("hashes")]
     plat = lambda x: x.get("plataforma") or "OLX"
     for a in cand:
         a["dup_fotos"], a["dup_texto"], a["copiado_por"], a["fotos_outro_site"] = [], [], [], []
-        a["mesmo_dono"] = []
+        a["mesmo_dono"], a["republicado"] = [], []
         vistos_dup = set()
         for b in com_hash:
             # mesma conta = mesmo dono; sem conta (portais fora do OLX) só se compara com outros sites,
             # porque uma agência repete o mesmo apartamento no mesmo portal e não sabemos que é ela
-            mesma_conta = b.get("conta_id") == a.get("conta_id") and (a.get("conta_id") is not None or plat(a) == plat(b))
+            mesma_conta = plat(a) == plat(b) and conta_real(a) == conta_real(b)
             if b["id"] == a["id"] or mesma_conta or b["id"] in vistos_dup:
                 continue
             n_iguais = fotos_em_comum(a, b)
@@ -529,10 +545,6 @@ def detetar_duplicados(cand, todos, mem):
                 vistos_dup.add(b["id"])
                 # Decisão única e coerente para o par (antes cada anúncio podia achar-se "o original").
                 # O original é o anúncio publicado primeiro (data de criação no OLX; senão, 1.ª vez que o vi).
-                def _chave(x):
-                    xt = todos.get(x["id"]) or {}
-                    return (xt.get("criado") or x.get("criado") or "9",
-                            (mem.get(str(x["id"]), {}).get("primeira_vez") or x.get("primeira_vez") or "9"), str(x["id"]))
                 ref = f"{b['id']} ({b.get('conta_nome', '?')}, {n_iguais} foto{'s' if n_iguais > 1 else ''} em comum)"
                 try:
                     _tel = lambda x: set(telefones((x.get("titulo") or "") + " " + (x.get("descricao") or "")))
@@ -544,12 +556,14 @@ def detetar_duplicados(cand, todos, mem):
                 if tel_comum:                          # o mesmo número nos dois = a mesma pessoa, não é cópia
                     a.setdefault("mesmo_dono", []).append(f"{b['id']} ({b.get('conta_nome', '?')})")
                     continue
-                if _chave(a) < _chave(b):
+                if not publicado_antes(b, a, todos, mem):
                     a["copiado_por"].append(ref)
+                elif b["id"] not in todos and str(b["id"]) not in chaves:      # o primeiro já foi apagado: não há original à vista
+                    a["republicado"].append(ref)
                 else:
                     a["dup_fotos"].append(ref)
         for b in todos.values():
-            if b["id"] != a["id"] and b.get("conta_id") != a.get("conta_id") and len(a["assinatura"]) > 80 and plat(a) == plat(b) \
+            if b["id"] != a["id"] and conta_real(a) and conta_real(b) not in (None, conta_real(a)) and len(a["assinatura"]) > 80 \
                     and b.get("assinatura") == a["assinatura"]:
                 a["dup_texto"].append(f"{b['id']} ({b.get('conta_nome', '?')})")
 # anúncios de contas diferentes que confirmaste serem do mesmo senhorio (mesmo telefone no "Pokaż numer")

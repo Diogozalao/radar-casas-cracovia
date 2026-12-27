@@ -111,6 +111,9 @@ def avaliar(a, ofertas_todas):
         al.append("⚠ CONTAS DIFERENTES com as mesmas fotos: " + ", ".join(a["copiado_por"][:2]) +
                   " publicou depois – pode ser o mesmo senhorio com 2 contas ou alguém a copiar. "
                   "Confirma por videochamada antes de pagar"); pts -= 6
+    if a.get("republicado"):
+        al.append("⚠ as fotos já estiveram num anúncio de outra conta, entretanto apagado: " + ", ".join(a["republicado"][:2]) +
+                  " – pode ser o mesmo senhorio com conta nova ou uma cópia. Confirma por videochamada antes de pagar"); pts -= 15
     if a.get("mesmo_dono"):
         al.append("outra conta com as mesmas fotos e o MESMO telefone (" + ", ".join(a["mesmo_dono"][:2]) +
                   ") – é o mesmo senhorio, não é cópia")
@@ -139,7 +142,7 @@ def avaliar(a, ofertas_todas):
     except Exception as e:
         log(f"Inspetor falhou em {a.get('id')}: {e}")
         nivel, fz, fr = "?", [], []
-    if (a.get("dup_fotos") or a.get("copiado_por")) and nivel in ("baixo", "?"):
+    if (a.get("dup_fotos") or a.get("copiado_por") or a.get("republicado")) and nivel in ("baixo", "?"):
         nivel = "médio"                      # fotos partilhadas entre contas: nunca "risco baixo"
         fr = fr + ["as mesmas fotos aparecem noutra conta de OLX"]   # sem "fotos iguais": isso é só para a cópia (vermelho)
     tel = None
