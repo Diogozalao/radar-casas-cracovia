@@ -17,7 +17,7 @@ from .privado import gravar_estado, ler_estado, limpar, esconder
 from .limpeza import RX, analisar
 from .fontes import cambio_do_dia, promocoes, sessao, varrer
 from . import fontes as fontes_olx
-from .localizacao import arredores, carregar_osm, em_cache, geocodificar, longe_do_mapa, minutos_a_pe, precisao
+from .localizacao import arredores, carregar_osm, em_cache, fora_da_rua, geocodificar, localizar, longe_do_mapa, minutos_a_pe, precisao
 from .inspetor import detetar_duplicados, hashes_foto
 from .avaliacao import avaliar, calcular_disponiveis, classificar, passa_filtros
 from .saidas import (
@@ -108,8 +108,8 @@ def executar():
             coord, a["local_exato"] = [a["lat"], a["lon"]], True
         else:
             coord = old.get("coord") if old.get("rua") == a["rua"] and old.get("local_exato") else None
-            if coord and longe_do_mapa(coord, a):
-                coord = None
+            if coord and (longe_do_mapa(coord, a) or fora_da_rua(coord, a["rua"])):
+                coord = None                 # volta a escolher entre a rua e o mapa do anúncio (localizar)
             a["local_exato"] = bool(coord and old.get("local_exato"))
         a["coord"] = coord
         a["min_pk"], a["min_rynek"] = old.get("min_pk"), old.get("min_rynek")
@@ -151,9 +151,9 @@ def executar():
             except Exception as e:
                 log(f"Morada '{a['rua']}' deu erro no mapa ({e}) – ignoro.")
                 c = None
-            if c and longe_do_mapa(c, a):
-                log(f"Morada '{a['rua']}' não bate certo com o mapa do OLX ({a['titulo'][:40]}) – uso o mapa do OLX.")
-                c = None
+            c = localizar(a, c)
+            if a.get("local_duvida"):
+                log(f"Morada '{a['rua']}' ({a['titulo'][:40]}): {a['local_duvida']}.")
             if c:
                 a["coord"], a["local_exato"] = c, True
         if a["coord"] is None and a.get("lat"):
@@ -230,7 +230,7 @@ def executar():
               "quartos_txt", "quartos_oferecidos", "quartos_total",
               "n_quartos", "curto", "longo", "prefere_longo", "disponiveis", "mesma_casa", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez",
               "pontos", "alertas", "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "base", "fonte", "cor",
-              "plataforma", "residencia", "risco", "inspecao", "verificacao", "precisao", "mapa_exato", "lat", "lon")
+              "plataforma", "residencia", "risco", "inspecao", "verificacao", "precisao", "local_duvida", "mapa_exato", "lat", "lon")
     cand.sort(key=lambda a: -a["pontos"])
     if not est.get("promos_v2"):                    # nova deteção: volta a avisar as promoções atuais uma vez
         est["promos_vistas"], est["promos"], est["promos_v2"] = {}, [], True
@@ -370,7 +370,8 @@ def analisar_resto(s, todos, cand, geo, osm, mem, novos_geo=0, limite_geo=220):
                 c = geocodificar(s, geo, a["rua"])
             except Exception:
                 c = None
-            if c and not longe_do_mapa(c, a):
+            c = localizar(a, c)
+            if c:
                 a["coord"], a["local_exato"] = c, True
         if a.get("coord") is None and a.get("lat"):
             a["coord"], a["local_exato"] = [a["lat"], a["lon"]], False

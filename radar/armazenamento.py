@@ -97,7 +97,7 @@ CAMPOS_ANALISE = (
     "disponiveis", "marco", "empresa", "conta_nome", "conta_desde", "criado", "primeira_vez", "pontos", "alertas",
     "fortes", "fotos", "tipo_quarto", "reservado", "hist_preco", "cor", "risco", "inspecao", "residencia",
     "taxa_agencia", "so_mulheres", "passagem", "fechadura", "lavar", "internet", "duas_wc", "mobilado",
-    "nos_criterios", "verificacao", "tel_hash",
+    "nos_criterios", "verificacao", "tel_hash", "local_duvida",
 )
 COLUNAS_NOVAS = {"nos_criterios": "INTEGER", "analise": "TEXT"}
 

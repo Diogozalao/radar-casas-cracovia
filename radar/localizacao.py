@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """Mapas: geocodificação (Nominatim), minutos a pé (OSRM), arredores (Overpass) e precisão da morada."""
 import datetime as dt
+import os
 import re
 import time
+import unicodedata
+from functools import lru_cache
 
-from .config import AGORA, BBOX, CRITERIOS, F_OSM, NOMINATIM, OSRM, OVERPASS, PK, RYNEK, UA_OSM, _ok, haversine, log
+from .config import AGORA, BBOX, CRITERIOS, DADOS, F_OSM, NOMINATIM, OSRM, OVERPASS, PK, RYNEK, UA_OSM, _ok, haversine, log
 from .armazenamento import gravar_json, ler_json
 from .limpeza import variantes_rua
 
@@ -15,9 +18,99 @@ def longe_do_mapa(c, a, limite=2500):
     if not a.get("lat") or not a.get("lon"):
         return False
     try:
-        return haversine(tuple(c), (a["lat"], a["lon"])) > limite
+        return haversine(tuple(c[:2]), (a["lat"], a["lon"])) > limite
     except Exception:
         return False
+
+
+F_RUAS = os.path.join(DADOS, "ruas.json")
+MARGEM_RUA = 700           # metros para lá da ponta da rua: mais do que isto já não é "nesta rua"
+TITULOS_RUA = {"ul", "ulica", "ulicy", "al", "aleja", "alei", "os", "osiedle", "osiedlu", "gen", "generala", "ks", "ksiedza",
+               "sw", "swietego", "swietej", "dr", "doktora", "prof", "profesora", "plk", "pulkownika", "mjr", "majora", "pl", "plac"}
+
+
+def _palavras(nome):
+    """"ul. gen. Augusta Fieldorfa-Nila" → ("augusta", "fieldorfa", "nila")"""
+    s = unicodedata.normalize("NFD", (nome or "").lower().replace("ł", "l"))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return tuple(p for p in re.findall(r"[a-z0-9]+", s) if p not in TITULOS_RUA)
+
+
+@lru_cache(maxsize=1)
+def _indice_ruas():
+    """As ruas e osiedla de Cracóvia do OpenStreetMap (dados/ruas.json: nome, ponto do meio, metros até à ponta, bairro),
+    procuradas pelo fim do nome: os anúncios escrevem só "Fieldorfa Nila"."""
+    exatas, finais = {}, {}
+    for nome, lat, lon, raio, _bairro in ler_json(F_RUAS, []):
+        p = _palavras(nome)
+        if not p:
+            continue
+        exatas.setdefault(p, []).append((lat, lon, raio))
+        for i in range(1, len(p)):
+            if len(p[i]) > 2:
+                finais.setdefault(p[i:], []).append((lat, lon, raio))
+    return exatas, finais
+
+
+def rua_conhecida(rua, perto=None):
+    """(lat, lon, raio) da rua, ou None se não a conheço. Com vários sítios do mesmo nome, vale o que tiver o ponto
+    "perto" dentro da sua zona; sem esse ponto não escolho nenhum."""
+    nome = (rua or "").split(",")[0].strip()
+    if nome.startswith("Kraków "):                             # "Kraków Łagiewniki": é um bairro
+        return None
+    nome = re.sub(r"(?<=[a-ząćęłńóśźż])[A-Z]$", "", nome)      # "PrandotyC", texto colado do anúncio
+    sem_numero = re.sub(r"\s+\d+\s*[a-zA-Z]?(?:/\d+)?$", "", nome)
+    exatas, finais = _indice_ruas()
+    for v in [nome, *variantes_rua(sem_numero)]:               # o nome inteiro primeiro: "Dywizjonu 303"
+        p = _palavras(v)
+        for indice in (exatas, finais):
+            if p in indice:
+                if len(indice[p]) == 1:
+                    return indice[p][0]
+                r = min(indice[p], key=lambda r: haversine(r[:2], tuple(perto))) if perto else None
+                return r if r and haversine(r[:2], tuple(perto)) <= r[2] + MARGEM_RUA else None
+    return None
+
+
+def tem_numero(rua):
+    """A morada traz o número da porta? ("Dywizjonu 303" é o nome da rua, não um número)"""
+    return bool(re.search(r"\d", rua or "")) and _palavras(rua) not in _indice_ruas()[0]
+
+
+def fora_da_rua(c, rua):
+    """O ponto fica longe de mais para ser nesta rua? (só quando conheço a rua)"""
+    r = rua_conhecida(rua, c)
+    return bool(r and c and haversine(tuple(c), r[:2]) > r[2] + MARGEM_RUA)
+
+
+def rua_no_titulo(a):
+    """O título diz a rua? Então a rua não foi apanhada por engano no meio da descrição ("5 min da ul. X")."""
+    titulo = {p for t in re.findall(r"[\w-]+", a.get("titulo") or "") for v in variantes_rua(t) for p in _palavras(v)}
+    nome = re.sub(r"\s+\d+\w?$", "", (a.get("rua") or "").split(",")[0])
+    return any(p and p[-1] in titulo for p in map(_palavras, variantes_rua(nome)))
+
+
+def localizar(a, c):
+    """Escolhe entre o ponto da morada (c, do Nominatim) e o mapa do anúncio. Devolve o ponto da morada, ou None para
+    usar o mapa do anúncio. Quando os dois não batem certo, a["local_duvida"] explica porquê."""
+    a.pop("local_duvida", None)
+    mapa = (a["lat"], a["lon"]) if a.get("lat") and a.get("lon") else None
+    rua = rua_conhecida(a.get("rua"), c or mapa)
+    if rua and c and mapa and not longe_do_mapa(c, a) and longe_do_mapa(rua, a, 2500 + rua[2]):
+        rua = None                       # o mapa do anúncio dá razão ao Nominatim: é outra rua com nome parecido
+    if rua:
+        meio = [rua[0], rua[1]]
+        # o Nominatim às vezes acerta no nome mas noutro sítio (uma praça, uma estátua) ou dá a ponta errada da rua
+        if c is None or fora_da_rua(c, a["rua"]) or (
+                mapa and not tem_numero(a["rua"]) and haversine(tuple(meio), mapa) < haversine(tuple(c), mapa)):
+            c = meio
+    if c is None or not longe_do_mapa(c, a, 2500 + (rua[2] if rua else 0)):
+        return c
+    if rua and rua_no_titulo(a):
+        a["local_duvida"] = "a rua do título e o mapa do anúncio não batem certo – uso a rua; confirma a morada"
+        return c
+    a["local_duvida"] = "⚠ a rua e o mapa do anúncio não batem certo – uso o mapa; confirma a morada"
+    return None
 
 
 DIAS_REPETIR_MORADA = 14   # uma morada que o Nominatim não encontrou volta a ser tentada passados estes dias
@@ -189,7 +282,9 @@ def precisao(a):
     if a.get("mapa_exato") and a.get("lat") and list(a["coord"]) == [a["lat"], a["lon"]]:
         return "exata"
     if a.get("local_exato"):
-        return "exata" if re.search(r"\d", a.get("rua") or "") else "rua"
+        rua = rua_conhecida(a.get("rua"), a["coord"])
+        so_o_meio = rua and list(a["coord"]) == [rua[0], rua[1]]
+        return "exata" if tem_numero(a.get("rua")) and not so_o_meio else "rua"
     return "zona"
 
 

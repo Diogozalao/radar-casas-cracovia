@@ -10,7 +10,7 @@ from .config import AGORA, AGORA_ISO, CRITERIOS, DADOS, EUR, LOCAL, PASTA, SESSA
 from .armazenamento import ler_json
 from .limpeza import analisar
 from .fontes import OUTRAS_CIDADES, PROMO_LIXO
-from .localizacao import PRECISAO_TXT, arredores, geocodificar, link_maps, minutos_a_pe, precisao
+from .localizacao import PRECISAO_TXT, arredores, geocodificar, link_maps, localizar, minutos_a_pe, precisao
 from .avaliacao import avaliar, classificar
 
 
@@ -462,7 +462,7 @@ def processar_telegram(s, est, geo, osm, todos):
             analisar(a)
             if preco is None:
                 a["total"], a["total_base"] = None, "o post não diz o preço"
-            a["coord"] = geocodificar(s, geo, a.get("rua")) if a.get("rua") else None
+            a["coord"] = localizar(a, geocodificar(s, geo, a["rua"])) if a.get("rua") else None
             a["local_exato"] = bool(a["coord"])
             if a["coord"]:
                 (mp, dp, mr, dr, aprox), = minutos_a_pe(s, [tuple(a["coord"])])

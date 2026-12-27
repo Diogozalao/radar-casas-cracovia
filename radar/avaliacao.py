@@ -36,6 +36,8 @@ def avaliar(a, ofertas_todas):
             pts += 8
         else:
             pts -= 5
+        if a.get("local_duvida"):
+            al.append(a["local_duvida"])
         if not a.get("local_exato"):
             al.append("localização aproximada (só o bairro) – confirma a rua"); pts -= 4
         elif precisao(a) == "rua":
