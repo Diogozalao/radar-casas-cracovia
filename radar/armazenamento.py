@@ -112,8 +112,12 @@ def ligar(caminho=None):
     return con
 
 
-def _analise(a):
+def _analise(a, contactos_antes=None):
+    from .privado import contactos           # aqui dentro: o privado.py usa este ficheiro
     d = {c: a.get(c) for c in CAMPOS_ANALISE if a.get(c) not in (None, "", [], {})}
+    c = contactos(f"{a.get('titulo') or ''}\n{a.get('descricao') or ''}", contactos_antes)
+    if c:
+        d["contactos"] = c
     if "fotos" in d:
         d["fotos"] = d["fotos"][:6]
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"), default=str)
@@ -145,6 +149,8 @@ def gravar_anuncios(con, todos, quando, plataformas_ok=None):
     ultimo = dict(cur.execute(
         "SELECT anuncio_id, preco FROM historico_precos h WHERE quando = "
         "(SELECT MAX(quando) FROM historico_precos WHERE anuncio_id = h.anuncio_id)").fetchall())
+    contactos = {k: json.loads(v).get("contactos") for k, v in cur.execute(
+        "SELECT id, analise FROM anuncios WHERE analise LIKE '%\"contactos\":%'").fetchall()}
     for a in todos.values():
         k = str(a["id"])
         preco = _int(a.get("preco"))
@@ -165,7 +171,7 @@ def gravar_anuncios(con, todos, quando, plataformas_ok=None):
              a.get("distrito") or None, a.get("rua"), (a.get("conta_nome") or "")[:80] or None, preco,
              _int(a.get("total")), a.get("cor"), _int(a.get("pontos")), a.get("risco"), _int(a.get("min_pk")),
              _int(a.get("min_rynek")),
-             None if a.get("nos_criterios") is None else int(bool(a["nos_criterios"])), _analise(a),
+             None if a.get("nos_criterios") is None else int(bool(a["nos_criterios"])), _analise(a, contactos.get(k)),
              a.get("primeira_vez") or quando, quando))
         if preco is not None and (k not in ultimo or ultimo[k] != preco):
             cur.execute("INSERT OR REPLACE INTO historico_precos VALUES (?, ?, ?, ?)",

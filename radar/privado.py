@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """O que não pode ir para o GitHub: telefones e emails que os senhorios escrevem nos anúncios.
 
+Não se perdem: ficam na base completa (cifrada entre pesquisas), servem para comparar anúncios e seguem para o Supabase,
+onde só as contas aprovadas do site os leem. Só as cópias que vão para o repositório saem sem eles.
+
 O repositório é público, por isso os ficheiros de dados/ saem daqui sem números. O inspetor precisa deles de uma
 pesquisa para a outra (queixas do número, mesmo dono em duas contas): os textos completos ficam em dados/privado/,
 que está no .gitignore e só passa de pesquisa em pesquisa pela cache do GitHub Actions, cifrada (cofre.sh).
@@ -27,18 +30,35 @@ CONTACTO = re.compile("|".join((
     _ANTES + r"[4-8]\d{2}(?:[\s.\-/]{1,3}\d{2}){3}(?!\d)",                                # 600 10 02 00
     _ANTES + r"\(?12\)?[\s.-]\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)",                          # fixo de Cracóvia: 12 345 67 89
 )))
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+ESTRANGEIRO = re.compile(r"(?<![\w+])(?:\+|00)\s?(?!48)[1-9]\d{0,2}(?:[\s.\-/()]{0,2}\d){7,12}(?!\d)")
+POLACO = re.compile(r"(?<![\d+])(?:(?:\+|00)?\s?48[\s.-]?)?((?:[4-8]\d|12)\d)[\s.-]?(\d{3})[\s.-]?(\d{3})(?!\d)")
+PRIVADAS = ("tel_hash", "contactos")
 SEM_ESPACOS = re.compile(r"\S+")
+ESCRITOS = ("titulo", "descricao", "rua", "conta_nome")      # campos que o senhorio escreve: aqui até uma palavra só pode ser o número
 
 
 def esconder(texto):
     return CONTACTO.sub(MARCA, texto)
 
 
+def contactos(texto, antes=None):
+    """Telefones e emails escritos no anúncio, mais os que já lá estiveram (antes). None se nunca houve nenhum."""
+    t = re.sub(r"https?://\S+", " ", texto or "")
+    tel = ["".join(m.groups()) for m in POLACO.finditer(t)]
+    tel += ["+" + re.sub(r"\D", "", m).removeprefix("00") for m in ESTRANGEIRO.findall(t)]
+    antes = antes or {}
+    d = {"telefones": list(dict.fromkeys(tel + (antes.get("telefones") or [])))[:5],
+         "emails": list(dict.fromkeys([e.lower() for e in EMAIL.findall(t)] + (antes.get("emails") or [])))[:5]}
+    return {k: v for k, v in d.items() if v} or None
+
+
 def limpar(obj):
     """Cópia de um objeto JSON sem contactos nos textos. Endereços, números de anúncio e impressões digitais de fotos
     são palavras únicas e ficam como estão."""
     if isinstance(obj, dict):
-        return {k: limpar(v) for k, v in obj.items() if k != "tel_hash"}
+        return {k: esconder(v) if k in ESCRITOS and isinstance(v, str) else limpar(v)
+                for k, v in obj.items() if k not in PRIVADAS}
     if isinstance(obj, list):
         return [limpar(v) for v in obj]
     if isinstance(obj, str) and (not SEM_ESPACOS.fullmatch(obj) or "@" in obj and not obj.startswith("http")):
@@ -91,7 +111,7 @@ def limpar_base(caminho=None):
     con = sqlite3.connect(caminho or F_DB)
     mudados = 0
     for k, titulo, rua, conta, analise in con.execute("SELECT id, titulo, rua, conta_nome, analise FROM anuncios").fetchall():
-        novo = [limpar(x) if x else x for x in (titulo, rua, conta)]
+        novo = [esconder(x) if x else x for x in (titulo, rua, conta)]
         nova = json.dumps(limpar(json.loads(analise)), ensure_ascii=False, separators=(",", ":")) if analise else analise
         if novo != [titulo, rua, conta] or nova != analise:
             con.execute("UPDATE anuncios SET titulo=?, rua=?, conta_nome=?, analise=? WHERE id=?", (*novo, nova, k))
@@ -102,7 +122,26 @@ def limpar_base(caminho=None):
     return mudados
 
 
+def rever_publicos(pasta=None):
+    """Última barreira antes do git: volta a passar pelos ficheiros públicos e esconde o contacto que tenha escapado.
+    Devolve os nomes dos ficheiros corrigidos (nunca os números)."""
+    pasta = pasta or DADOS
+    corrigidos = []
+    for nome in sorted(f for f in os.listdir(pasta) if f.endswith(".json")):
+        caminho = os.path.join(pasta, nome)
+        antes = ler_json(caminho, None)
+        depois = limpar(antes)
+        if depois != antes:
+            gravar_json(caminho, depois, compacto=True)
+            corrigidos.append(nome)
+    return corrigidos
+
+
 if __name__ == "__main__":
-    if os.path.exists(F_DB):
-        print(f"radar.db: {limpar_base()} anúncios sem contactos.")
+    if "--base" in sys.argv:
+        if os.path.exists(F_DB):
+            print(f"radar.db: {limpar_base()} anúncios sem contactos.")
+    else:
+        maus = rever_publicos()
+        print("Ficheiros públicos sem contactos." if not maus else "AVISO: escondi contactos que tinham escapado em " + ", ".join(maus))
     sys.exit(0)

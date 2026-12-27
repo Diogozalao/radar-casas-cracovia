@@ -63,3 +63,29 @@ def test_base_que_vai_para_o_git(tmp_path):
 def test_a_pasta_privada_esta_fora_do_git():
     r = subprocess.run(["git", "check-ignore", "dados/privado/textos.json"], capture_output=True, text=True)
     assert r.returncode in (0, 128), "dados/privado/ tem de estar no .gitignore"
+
+
+def test_numero_sozinho_no_titulo_ou_no_nome():
+    d = P.limpar({"titulo": "600100200", "conta_nome": "600-100-200", "conta_id": "600100200"})
+    assert d == {"titulo": P.MARCA, "conta_nome": P.MARCA, "conta_id": "600100200"}
+
+
+def test_ultima_barreira_antes_do_git(tmp_path):
+    (tmp_path / "a.json").write_text(json.dumps({"titulo": "Pokój 600 100 200"}), encoding="utf-8")
+    (tmp_path / "b.json").write_text(json.dumps({"titulo": "Pokój 14 m2"}), encoding="utf-8")
+    assert P.rever_publicos(str(tmp_path)) == ["a.json"]
+    assert P.rever_publicos(str(tmp_path)) == []
+    assert "600" not in (tmp_path / "a.json").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("texto,tel,mail", [
+    ("tel. +48 600 100 200 lub 600-100-200", ["600100200"], None),
+    ("0048600100200", ["600100200"], None),
+    ("0044 7911 123456", ["+447911123456"], None),
+    ("Kaucja 1300 zł, od 01.03.2027, 31-155 Kraków", None, None),
+    ("A.B@Example.com https://x.pl/600100200", None, ["a.b@example.com"]),
+])
+def test_contactos(texto, tel, mail):
+    c = P.contactos(texto) or {}
+    assert c.get("telefones") == tel and c.get("emails") == mail
+    assert P.limpar({"contactos": c}) == {}

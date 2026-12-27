@@ -3,6 +3,7 @@
 import pytest
 
 from radar import armazenamento as arm
+from radar import privado
 from radar import supabase as sb
 
 
@@ -56,6 +57,24 @@ def test_primeiro_envio_manda_tudo_no_formato_do_site(tmp_path):
     assert c.enviado["execucoes"][0]["ok"] is True
     assert c.enviado["fontes_estado"][0] == {"quando": "2026-12-11T10:00:00+00:00", "fonte": "OLX", "n": 2,
                                              "codigos": ["200"]}
+
+
+def test_contactos_vao_para_o_site_mas_nao_para_o_git(tmp_path):
+    f = str(tmp_path / "radar.db")
+    con = arm.ligar(f)
+    a = _a(1, 1300, titulo="Pokój 600 100 200", descricao="WhatsApp +351 912 345 678, Ana@example.com", conta_nome="Ana")
+    arm.gravar_anuncios(con, {"1": a}, "2026-12-01T10:00")
+    # o senhorio tirou os contactos do texto: os antigos continuam guardados
+    arm.gravar_anuncios(con, {"1": {**a, "titulo": "Pokój", "descricao": "Ładny"}}, "2026-12-01T11:00")
+    con.commit()
+    con.close()
+    c = ClienteFalso()
+    sb.enviar(c, f)
+    (casa,) = c.enviado["casas"]
+    assert casa["analise"]["contactos"] == {"telefones": ["600100200", "+351912345678"], "emails": ["ana@example.com"]}
+    privado.limpar_base(f)
+    texto = "".join(map(str, arm.ligar(f).execute("SELECT * FROM anuncios").fetchall()))
+    assert "600100200" not in texto and "912345678" not in texto and "@" not in texto and "Ana" in texto
 
 
 def test_segundo_envio_so_manda_o_que_mudou(tmp_path):

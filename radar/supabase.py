@@ -79,7 +79,7 @@ def casa(linha):
         "min_rynek": _int(linha["min_rynek"]),
         "nos_criterios": None if linha["nos_criterios"] is None else bool(linha["nos_criterios"]),
         "removido_em": _iso(linha["removido_em"]),
-        "analise": a,
+        "analise": a,                # com os contactos: só as contas aprovadas do site leem esta tabela
     }
 
 

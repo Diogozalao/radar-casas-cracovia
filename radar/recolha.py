@@ -153,7 +153,7 @@ def executar():
                 c = None
             c = localizar(a, c)
             if a.get("local_duvida"):
-                log(f"Morada '{a['rua']}' ({a['titulo'][:40]}): {a['local_duvida']}.")
+                log(esconder(f"Morada '{a['rua']}' ({a['titulo'][:40]}): {a['local_duvida']}."))   # os registos são públicos
             if c:
                 a["coord"], a["local_exato"] = c, True
         if a["coord"] is None and a.get("lat"):
