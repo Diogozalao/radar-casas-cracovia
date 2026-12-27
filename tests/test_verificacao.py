@@ -52,6 +52,26 @@ def test_provavel_burla_precisa_de_provas():
     assert burla(descricao="Nr konta: PL 61 1090 1014 0000 0712 1981 2874") in ("atencao", "sem-sinais")
 
 
+def test_sem_comparar_as_fotos_nao_diz_que_nao_ha_sinais():
+    a = base(hashes=None)
+    assert V.verificar(a, todos_com(a), hoje=HOJE)["burla"] == "incompleta"
+    a = base(hashes=None, fotos=["a"])                                      # com um sinal, continua a pedir atenção
+    assert V.verificar(a, todos_com(a), hoje=HOJE)["burla"] == "atencao"
+
+
+def test_quarto_partilhado_barato_pode_ser_preco_por_pessoa():
+    a = base(total=550, tipo_quarto="two")
+    todos = {k: {**x, "tipo_quarto": "two"} for k, x in todos_com(a).items()}
+    v = V.verificar(a, todos, hoje=HOJE)
+    assert estado(v, "preco_bairro") == "suspeito"
+    assert "por pessoa" in next(x["detalhe"] for x in v["criterios"] if x["id"] == "preco_bairro")
+
+
+def test_os_detalhes_nao_chamam_burlao_a_ninguem():
+    a = base(dup_fotos=["5 (Ana)"], republicado=["6 (Rui)"], dup_texto=["5 (Ana)"], total=500, conta_desde="2026-12-10")
+    assert not any("burl" in x["detalhe"].lower() for x in V.verificar(a, todos_com(a), hoje=HOJE)["criterios"])
+
+
 def test_portal_sem_conta_nao_acusa_texto_repetido():
     a = base(plataforma="Morizon", conta_id="Morizon:1", conta_desde="")                # conta_id aqui é o n.º do anúncio
     v = V.verificar(a, todos_com(a), hoje=HOJE)

@@ -229,7 +229,7 @@ def classificar(a):
             and pior <= C["min_a_pe_ideal"] and eur <= C["ideal_eur"][1]:
         return "99FF33"
     if not (fraco or partilhado) and pts >= 75 and (a.get("local_exato") or pts >= 85) and \
-            (pior is None or not a.get("local_exato") or pior <= C["min_a_pe_azul"]):
+            (pior is None or pior <= C["min_a_pe_azul"]):
         return "8DB4E2"
     if pts >= 55:
         return "D9D9D9"

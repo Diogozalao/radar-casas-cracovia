@@ -9,7 +9,8 @@ lista fixa de critérios, cada um com um estado que o site mostra na ficha da ca
   "falha"    – sinal forte de burla;
   "?"        – não consegui verificar (o site não dá esses dados, ou o serviço não respondeu).
 
-Nunca dá certezas: o veredito é "provável burla", "atenção" ou "sem sinais de burla", nunca "seguro".
+Nunca dá certezas: o veredito é "sinais fortes" (provavel), "atenção", "sem sinais" ou, se as
+fotos ficaram por comparar, "verificação incompleta". Nunca "seguro".
 """
 import datetime as dt
 import re
@@ -105,8 +106,8 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
         r["fotos_outra_conta"] = (NS, "Não consegui descarregar as fotos para as comparar.")
     if apagados:
         r["fotos_anuncio_apagado"] = (FALHA, "As fotos já estiveram num anúncio de outra conta, entretanto apagado ("
-                                      + ", ".join(apagados[:2]) + "). É um truque comum dos burlões, mas também pode ser o "
-                                      "mesmo senhorio com uma conta nova.")
+                                      + ", ".join(apagados[:2]) + "). Pode ser o mesmo senhorio com uma conta nova ou "
+                                      "alguém a usar fotos que não são suas: não sei qual. Pede uma videochamada.")
     elif a.get("hashes"):
         r["fotos_anuncio_apagado"] = (OK, "As fotos não aparecem em anúncios apagados.")
     else:
@@ -122,7 +123,7 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
     if idade is None:
         r["conta_nova"] = (NS, "Este site não mostra quando a conta foi criada.")
     elif idade < 30:
-        r["conta_nova"] = (SUSP, f"A conta foi criada há {idade} dias. Muitas burlas usam contas acabadas de criar.")
+        r["conta_nova"] = (SUSP, f"A conta foi criada há {idade} dias. É pouco tempo para confiar só na conta.")
     elif idade < 90:
         r["conta_nova"] = (SUSP, f"A conta é recente (criada há {idade} dias).")
     else:
@@ -177,8 +178,11 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
         r["preco_bairro"] = (NS, "Apartamento inteiro: o preço por pessoa é uma estimativa, por isso não o comparo.")
     elif not tot or not med:
         r["preco_bairro"] = (NS, "Não há quartos parecidos suficientes para comparar o preço.")
+    elif tot < 0.65 * med and a.get("tipo_quarto") in ("two", "three"):
+        r["preco_bairro"] = (SUSP, f"{tot} zł, abaixo do normal {onde} (~{round(med)} zł). O quarto é partilhado e o preço "
+                             "pode ser só por pessoa: pergunta.")
     elif tot < 0.45 * med:
-        r["preco_bairro"] = (FALHA, f"{tot} zł, menos de metade do normal {onde} (~{round(med)} zł). Preço bom demais é o isco mais comum.")
+        r["preco_bairro"] = (FALHA, f"{tot} zł, menos de metade do normal {onde} (~{round(med)} zł). É barato demais para não perguntar porquê.")
     elif tot < 0.65 * med:
         r["preco_bairro"] = (SUSP, f"{tot} zł, bem abaixo do normal {onde} (~{round(med)} zł). Pode ser sorte, mas confirma tudo.")
     else:
@@ -228,6 +232,7 @@ def verificar(a, todos, fortes_inspetor=(), fracos_inspetor=(), telefone=None, h
 
 
 def veredito(lista):
+    """provavel, atencao, sem-sinais ou, quando não há sinais mas as fotos ficaram por comparar, incompleta."""
     def resumo(itens):
         f = sum(1 for x in itens if x["estado"] == FALHA)
         s = sum(1 for x in itens if x["estado"] == SUSP)
@@ -236,6 +241,8 @@ def veredito(lista):
     f, s, _ = resumo(lista)
     direto = any(x["estado"] == FALHA and x["id"] in DIRETOS for x in lista)
     burla = "provavel" if direto or f >= 2 or (f and s >= 2) or s >= 3 else ("atencao" if f or s else "sem-sinais")
+    if burla == "sem-sinais" and any(x["id"] == "fotos_outra_conta" and x["estado"] == NS for x in lista):
+        burla = "incompleta"
     cf, cs, cok = resumo([x for x in lista if x["grupo"] == "conta"])
     conta = "suspeita" if cf or cs >= 2 else ("atencao" if cs else ("parece-verdadeira" if cok >= 3 else "sem-dados"))
     return {"burla": burla, "conta": conta, "falhas": f, "suspeitos": s}
