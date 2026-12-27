@@ -33,13 +33,18 @@ CONTACTO = re.compile("|".join((
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 ESTRANGEIRO = re.compile(r"(?<![\w+])(?:\+|00)\s?(?!48)[1-9]\d{0,2}(?:[\s.\-/()]{0,2}\d){7,12}(?!\d)")
 POLACO = re.compile(r"(?<![\d+])(?:(?:\+|00)?\s?48[\s.-]?)?((?:[4-8]\d|12)\d)[\s.-]?(\d{3})[\s.-]?(\d{3})(?!\d)")
+ARROBA = re.compile(r"[\w.+-]+\s?[(\[{]\s?(?:at|małpa|malpa|arroba)\s?[)\]}]\s?[\w-]+(?:\s?(?:\.|[(\[{]\s?(?:dot|kropka)\s?[)\]}])\s?[\w-]+)+", re.I)
 PRIVADAS = ("tel_hash", "contactos")
 SEM_ESPACOS = re.compile(r"\S+")
 ESCRITOS = ("titulo", "descricao", "rua", "conta_nome")      # campos que o senhorio escreve: aqui até uma palavra só pode ser o número
 
 
 def esconder(texto):
-    return CONTACTO.sub(MARCA, texto)
+    """Esconde tudo o que contactos() reconhece, também colado a uma palavra ("tel600…", "WhatsApp/600…"), e emails
+    disfarçados ("ana (at) sitio.pl"). Os endereços web ficam como estão: têm números que não são telefones."""
+    texto = CONTACTO.sub(MARCA, texto)
+    partes = re.split(r"(https?://\S+)", texto)
+    return "".join(x if i % 2 else ARROBA.sub(MARCA, POLACO.sub(MARCA, x)) for i, x in enumerate(partes))
 
 
 def contactos(texto, antes=None):

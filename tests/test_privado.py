@@ -89,3 +89,14 @@ def test_contactos(texto, tel, mail):
     c = P.contactos(texto) or {}
     assert c.get("telefones") == tel and c.get("emails") == mail
     assert P.limpar({"contactos": c}) == {}
+
+
+def test_esconde_tudo_o_que_reconhece_como_contacto():
+    from radar import privado as P
+    for t in ("Pokój, tel600100200", "WhatsApp/600100200 pisz", "pisz: ana (at) example.com", "ana[małpa]example.com ok",
+              "ana (at) example (dot) com", "tel. 600 100 200", "48600100200x"):
+        x = P.esconder(t)
+        assert P.MARCA in x and "600100200" not in x and "example" not in x, t
+        assert P.contactos(x) is None
+    for t in ("https://www.olx.pl/d/oferta/x-CID3-ID600100200.html ładny", "czynsz 1200 zł, 14 m2, od 01.03.2027", "Kraków (at the centre)"):
+        assert P.esconder(t) == t
