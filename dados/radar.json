@@ -6843,8 +6843,8 @@
    "media": 450,
    "mesma_casa": [
     1119537445,
-    1119533658,
-    1083076485
+    1083076485,
+    1119533658
    ],
    "min_aprox": false,
    "min_pk": 22,
@@ -7000,7 +7000,7 @@
     "preço mudou a 27/12: 690→590 zł"
    ],
    "aquecimento": "não diz",
-   "base": false,
+   "base": true,
    "bus_m": 137,
    "cama": "cama",
    "categoria": 11,
@@ -7012,7 +7012,7 @@
    ],
    "cor": "8DB4E2",
    "cozinha": "equipada",
-   "criado": "2026-12-17",
+   "criado": "2026-07-02",
    "curto": "",
    "czynsz": null,
    "disponiveis": 4,
@@ -7029,12 +7029,12 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/hqo77xbpst4k3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/7lxu5lhaua2j3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1awrjtdwdv8c-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/cmomdwpa6k111-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/jhwat69fdi181-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/lb8f0nkm7gdz2-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/szfohqotz8gc1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/360i4dvm5r2e1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1kptf3gjcg1s3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1dmf4ivuqc501-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/6xq7qj4qpb61-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/8banwsgn2tg3-PL/image;s={width}x{height}"
    ],
    "hist_preco": [
     [
@@ -7043,7 +7043,7 @@
      590
     ]
    ],
-   "id": 1119533658,
+   "id": 1083076485,
    "inspecao": [],
    "kaucja": null,
    "lat": 50.07159,
@@ -7061,7 +7061,7 @@
    "mesma_casa": [
     1120975454,
     1119537445,
-    1083076485
+    1119533658
    ],
    "min_aprox": false,
    "min_pk": 23,
@@ -7073,7 +7073,7 @@
    "precisao": "rua",
    "preco": 590,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-17T12:53",
+   "primeira_vez": "2026-12-03T14:51",
    "quarto_m2": null,
    "quartos_casa": null,
    "quartos_oferecidos": 1,
@@ -7084,12 +7084,12 @@
    "risco": "baixo",
    "rua": "Józefitów",
    "tipo_quarto": "one",
-   "titulo": "Pokój z balkonem Józefitów Plac Inwalidów Królewska Krowodrza centrum AGH UJ UKEN UR PK",
+   "titulo": "Pokój jednoosobowy Mieszkanie z balkonem Krowodrza Plac Inwalidów Królewska AGH UKEN UJ",
    "total": 990,
-   "total_base": "o anúncio diz",
+   "total_base": "renda + despesas",
    "tram_m": 181,
    "tram_nome": "Plac Inwalidów 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-z-balkonem-jozefitow-plac-inwalidow-krolewska-krowodrza-centrum-agh-uj-uken-ur-pk-CID3-ID1dLrQu.html",
+   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-mieszkanie-z-balkonem-krowodrza-plac-inwalidow-krolewska-agh-uken-uj-CID3-ID1bitFz.html",
    "verificacao": {
     "burla": "sem-sinais",
     "conta": "parece-verdadeira",
@@ -7217,7 +7217,7 @@
     "preço mudou a 27/12: 690→590 zł"
    ],
    "aquecimento": "não diz",
-   "base": true,
+   "base": false,
    "bus_m": 137,
    "cama": "cama",
    "categoria": 11,
@@ -7229,7 +7229,7 @@
    ],
    "cor": "8DB4E2",
    "cozinha": "equipada",
-   "criado": "2026-07-02",
+   "criado": "2026-12-17",
    "curto": "",
    "czynsz": null,
    "disponiveis": 4,
@@ -7246,12 +7246,12 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/szfohqotz8gc1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/360i4dvm5r2e1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1kptf3gjcg1s3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/1dmf4ivuqc501-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/6xq7qj4qpb61-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/8banwsgn2tg3-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/hqo77xbpst4k3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/7lxu5lhaua2j3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/1awrjtdwdv8c-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/cmomdwpa6k111-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/jhwat69fdi181-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/lb8f0nkm7gdz2-PL/image;s={width}x{height}"
    ],
    "hist_preco": [
     [
@@ -7260,7 +7260,7 @@
      590
     ]
    ],
-   "id": 1083076485,
+   "id": 1119533658,
    "inspecao": [],
    "kaucja": null,
    "lat": 50.07159,
@@ -7278,7 +7278,7 @@
    "mesma_casa": [
     1120975454,
     1119537445,
-    1119533658
+    1083076485
    ],
    "min_aprox": false,
    "min_pk": 23,
@@ -7290,7 +7290,7 @@
    "precisao": "rua",
    "preco": 590,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
+   "primeira_vez": "2026-12-17T12:53",
    "quarto_m2": null,
    "quartos_casa": null,
    "quartos_oferecidos": 1,
@@ -7301,12 +7301,12 @@
    "risco": "baixo",
    "rua": "Józefitów",
    "tipo_quarto": "one",
-   "titulo": "Pokój jednoosobowy Mieszkanie z balkonem Krowodrza Plac Inwalidów Królewska AGH UKEN UJ",
+   "titulo": "Pokój z balkonem Józefitów Plac Inwalidów Królewska Krowodrza centrum AGH UJ UKEN UR PK",
    "total": 990,
-   "total_base": "renda + despesas",
+   "total_base": "o anúncio diz",
    "tram_m": 181,
    "tram_nome": "Plac Inwalidów 02",
-   "url": "https://www.olx.pl/d/oferta/pokoj-jednoosobowy-mieszkanie-z-balkonem-krowodrza-plac-inwalidow-krolewska-agh-uken-uj-CID3-ID1bitFz.html",
+   "url": "https://www.olx.pl/d/oferta/pokoj-z-balkonem-jozefitow-plac-inwalidow-krolewska-krowodrza-centrum-agh-uj-uken-ur-pk-CID3-ID1dLrQu.html",
    "verificacao": {
     "burla": "sem-sinais",
     "conta": "parece-verdadeira",
@@ -8529,8 +8529,8 @@
    "media": 400,
    "mesma_casa": [
     1120975454,
-    1119533658,
-    1083076485
+    1083076485,
+    1119533658
    ],
    "min_aprox": false,
    "min_pk": 23,
@@ -13295,8 +13295,8 @@
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1119732781,
     1100830617,
+    1119732781,
     1119734434
    ],
    "min_aprox": false,
@@ -13505,8 +13505,8 @@
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1119732781,
     1100830617,
+    1119732781,
     1102728347
    ],
    "min_aprox": false,
@@ -20451,215 +20451,6 @@
   },
   {
    "alertas": [
-    "⚠ CONTAS DIFERENTES com as mesmas fotos: 1114867577 (Dorota, 2 fotos em comum) publicou depois – pode ser o mesmo senhorio com 2 contas ou alguém a copiar. Confirma por videochamada antes de pagar",
-    "🔎 as mesmas fotos aparecem noutra conta de OLX"
-   ],
-   "aquecimento": "não diz",
-   "base": true,
-   "bus_m": 79,
-   "cama": "não diz",
-   "categoria": 11,
-   "conta_desde": "2020-04-27",
-   "conta_nome": "Aleksandra",
-   "coord": [
-    50.0724833,
-    19.9305959
-   ],
-   "cor": "D9D9D9",
-   "cozinha": "tem cozinha",
-   "criado": "2026-11-16",
-   "curto": "",
-   "czynsz": null,
-   "disponiveis": 4,
-   "distrito": "Stare Miasto",
-   "empresa": true,
-   "fonte": null,
-   "fortes": [
-    "barato (266 €) – confirma a qualidade",
-    "elétrico a 421 m",
-    "PSS Społem Zgoda a 45 m"
-   ],
-   "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ioxdpi71dygs1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/0i9rcm1240ns-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/jmtvz8tu5nou-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/c5fs5x4uosx6-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ablh1rt5dexl-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/o898oi3b978e3-PL/image;s={width}x{height}"
-   ],
-   "hist_preco": [],
-   "id": 1112494402,
-   "inspecao": [
-    "as mesmas fotos aparecem noutra conta de OLX"
-   ],
-   "kaucja": null,
-   "lat": 50.06026,
-   "local_duvida": null,
-   "local_exato": true,
-   "loja_m": 45,
-   "loja_nome": "PSS Społem Zgoda",
-   "lojas_500m": 38,
-   "lon": 19.9396,
-   "longo": "",
-   "m_pk": 1082,
-   "mapa_exato": false,
-   "marco": false,
-   "media": null,
-   "mesma_casa": [
-    1112877474,
-    1109626071,
-    1101771017
-   ],
-   "min_aprox": false,
-   "min_pk": 14,
-   "min_rynek": 21,
-   "n_quartos": null,
-   "pessoas": null,
-   "plataforma": null,
-   "pontos": 62,
-   "precisao": "exata",
-   "preco": 880,
-   "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
-   "quarto_m2": null,
-   "quartos_casa": null,
-   "quartos_oferecidos": 1,
-   "quartos_total": null,
-   "quartos_txt": "1 de ? (anúncio não diz)",
-   "reservado": false,
-   "residencia": null,
-   "risco": "médio",
-   "rua": "Słowackiego 34",
-   "tipo_quarto": "one",
-   "titulo": "Nowy Kleparz | Przytulna jedynka | Słowackiego 34 | AGH, UJ | BEZ PROWIZJI",
-   "total": 1180,
-   "total_base": "o anúncio diz",
-   "tram_m": 421,
-   "tram_nome": "Nowy Kleparz 02",
-   "url": "https://www.olx.pl/d/oferta/nowy-kleparz-przytulna-jedynka-slowackiego-34-agh-uj-bez-prowizji-CID3-ID1dhUC6.html",
-   "verificacao": {
-    "burla": "atencao",
-    "conta": "atencao",
-    "criterios": [
-     {
-      "detalhe": "Outra conta publicou depois as mesmas fotos: 1114867577 (Dorota, 2 fotos em comum). Ou é o mesmo senhorio com duas contas, ou alguém copiou. Não é prova de que seja a mesma pessoa.",
-      "estado": "suspeito",
-      "grupo": "conta",
-      "id": "fotos_outra_conta",
-      "nome": "Fotos iguais noutra conta"
-     },
-     {
-      "detalhe": "As fotos não aparecem em anúncios apagados.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "fotos_anuncio_apagado",
-      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
-     },
-     {
-      "detalhe": "O texto não aparece noutra conta.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "texto_copiado",
-      "nome": "Mesmo texto noutra conta"
-     },
-     {
-      "detalhe": "A conta existe há 6 anos.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_nova",
-      "nome": "Idade da conta"
-     },
-     {
-      "detalhe": "A conta tem 41 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "conta_espalhada",
-      "nome": "Conta de particular com casas espalhadas pela cidade"
-     },
-     {
-      "detalhe": "Nenhum número estrangeiro no anúncio.",
-      "estado": "ok",
-      "grupo": "conta",
-      "id": "telefone_estrangeiro",
-      "nome": "Telefone estrangeiro"
-     },
-     {
-      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
-      "estado": "?",
-      "grupo": "conta",
-      "id": "telefone_queixas",
-      "nome": "Queixas do telefone na internet"
-     },
-     {
-      "detalhe": "8 fotos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "poucas_fotos",
-      "nome": "Número de fotos"
-     },
-     {
-      "detalhe": "1180 zł, dentro do normal em Stare Miasto (~1400 zł).",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_bairro",
-      "nome": "Preço comparado com o bairro"
-     },
-     {
-      "detalhe": "O preço não tem descido de forma estranha.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "preco_desce",
-      "nome": "Preço que não para de descer"
-     },
-     {
-      "detalhe": "A morada (Słowackiego 34) existe no mapa.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "morada",
-      "nome": "Morada que existe no mapa"
-     },
-     {
-      "detalhe": "Não pede para falar fora do site.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "contacto_fora",
-      "nome": "Contacto fora do site"
-     },
-     {
-      "detalhe": "Não pede dinheiro antes da visita.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "dinheiro_antes",
-      "nome": "Dinheiro antes de ver a casa"
-     },
-     {
-      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "sem_visita",
-      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
-     },
-     {
-      "detalhe": "Sem links para sites estranhos.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "links_falsos",
-      "nome": "Links falsos ou escondidos"
-     },
-     {
-      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
-      "estado": "ok",
-      "grupo": "anuncio",
-      "id": "pressao_documentos",
-      "nome": "Pressa ou pedido de documentos"
-     }
-    ],
-    "falhas": 0,
-    "suspeitos": 1
-   }
-  },
-  {
-   "alertas": [
     "despesas não indicadas (estimei 300 zł)",
     "localização aproximada (só o bairro) – confirma a rua",
     "preço mudou a 19/12: 950→1000 zł"
@@ -20869,6 +20660,215 @@
     ],
     "falhas": 0,
     "suspeitos": 0
+   }
+  },
+  {
+   "alertas": [
+    "⚠ CONTAS DIFERENTES com as mesmas fotos: 1114867577 (Dorota, 2 fotos em comum) publicou depois – pode ser o mesmo senhorio com 2 contas ou alguém a copiar. Confirma por videochamada antes de pagar",
+    "🔎 as mesmas fotos aparecem noutra conta de OLX"
+   ],
+   "aquecimento": "não diz",
+   "base": true,
+   "bus_m": 79,
+   "cama": "não diz",
+   "categoria": 11,
+   "conta_desde": "2020-04-27",
+   "conta_nome": "Aleksandra",
+   "coord": [
+    50.0724833,
+    19.9305959
+   ],
+   "cor": "D9D9D9",
+   "cozinha": "tem cozinha",
+   "criado": "2026-11-16",
+   "curto": "",
+   "czynsz": null,
+   "disponiveis": 4,
+   "distrito": "Stare Miasto",
+   "empresa": true,
+   "fonte": null,
+   "fortes": [
+    "barato (266 €) – confirma a qualidade",
+    "elétrico a 421 m",
+    "PSS Społem Zgoda a 45 m"
+   ],
+   "fotos": [
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ioxdpi71dygs1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/0i9rcm1240ns-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/jmtvz8tu5nou-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/c5fs5x4uosx6-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ablh1rt5dexl-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/o898oi3b978e3-PL/image;s={width}x{height}"
+   ],
+   "hist_preco": [],
+   "id": 1112494402,
+   "inspecao": [
+    "as mesmas fotos aparecem noutra conta de OLX"
+   ],
+   "kaucja": null,
+   "lat": 50.06026,
+   "local_duvida": null,
+   "local_exato": true,
+   "loja_m": 45,
+   "loja_nome": "PSS Społem Zgoda",
+   "lojas_500m": 38,
+   "lon": 19.9396,
+   "longo": "",
+   "m_pk": 1082,
+   "mapa_exato": false,
+   "marco": false,
+   "media": null,
+   "mesma_casa": [
+    1112877474,
+    1109626071,
+    1101771017
+   ],
+   "min_aprox": false,
+   "min_pk": 14,
+   "min_rynek": 21,
+   "n_quartos": null,
+   "pessoas": null,
+   "plataforma": null,
+   "pontos": 62,
+   "precisao": "exata",
+   "preco": 880,
+   "prefere_longo": false,
+   "primeira_vez": "2026-12-03T14:51",
+   "quarto_m2": null,
+   "quartos_casa": null,
+   "quartos_oferecidos": 1,
+   "quartos_total": null,
+   "quartos_txt": "1 de ? (anúncio não diz)",
+   "reservado": false,
+   "residencia": null,
+   "risco": "médio",
+   "rua": "Słowackiego 34",
+   "tipo_quarto": "one",
+   "titulo": "Nowy Kleparz | Przytulna jedynka | Słowackiego 34 | AGH, UJ | BEZ PROWIZJI",
+   "total": 1180,
+   "total_base": "o anúncio diz",
+   "tram_m": 421,
+   "tram_nome": "Nowy Kleparz 02",
+   "url": "https://www.olx.pl/d/oferta/nowy-kleparz-przytulna-jedynka-slowackiego-34-agh-uj-bez-prowizji-CID3-ID1dhUC6.html",
+   "verificacao": {
+    "burla": "atencao",
+    "conta": "atencao",
+    "criterios": [
+     {
+      "detalhe": "Outra conta publicou depois as mesmas fotos: 1114867577 (Dorota, 2 fotos em comum). Ou é o mesmo senhorio com duas contas, ou alguém copiou. Não é prova de que seja a mesma pessoa.",
+      "estado": "suspeito",
+      "grupo": "conta",
+      "id": "fotos_outra_conta",
+      "nome": "Fotos iguais noutra conta"
+     },
+     {
+      "detalhe": "As fotos não aparecem em anúncios apagados.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "fotos_anuncio_apagado",
+      "nome": "Fotos de um anúncio apagado que voltou com outra conta"
+     },
+     {
+      "detalhe": "O texto não aparece noutra conta.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "texto_copiado",
+      "nome": "Mesmo texto noutra conta"
+     },
+     {
+      "detalhe": "A conta existe há 6 anos.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_nova",
+      "nome": "Idade da conta"
+     },
+     {
+      "detalhe": "A conta tem 41 anúncios ativos: é uma agência ou um gestor de imóveis. Pergunta se há taxa de agência.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "conta_espalhada",
+      "nome": "Conta de particular com casas espalhadas pela cidade"
+     },
+     {
+      "detalhe": "Nenhum número estrangeiro no anúncio.",
+      "estado": "ok",
+      "grupo": "conta",
+      "id": "telefone_estrangeiro",
+      "nome": "Telefone estrangeiro"
+     },
+     {
+      "detalhe": "O anúncio não mostra o telefone (no OLX está atrás do botão 'Pokaż numer').",
+      "estado": "?",
+      "grupo": "conta",
+      "id": "telefone_queixas",
+      "nome": "Queixas do telefone na internet"
+     },
+     {
+      "detalhe": "8 fotos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "poucas_fotos",
+      "nome": "Número de fotos"
+     },
+     {
+      "detalhe": "1180 zł, dentro do normal em Stare Miasto (~1400 zł).",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_bairro",
+      "nome": "Preço comparado com o bairro"
+     },
+     {
+      "detalhe": "O preço não tem descido de forma estranha.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "preco_desce",
+      "nome": "Preço que não para de descer"
+     },
+     {
+      "detalhe": "A morada (Słowackiego 34) existe no mapa.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "morada",
+      "nome": "Morada que existe no mapa"
+     },
+     {
+      "detalhe": "Não pede para falar fora do site.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "contacto_fora",
+      "nome": "Contacto fora do site"
+     },
+     {
+      "detalhe": "Não pede dinheiro antes da visita.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "dinheiro_antes",
+      "nome": "Dinheiro antes de ver a casa"
+     },
+     {
+      "detalhe": "Nada de senhorio no estrangeiro, chaves pelo correio ou casa que não se pode ver.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "sem_visita",
+      "nome": "Senhorio no estrangeiro, chaves pelo correio ou sem visita"
+     },
+     {
+      "detalhe": "Sem links para sites estranhos.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "links_falsos",
+      "nome": "Links falsos ou escondidos"
+     },
+     {
+      "detalhe": "Não faz pressão nem pede documentos antes de veres.",
+      "estado": "ok",
+      "grupo": "anuncio",
+      "id": "pressao_documentos",
+      "nome": "Pressa ou pedido de documentos"
+     }
+    ],
+    "falhas": 0,
+    "suspeitos": 1
    }
   },
   {
@@ -34632,9 +34632,9 @@
   },
   "Uniplaces": {
    "codigos": [
-    202
+    200
    ],
-   "n": 0
+   "n": 15
   }
  },
  "gerado_em": "2026-12-30",
