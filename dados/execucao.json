@@ -1,5 +1,5 @@
 {
- "candidatos": 168,
+ "candidatos": 167,
  "fontes": {
   "Adresowo": 39,
   "Domiporta": 2,
@@ -15,8 +15,8 @@
   "Uniplaces": 0
  },
  "local": false,
- "novos_avisados": 2,
+ "novos_avisados": 0,
  "ok": true,
- "quando": "2026-12-30T19:53",
- "quartos": 638
+ "quando": "2026-12-30T20:53",
+ "quartos": 637
 }
