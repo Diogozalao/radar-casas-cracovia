@@ -1,5 +1,5 @@
 {
- "candidatos": 159,
+ "candidatos": 160,
  "fontes": {
   "Adresowo": 39,
   "Domiporta": 2,
@@ -8,15 +8,15 @@
   "HousingAnywhere": 4,
   "Morizon": 31,
   "Nieruchomosci-online": 41,
-  "OLX": 1221,
+  "OLX": 1220,
   "Otodom": 143,
   "Residência": 13,
   "Spotahome": 65,
   "Uniplaces": 0
  },
  "local": false,
- "novos_avisados": 0,
+ "novos_avisados": 1,
  "ok": true,
- "quando": "2027-01-01T16:53",
+ "quando": "2027-01-01T17:53",
  "quartos": 617
 }
