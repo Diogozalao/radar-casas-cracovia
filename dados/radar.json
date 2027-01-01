@@ -6230,8 +6230,8 @@
    "marco": false,
    "media": 400,
    "mesma_casa": [
-    1120975454,
     1119537445,
+    1120975454,
     1083076485
    ],
    "min_aprox": false,
@@ -7271,8 +7271,8 @@
    "media": 400,
    "mesma_casa": [
     1119533658,
-    1120975454,
-    1119537445
+    1119537445,
+    1120975454
    ],
    "min_aprox": false,
    "min_pk": 23,
@@ -12847,8 +12847,8 @@
    "media": 500,
    "mesma_casa": [
     1100830617,
-    1119734434,
-    1102728347
+    1102728347,
+    1119734434
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -13003,7 +13003,7 @@
     "o anúncio só diz a rua, sem número – pergunta a morada exata"
    ],
    "aquecimento": "não diz",
-   "base": false,
+   "base": true,
    "bus_m": 55,
    "cama": "cama",
    "categoria": 11,
@@ -13015,7 +13015,7 @@
    ],
    "cor": "808080",
    "cozinha": "equipada",
-   "criado": "2026-12-18",
+   "criado": "2026-10-04",
    "curto": "",
    "czynsz": null,
    "disponiveis": 4,
@@ -13032,15 +13032,15 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/uork9hqripbs2-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ra6sdlb6rvpp-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/0kf49e0urit63-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ioestsq07j7k1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/zvd8fpfigwan3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/dtar6dy7a8p73-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ghcgxy189zyc-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/g368lwsecodl-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ppndxxb0raor1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9xqvhyn46sor1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/9ks6bnvxuw6c3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/vfhtfew7q7592-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1119734434,
+   "id": 1102728347,
    "inspecao": [],
    "kaucja": null,
    "lat": 50.08325,
@@ -13051,14 +13051,14 @@
    "lojas_500m": 15,
    "lon": 19.96924,
    "longo": "",
-   "m_pk": 3753,
+   "m_pk": 3754,
    "mapa_exato": false,
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1119732781,
     1100830617,
-    1102728347
+    1119732781,
+    1119734434
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -13070,7 +13070,7 @@
    "precisao": "rua",
    "preco": 790,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-18T14:53",
+   "primeira_vez": "2026-12-03T14:51",
    "quarto_m2": null,
    "quartos_casa": null,
    "quartos_oferecidos": 1,
@@ -13081,12 +13081,12 @@
    "risco": "baixo",
    "rua": "Meissnera",
    "tipo_quarto": "one",
-   "titulo": "Pokój tramwaj obok bloku Rondo Młyńskie Ugorek Mogilska UEK PK AWF AKF TAURON Arena Serenada Quattro Business Park",
+   "titulo": "Pokój Meissnera tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
    "total": 1290,
-   "total_base": "o anúncio diz",
+   "total_base": "renda + despesas",
    "tram_m": 50,
    "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/pokoj-tramwaj-obok-bloku-rondo-mlynskie-ugorek-mogilska-uek-pk-awf-akf-tauron-arena-serenada-quattro-business-park-CID3-ID1dMi4O.html",
+   "url": "https://www.olx.pl/d/oferta/pokoj-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cCV15.html",
    "verificacao": {
     "burla": "sem-sinais",
     "conta": "parece-verdadeira",
@@ -13213,7 +13213,7 @@
     "o anúncio só diz a rua, sem número – pergunta a morada exata"
    ],
    "aquecimento": "não diz",
-   "base": true,
+   "base": false,
    "bus_m": 55,
    "cama": "cama",
    "categoria": 11,
@@ -13225,7 +13225,7 @@
    ],
    "cor": "808080",
    "cozinha": "equipada",
-   "criado": "2026-10-04",
+   "criado": "2026-12-18",
    "curto": "",
    "czynsz": null,
    "disponiveis": 4,
@@ -13242,15 +13242,15 @@
     "internet"
    ],
    "fotos": [
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ghcgxy189zyc-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/g368lwsecodl-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/ppndxxb0raor1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9xqvhyn46sor1-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/9ks6bnvxuw6c3-PL/image;s={width}x{height}",
-    "https://ireland.apollo.olxcdn.com:443/v1/files/vfhtfew7q7592-PL/image;s={width}x{height}"
+    "https://ireland.apollo.olxcdn.com:443/v1/files/uork9hqripbs2-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ra6sdlb6rvpp-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/0kf49e0urit63-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/ioestsq07j7k1-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/zvd8fpfigwan3-PL/image;s={width}x{height}",
+    "https://ireland.apollo.olxcdn.com:443/v1/files/dtar6dy7a8p73-PL/image;s={width}x{height}"
    ],
    "hist_preco": [],
-   "id": 1102728347,
+   "id": 1119734434,
    "inspecao": [],
    "kaucja": null,
    "lat": 50.08325,
@@ -13261,14 +13261,14 @@
    "lojas_500m": 15,
    "lon": 19.96924,
    "longo": "",
-   "m_pk": 3754,
+   "m_pk": 3753,
    "mapa_exato": false,
    "marco": false,
    "media": 500,
    "mesma_casa": [
-    1119732781,
     1100830617,
-    1119734434
+    1119732781,
+    1102728347
    ],
    "min_aprox": false,
    "min_pk": 49,
@@ -13280,7 +13280,7 @@
    "precisao": "rua",
    "preco": 790,
    "prefere_longo": false,
-   "primeira_vez": "2026-12-03T14:51",
+   "primeira_vez": "2026-12-18T14:53",
    "quarto_m2": null,
    "quartos_casa": null,
    "quartos_oferecidos": 1,
@@ -13291,12 +13291,12 @@
    "risco": "baixo",
    "rua": "Meissnera",
    "tipo_quarto": "one",
-   "titulo": "Pokój Meissnera tramwaj Rondo Młyńskie UEK PK AWF AKF Ugorek Serenada Quattro Business Park",
+   "titulo": "Pokój tramwaj obok bloku Rondo Młyńskie Ugorek Mogilska UEK PK AWF AKF TAURON Arena Serenada Quattro Business Park",
    "total": 1290,
-   "total_base": "renda + despesas",
+   "total_base": "o anúncio diz",
    "tram_m": 50,
    "tram_nome": "TAURON Arena Kraków Wieczysta ",
-   "url": "https://www.olx.pl/d/oferta/pokoj-meissnera-tramwaj-rondo-mlynskie-uek-pk-awf-akf-ugorek-serenada-quattro-business-park-CID3-ID1cCV15.html",
+   "url": "https://www.olx.pl/d/oferta/pokoj-tramwaj-obok-bloku-rondo-mlynskie-ugorek-mogilska-uek-pk-awf-akf-tauron-arena-serenada-quattro-business-park-CID3-ID1dMi4O.html",
    "verificacao": {
     "burla": "sem-sinais",
     "conta": "parece-verdadeira",
@@ -17403,8 +17403,8 @@
    "media": 500,
    "mesma_casa": [
     1119732781,
-    1119734434,
-    1102728347
+    1102728347,
+    1119734434
    ],
    "min_aprox": false,
    "min_pk": 49,
